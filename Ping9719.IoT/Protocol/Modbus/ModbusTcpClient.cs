@@ -54,16 +54,6 @@ namespace Ping9719.IoT.Protocol
         /// <param name="stationNumber">站号</param>
         public ModbusTcpClient(string ip, int port = 502, EndianFormat format = EndianFormat.ABCD, byte stationNumber = 1) : this(new TcpClient(ip, port), format, stationNumber) { }
 
-        /// <summary>
-        /// 获取随机校验头
-        /// </summary>
-        /// <returns></returns>
-        private byte[] GetCheckHead(int seed)
-        {
-            var random = new Random(DateTime.Now.Millisecond + seed);
-            return new byte[] { (byte)random.Next(255), (byte)random.Next(255) };
-        }
-
         #region IClientData
         /// <summary>
         /// 读取
