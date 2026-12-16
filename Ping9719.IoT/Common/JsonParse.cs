@@ -1,36 +1,16 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
+using System.Reflection;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace Ping9719.IoT.Common
 {
     /// <summary>
-    /// json解析接口
-    /// </summary>
-    public interface IJsonParse
-    {
-        /// <summary>
-        /// 将字符串解析为json对象
-        /// </summary>
-        T DeserializeObject<T>(string json);
-        /// <summary>
-        /// 将对象解析为json字符串
-        /// </summary>
-        string SerializeObject(object obj);
-    }
-
-    /// <summary>
     /// json解析
+    /// 优先级：用户设置的 DeserializeFunc/SerializeFunc → System.Text.Json → Newtonsoft.Json → DataContractJsonSerializer
     /// </summary>
     public class JsonParse
     {
-        /// <summary>
-        /// json解析接口
-        /// </summary>
-        public static IJsonParse UseJsonParse = null;
         /// <summary>
         /// 将字符串解析为json对象的函数
         /// </summary>
@@ -40,87 +20,181 @@ namespace Ping9719.IoT.Common
         /// </summary>
         public static Func<object, string> SerializeFunc = null;
 
-#if NET8_0_OR_GREATER
-        public static readonly System.Text.Json.JsonSerializerOptions JsonSerializerOptions = new System.Text.Json.JsonSerializerOptions()
-        {
-            Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,//解决中文转义问题
-                                                                                            //WriteIndented = false,//格式化输出
-            DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.Never,//不忽略null值
-            PropertyNamingPolicy = null,//属性命名策略，保持原样
-            PropertyNameCaseInsensitive = true,//忽略属性名称大小写
-
-            NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowReadingFromString,//允许将字符串 "123" 反序列化为 int 类型
-            ReadCommentHandling = System.Text.Json.JsonCommentHandling.Skip,//跳过注释
-            AllowTrailingCommas = true,//允许结尾多余的逗号
-        };
-#else
-        private static class NewtonsoftJsonHelper
-        {
-            private static readonly System.Reflection.MethodInfo _deserializeMethod;
-            private static readonly System.Reflection.MethodInfo _serializeMethod;
-
-            static NewtonsoftJsonHelper()
-            {
-                Type jsonConvertType = Type.GetType("Newtonsoft.Json.JsonConvert, Newtonsoft.Json", false);
-                if (jsonConvertType == null)
-                    return;
-
-                _deserializeMethod = jsonConvertType.GetMethod("DeserializeObject", new[] { typeof(string), typeof(Type) });
-                _serializeMethod = jsonConvertType.GetMethod("SerializeObject", new[] { typeof(object) });
-
-                IsAvailable = _deserializeMethod != null && _serializeMethod != null;
-            }
-
-            public static bool IsAvailable { get; private set; }
-            public static object Deserialize(string json, Type type) => _deserializeMethod.Invoke(null, new object[] { json, type });
-            public static string Serialize(object obj) => (string)_serializeMethod.Invoke(null, new object[] { obj });
-        }
-#endif
-
-        protected internal static T DeserializeObject<T>(string json)
+        /// <summary>
+        /// 将字符串解析为json对象
+        /// </summary>
+        public static T DeserializeObject<T>(string json)
         {
             if (DeserializeFunc != null)
                 return (T)DeserializeFunc.Invoke(json);
-            else if (UseJsonParse != null)
-                return UseJsonParse.DeserializeObject<T>(json);
-            else
-            {
-#if NET8_0_OR_GREATER
-                return System.Text.Json.JsonSerializer.Deserialize<T>(json, JsonSerializerOptions);
-#else
-                if (NewtonsoftJsonHelper.IsAvailable)
-                    return (T)NewtonsoftJsonHelper.Deserialize(json, typeof(T));
 
-                System.Runtime.Serialization.Json.DataContractJsonSerializer jsonFormator = new System.Runtime.Serialization.Json.DataContractJsonSerializer(typeof(T));
-                using (Stream readStream = new MemoryStream(Encoding.UTF8.GetBytes(json)))
-                {
-                    return (T)jsonFormator.ReadObject(readStream);
-                }
-#endif
-            }
+            return (T)JsonImpl.Deserialize(json, typeof(T));
         }
 
-        protected internal static string SerializeObject(object obj)
+        /// <summary>
+        /// 将对象解析为json字符串
+        /// </summary>
+        public static string SerializeObject(object obj)
         {
             if (SerializeFunc != null)
                 return SerializeFunc.Invoke(obj);
-            else if (UseJsonParse != null)
-                return UseJsonParse.SerializeObject(obj);
-            else
-            {
-#if NET8_0_OR_GREATER
-                return System.Text.Json.JsonSerializer.Serialize(obj, JsonSerializerOptions);
-#else
-                if (NewtonsoftJsonHelper.IsAvailable)
-                    return NewtonsoftJsonHelper.Serialize(obj);
 
-                System.Runtime.Serialization.Json.DataContractJsonSerializer jsonFormator = new System.Runtime.Serialization.Json.DataContractJsonSerializer(obj.GetType());
+            return JsonImpl.Serialize(obj);
+        }
+
+        private static class JsonImpl
+        {
+            private static readonly MethodInfo stjDeserializeMethod;
+            private static readonly MethodInfo stjSerializeMethod;
+            private static readonly object stjOptions;
+
+            private static readonly MethodInfo newtonsoftDeserializeMethod;
+            private static readonly MethodInfo newtonsoftSerializeMethod;
+
+            static JsonImpl()
+            {
+                //1. System.Text.Json
+                try
+                {
+                    Type serializerType = Type.GetType("System.Text.Json.JsonSerializer, System.Text.Json", false);
+                    Type optionsType = Type.GetType("System.Text.Json.JsonSerializerOptions, System.Text.Json", false);
+                    if (serializerType != null && optionsType != null)
+                    {
+                        var deserialize = serializerType.GetMethod("Deserialize", new[] { typeof(string), typeof(Type), optionsType });
+                        var serialize = serializerType.GetMethod("Serialize", new[] { typeof(object), typeof(Type), optionsType });
+                        if (deserialize != null && serialize != null)
+                        {
+                            stjDeserializeMethod = deserialize;
+                            stjSerializeMethod = serialize;
+                            stjOptions = CreateStjOptions(optionsType);
+                        }
+                    }
+                }
+                catch
+                {
+                    stjDeserializeMethod = null;
+                    stjSerializeMethod = null;
+                    stjOptions = null;
+                }
+
+                //2. Newtonsoft.Json
+                if (stjDeserializeMethod == null || stjSerializeMethod == null)
+                {
+                    try
+                    {
+                        Type jsonConvertType = Type.GetType("Newtonsoft.Json.JsonConvert, Newtonsoft.Json", false);
+                        if (jsonConvertType != null)
+                        {
+                            newtonsoftDeserializeMethod = jsonConvertType.GetMethod("DeserializeObject", new[] { typeof(string), typeof(Type) });
+                            newtonsoftSerializeMethod = jsonConvertType.GetMethod("SerializeObject", new[] { typeof(object) });
+                        }
+                    }
+                    catch
+                    {
+                        newtonsoftDeserializeMethod = null;
+                        newtonsoftSerializeMethod = null;
+                    }
+                }
+            }
+
+            public static object Deserialize(string json, Type type)
+            {
+                //System.Text.Json
+                if (stjDeserializeMethod != null)
+                    return stjDeserializeMethod.Invoke(null, new object[] { json, type, stjOptions });
+
+                //Newtonsoft.Json
+                if (newtonsoftDeserializeMethod != null)
+                    return newtonsoftDeserializeMethod.Invoke(null, new object[] { json, type });
+
+                //System.Runtime.Serialization.Json
+                var serializer = new System.Runtime.Serialization.Json.DataContractJsonSerializer(type);
+                using (Stream readStream = new MemoryStream(Encoding.UTF8.GetBytes(json)))
+                {
+                    return serializer.ReadObject(readStream);
+                }
+            }
+
+            public static string Serialize(object obj)
+            {
+                //System.Text.Json
+                if (stjSerializeMethod != null)
+                    return (string)stjSerializeMethod.Invoke(null, new object[] { obj, obj?.GetType() ?? typeof(object), stjOptions });
+
+                //Newtonsoft.Json
+                if (newtonsoftSerializeMethod != null)
+                    return (string)newtonsoftSerializeMethod.Invoke(null, new object[] { obj });
+
+                //System.Runtime.Serialization.Json
+                var serializer = new System.Runtime.Serialization.Json.DataContractJsonSerializer(obj.GetType());
                 using (MemoryStream stream = new MemoryStream())
                 {
-                    jsonFormator.WriteObject(stream, obj);
+                    serializer.WriteObject(stream, obj);
                     return Encoding.UTF8.GetString(stream.ToArray());
                 }
-#endif
+            }
+
+            private static object CreateStjOptions(Type optionsType)
+            {
+                try
+                {
+                    object options = Activator.CreateInstance(optionsType);
+
+                    //编码器：UnsafeRelaxedJsonEscaping（解决中文转义问题）
+                    try
+                    {
+                        Type encoderType = Type.GetType("System.Text.Encodings.Web.JavaScriptEncoder, System.Text.Encodings.Web", false);
+                        var encoderProp = encoderType?.GetProperty("UnsafeRelaxedJsonEscaping", BindingFlags.Public | BindingFlags.Static);
+                        if (encoderProp != null)
+                            TrySetProperty(optionsType, options, "Encoder", encoderProp.GetValue(null, null));
+                    }
+                    catch { }
+
+                    //不忽略 null 值（Never 为枚举默认值 0）
+                    TrySetEnumProperty(optionsType, options, "DefaultIgnoreCondition", "Never");
+                    //保持属性命名原样
+                    TrySetProperty(optionsType, options, "PropertyNamingPolicy", null);
+                    //忽略属性名称大小写
+                    TrySetProperty(optionsType, options, "PropertyNameCaseInsensitive", true);
+                    //允许将字符串 "123" 反序列化为 int 类型
+                    TrySetEnumProperty(optionsType, options, "NumberHandling", "AllowReadingFromString");
+                    //跳过注释
+                    TrySetEnumProperty(optionsType, options, "ReadCommentHandling", "Skip");
+                    //允许结尾多余的逗号
+                    TrySetProperty(optionsType, options, "AllowTrailingCommas", true);
+
+                    return options;
+                }
+                catch
+                {
+                    return null;
+                }
+            }
+
+            private static void TrySetProperty(Type optionsType, object options, string name, object value)
+            {
+                try
+                {
+                    var prop = optionsType.GetProperty(name, BindingFlags.Public | BindingFlags.Instance);
+                    if (prop == null || !prop.CanWrite)
+                        return;
+                    if (value != null && !prop.PropertyType.IsInstanceOfType(value))
+                        return;
+                    prop.SetValue(options, value, null);
+                }
+                catch { }
+            }
+
+            private static void TrySetEnumProperty(Type optionsType, object options, string name, string enumValueName)
+            {
+                try
+                {
+                    var prop = optionsType.GetProperty(name, BindingFlags.Public | BindingFlags.Instance);
+                    if (prop == null || !prop.CanWrite || !prop.PropertyType.IsEnum)
+                        return;
+                    prop.SetValue(options, Enum.Parse(prop.PropertyType, enumValueName), null);
+                }
+                catch { }
             }
         }
     }

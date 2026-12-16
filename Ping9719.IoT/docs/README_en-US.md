@@ -1052,16 +1052,19 @@ scanCode.ReadCode();
 ```
 
 ## 2. How to customize Json parsing?
-1. Json parsing prioritizes user-defined parsing.   
-2. In `NET8`, `System.Text.Json` is used.   
-3. In non-`NET8`, `Newtonsoft.Json` is preferred; if it fails, `System.Runtime.Serialization.Json` is used.  
+Json parsing looks up an available implementation at runtime in the following order (same behavior on all target frameworks, no extra Json package reference required):
+1. User-defined `DeserializeFunc` / `SerializeFunc`
+2. `System.Text.Json` (used automatically when referenced by the application, with case-insensitive property names, relaxed Chinese escaping, string-to-number support, comments and trailing commas allowed)
+3. `Newtonsoft.Json`
+4. `System.Runtime.Serialization.Json` (`DataContractJsonSerializer`)
 
-Therefore, in non-`NET8`, custom Json parsing is recommended:
+To pin a specific Json library or configure serialization options, customize Json parsing:
 ```CSharp
 // Set at the program entry point; only needs to be set once.
 JsonParse.SerializeFunc = (obj) => Newtonsoft.Json.JsonConvert.SerializeObject(obj);
 JsonParse.DeserializeFunc = (json) => Newtonsoft.Json.JsonConvert.DeserializeObject(json);
 ```
+> For AOT/trimmed publishing, the default reflection-based serialization is unavailable; specify an AOT-compatible implementation via `DeserializeFunc` / `SerializeFunc` (such as `System.Text.Json` source generation).
 
 ## 3. How to switch communication methods at runtime?
 > As long as it inherits from `ClientProviderBase`, it can be switched.

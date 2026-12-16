@@ -1010,11 +1010,13 @@ URL 路径与 Query 参数拼接。
 | `SetQueryParams(values)` | 设置Query参数，支持字典和匿名对象 |
 
 ## JSON解析 (JsonParse)
-1. Json解析优先采用用户自定义的   
-2. 在 `NET8` 中采用 `System.Text.Json`   
-3. 非 `NET8` 中优先采用 `Newtonsoft.Json`，失败后采用 `System.Runtime.Serialization.Json`  
+Json 解析在运行时按以下优先级查找：
+1. 用户自定义的 `DeserializeFunc` / `SerializeFunc`
+2. `System.Text.Json`（应用程序已引用时自动使用，采用忽略属性大小写、中文不转义、允许字符串数字、允许注释和尾逗号等配置）
+3. `Newtonsoft.Json`
+4. `System.Runtime.Serialization.Json`
 
-所以在非 `NET8` 中推荐自定义 Json 解析：
+如需固定使用某个 Json 库或指定序列化配置，可自定义 Json 解析：
 ```CSharp
 //在程序入口处设置，只需要设置一次就可以了
 JsonParse.SerializeFunc = (obj) => Newtonsoft.Json.JsonConvert.SerializeObject(obj);
@@ -1058,16 +1060,19 @@ scanCode.ReadCode();
 ```
 
 ## 2.如何自定义Json解析？
-1. Json解析优先采用用户自定义的   
-2. 在 `NET8` 中采用 `System.Text.Json`   
-3. 非 `NET8` 中优先采用 `Newtonsoft.Json`，失败后采用 `System.Runtime.Serialization.Json`  
+Json 解析在运行时按以下优先级查找可用实现（各目标框架行为一致，无需额外引用 Json 包）：
+1. 用户自定义的 `DeserializeFunc` / `SerializeFunc`
+2. `System.Text.Json`（应用程序已引用时自动使用，采用忽略属性大小写、中文不转义、允许字符串数字、允许注释和尾逗号等配置）
+3. `Newtonsoft.Json`
+4. `System.Runtime.Serialization.Json`（`DataContractJsonSerializer`）
 
-所以在非 `NET8` 中推荐自定义 Json 解析：
+如需固定使用某个 Json 库或指定序列化配置，可自定义 Json 解析：
 ```CSharp
 //在程序入口处设置，只需要设置一次就可以了
 JsonParse.SerializeFunc = (obj) => Newtonsoft.Json.JsonConvert.SerializeObject(obj);
 JsonParse.DeserializeFunc = (json) => Newtonsoft.Json.JsonConvert.DeserializeObject(json);
 ```
+> AOT/裁剪发布时默认的反射序列化不可用，请通过 `DeserializeFunc` / `SerializeFunc` 指定 AOT 兼容的实现（如 `System.Text.Json` 源生成）。
 
 ## 3.通讯的速度怎么样？
 1. 以下是通过TCP进行的ModbusTcp协议的速度对此，此方法可以测试基于`ClientBase`的设计能力
