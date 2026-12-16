@@ -1,0 +1,72 @@
+﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
+					xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+					xmlns:controls="using:Ping9719.AvaloniaEx">
+
+	<Design.PreviewWith>
+		<controls:PushPullState />
+	</Design.PreviewWith>
+
+	<ControlTheme x:Key="{x:Type controls:PushPullState}" TargetType="controls:PushPullState">
+		<Styles>
+			<Style Selector="Ellipse.Bp">
+				<Setter Property="Margin" Value="1"/>
+				<Setter Property="Height" Value="6"/>
+				<Setter Property="HorizontalAlignment" Value="Right"/>
+				<Setter Property="VerticalAlignment" Value="Top"/>
+				<!--动画-->
+				<Style.Animations>
+					<Animation Duration="0:0:2" IterationCount="Infinite" PlaybackDirection="Alternate" Easing="QuadraticEaseOut">
+						<KeyFrame Cue="0">
+							<Setter Property="Opacity" Value="0.3"/>
+						</KeyFrame>
+						<KeyFrame Cue="100">
+							<Setter Property="Opacity" Value="1.0"/>
+						</KeyFrame>
+					</Animation>
+				</Style.Animations>
+			</Style>
+		</Styles>
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="BorderBrush" Value="Gainsboro" />
+		<Setter Property="CornerRadius" Value="4" />
+		<Setter Property="VerticalContentAlignment" Value="Center"/>
+		<Setter Property="HorizontalContentAlignment" Value="Center"/>
+		<Setter Property="Padding" Value="0"/>
+		<Setter Property="Height" Value="30"/>
+		<Setter Property="Width" Value="145"/>
+		<Setter Property="Background" Value="White"/>
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border Background="{TemplateBinding Background}"
+						BorderBrush="{TemplateBinding BorderBrush}"
+						CornerRadius="{TemplateBinding CornerRadius}"
+						BorderThickness="{TemplateBinding BorderThickness}">
+
+					<Grid Margin="{TemplateBinding Padding}" ColumnDefinitions="*,Auto,Auto">
+
+						<ContentPresenter Content="{TemplateBinding Content}"
+										  ToolTip.Tip="{TemplateBinding Content}"
+										  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+										  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+										  ContentTemplate="{TemplateBinding ContentTemplate}"/>
+
+						<Grid Grid.Column="1" VerticalAlignment="Stretch" Margin="0">
+							<Panel x:Name="p1">
+								<Button Padding="12,0" Margin="0" BorderThickness="1" CornerRadius="3,0,0,3" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">推</Button>
+							</Panel>
+							<Ellipse Classes="Bp" Fill="Green" Width="{Binding $self.Bounds.Height}" IsVisible="{TemplateBinding IsBadgePush}" />
+						</Grid>
+
+						<Grid Grid.Column="2" VerticalAlignment="Stretch">
+							<Panel x:Name="p2">
+								<Button Padding="12,0" Margin="0" BorderThickness="0,1,1,1" CornerRadius="0,3,3,0" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">回</Button>
+							</Panel>
+							<Ellipse Classes="Bp" Fill="Green" Width="{Binding $self.Bounds.Height}" IsVisible="{TemplateBinding IsBadgePull}" />
+						</Grid>
+
+					</Grid>
+				</Border>
+			</ControlTemplate>
+		</Setter>
+	</ControlTheme>
+</ResourceDictionary>

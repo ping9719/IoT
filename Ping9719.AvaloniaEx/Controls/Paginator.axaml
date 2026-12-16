@@ -1,0 +1,43 @@
+﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
+					xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+					xmlns:controls="using:Ping9719.AvaloniaEx">
+
+	<Design.PreviewWith>
+		<controls:Paginator />
+	</Design.PreviewWith>
+
+	<ControlTheme x:Key="{x:Type controls:Paginator}" TargetType="controls:Paginator">
+
+		<Setter Property="Template">
+			<ControlTemplate>
+				<StackPanel x:Name="PanelPag" Orientation="Horizontal">
+					<Button x:Name="ButTop" Background="Transparent" ToolTip.Tip="上一页；双击跳转首页">
+						<Path
+						Fill="{Binding $parent[Button].Foreground}"
+						Width="7"
+						Height="12"
+						Stretch="Uniform"
+						HorizontalAlignment="Center"
+						VerticalAlignment="Center"
+						Data="{StaticResource BackGeometry}" />
+					</Button>
+					<TextBox x:Name="tBoxPageIndex" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding PageIndex, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" BorderBrush="Transparent" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" MinWidth="10" Background="Transparent"></TextBox>
+					<TextBlock IsVisible="{TemplateBinding IsPageCount}" HorizontalAlignment="Center" VerticalAlignment="Center" Text="/" />
+					<Button x:Name="ButEnd" Margin="0,2,0,0" IsVisible="{TemplateBinding IsPageCount}" HorizontalAlignment="Center" VerticalAlignment="Center" Content="{TemplateBinding PageCount}" Background="Transparent" BorderBrush="Transparent" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" MinWidth="10" ToolTip.Tip="跳转末页"></Button>
+					<Button x:Name="ButNext" Background="Transparent" ToolTip.Tip="下一页；双击跳转末页">
+						<Path
+						Fill="{Binding $parent[Button].Foreground}"
+						Width="7"
+						Height="12"
+						Stretch="Uniform"
+						HorizontalAlignment="Center"
+						VerticalAlignment="Center"
+						Data="{StaticResource NextGeometry}" />
+					</Button>
+					<ComboBox ItemsSource="{TemplateBinding PageSizeList}" IsVisible="{TemplateBinding IsPageSize}" SelectedItem="{TemplateBinding PageSize, Mode=TwoWay}" BorderBrush="Transparent" />
+				</StackPanel>
+			</ControlTemplate>
+		</Setter>
+
+	</ControlTheme>
+</ResourceDictionary>

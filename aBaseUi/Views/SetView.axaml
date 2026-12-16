@@ -1,0 +1,159 @@
+﻿<UserControl xmlns="https://github.com/avaloniaui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+			 xmlns:local="using:Ping9719.IoT.Demo"
+			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+			 x:DataType="local:SetViewModel"
+			 x:Class="Ping9719.IoT.Demo.SetView" Loaded="UserControl_Loaded">
+	<UserControl.Styles>
+		<Style Selector="GroupBox">
+			<Setter Property="Margin" Value="5"></Setter>
+			<Setter Property="Padding" Value="8"></Setter>
+			<Setter Property="Background" Value="{x:Null}"></Setter>
+			<Setter Property="Theme" Value="{StaticResource GroupBoxMellowTheme}"></Setter>
+			<Setter Property="HorizontalAlignment" Value="Stretch"></Setter>
+		</Style>
+		<Style Selector="CheckBox">
+			<Setter Property="HorizontalAlignment" Value="Stretch"></Setter>
+		</Style>
+		<Style Selector="StackPanel.In">
+			<Setter Property="Margin" Value="5"></Setter>
+		</Style>
+		<Style Selector="StackPanel.Title">
+			<Setter Property="Margin" Value="0 5 0 0"></Setter>
+			<Setter Property="Orientation" Value="Horizontal"></Setter>
+		</Style>
+		<Style Selector="TextBlock.Title1">
+			<Setter Property="VerticalAlignment" Value="Bottom"></Setter>
+			<Setter Property="FontWeight" Value="Bold"></Setter>
+		</Style>
+		<Style Selector="TextBlock.Title2">
+			<Setter Property="VerticalAlignment" Value="Bottom"></Setter>
+			<Setter Property="Foreground" Value="Gray"></Setter>
+			<Setter Property="FontSize" Value="10"></Setter>
+			<Setter Property="Margin" Value="5 0 0 0"></Setter>
+		</Style>
+
+		<Style Selector="TextBlock">
+			<Setter Property="HorizontalAlignment" Value="Left"></Setter>
+			<Setter Property="VerticalAlignment" Value="Center"></Setter>
+		</Style>
+		<Style Selector="TextBox">
+			<Setter Property="Margin" Value="0,5"></Setter>
+			<Setter Property="PlaceholderText" Value="请输入信息"></Setter>
+		</Style>
+		<Style Selector="ComboBox">
+			<Setter Property="Margin" Value="0,5"></Setter>
+			<Setter Property="HorizontalAlignment" Value="Stretch"></Setter>
+		</Style>
+	</UserControl.Styles>
+	<Grid RowDefinitions="*,auto">
+		<!--滚动条-->
+		<ScrollViewer Grid.Row="0">
+			<!--2列-->
+			<UniformGrid Columns="2" HorizontalAlignment="Stretch" VerticalAlignment="Top">
+				<!--左边-->
+				<StackPanel>
+					<GroupBox Header="软件">
+						<StackPanel Classes="In">
+							<StackPanel Classes="Title">
+								<TextBlock Classes="Title1">开机启动</TextBlock>
+								<TextBlock Classes="Title2">程序需管理员运行设置才生效</TextBlock>
+							</StackPanel>
+							<CheckBox IsChecked="{Binding Powerboot}"/>
+
+							<StackPanel Classes="Title">
+								<TextBlock Classes="Title1">延迟启动</TextBlock>
+								<TextBlock Classes="Title2">开机后延迟多少秒后在启动软件（0-5000）</TextBlock>
+							</StackPanel>
+							<TextBox Text="{Binding PowerbootDelay}" IsEnabled="{Binding Powerboot}"/>
+
+							<StackPanel Classes="Title">
+								<TextBlock Classes="Title1">启动全屏</TextBlock>
+								<TextBlock Classes="Title2">启动软件全屏展示</TextBlock>
+							</StackPanel>
+							<CheckBox IsChecked="{Binding StartupFull}"/>
+
+							<StackPanel Classes="Title">
+								<TextBlock Classes="Title1">使用触摸屏</TextBlock>
+								<TextBlock Classes="Title2">TextBox 获得焦点时自动弹出虚拟键盘（仅 Windows）</TextBlock>
+							</StackPanel>
+							<CheckBox IsChecked="{Binding IsTouch}"/>
+						</StackPanel>
+					</GroupBox>
+					<GroupBox Header="缓存">
+						<StackPanel Classes="In">
+
+							<StackPanel Classes="Title">
+								<TextBlock Classes="Title1">日志缓存时间</TextBlock>
+								<TextBlock Classes="Title2">在软件每次打开的时候会执行清理缓存</TextBlock>
+							</StackPanel>
+							<ComboBox ItemsSource="{Binding LogTimeData}" SelectedValue="{Binding SaveLogDay}">
+								<ComboBox.ItemTemplate>
+									<DataTemplate>
+										<TextBlock Text="{Binding Value}"/>
+									</DataTemplate>
+								</ComboBox.ItemTemplate>
+							</ComboBox>
+
+							<StackPanel Classes="Title">
+								<TextBlock Classes="Title1">记录保留时间</TextBlock>
+								<TextBlock Classes="Title2">在软件每次打开的时候会执行清理缓存</TextBlock>
+							</StackPanel>
+							<ComboBox ItemsSource="{Binding LogTimeData}" SelectedValue="{Binding SaveDataDay}">
+								<ComboBox.ItemTemplate>
+									<DataTemplate>
+										<TextBlock Text="{Binding Value}"/>
+									</DataTemplate>
+								</ComboBox.ItemTemplate>
+							</ComboBox>
+
+						</StackPanel>
+					</GroupBox>
+				</StackPanel>
+				<!--右边-->
+				<StackPanel>
+					<GroupBox Header="登录">
+						<StackPanel Classes="In">
+							<StackPanel Classes="Title">
+								<TextBlock Classes="Title1">登录记忆</TextBlock>
+								<TextBlock Classes="Title2">在登录成功后会记住账号</TextBlock>
+							</StackPanel>
+							<CheckBox IsChecked="{Binding IsSaveLogin}"/>
+
+							<StackPanel Classes="Title">
+								<TextBlock Classes="Title1">记忆数量</TextBlock>
+								<TextBlock Classes="Title2">在登录成功后记住的账号数量</TextBlock>
+							</StackPanel>
+							<ComboBox IsEnabled="{Binding IsSaveLogin}" ItemsSource="{Binding SaveLoginCountData}" SelectedItem="{Binding SaveLoginCount}"></ComboBox>
+
+						</StackPanel>
+					</GroupBox>
+
+					<GroupBox Header="其他列子">
+						<StackPanel Classes="In">
+							<StackPanel Classes="Title">
+								<TextBlock Classes="Title1">文本框</TextBlock>
+								<TextBlock Classes="Title2">我是描述</TextBlock>
+							</StackPanel>
+							<TextBox />
+
+							<StackPanel Classes="Title">
+								<TextBlock Classes="Title1">范围文本框</TextBlock>
+								<TextBlock Classes="Title2">我是描述</TextBlock>
+							</StackPanel>
+							<Grid ColumnDefinitions="*,auto,*">
+								<TextBox Grid.Column="0"/>
+								<TextBlock Grid.Column="1" Margin="3,0" Text="-"/>
+								<TextBox Grid.Column="2"/>
+							</Grid>
+
+						</StackPanel>
+					</GroupBox>
+				</StackPanel>
+			</UniformGrid>
+		</ScrollViewer>
+		<Button Grid.Row="1" Margin="3" Content="保存" Command="{Binding Save}" Background="BlueViolet" Foreground="WhiteSmoke" FontSize="16" Height="36" Padding="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/>
+	</Grid>
+</UserControl>

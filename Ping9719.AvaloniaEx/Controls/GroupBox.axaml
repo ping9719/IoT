@@ -1,0 +1,52 @@
+﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
+					xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+					xmlns:controls="using:Ping9719.AvaloniaEx">
+
+	<Design.PreviewWith>
+		<Grid Width="100" Height="50">
+			<GroupBox Header="123" Content="aaa" Theme="{StaticResource GroupBoxMellowTheme}"/>
+		</Grid>
+	</Design.PreviewWith>
+	<!--Gainsboro-->
+	<ControlTheme x:Key="GroupBoxMellowTheme" TargetType="GroupBox">
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="BorderBrush" Value="LightGray" />
+		<Setter Property="CornerRadius" Value="4" />
+		<Setter Property="Background" Value="White" />
+		<Setter Property="Padding" Value="4" />
+		<Setter Property="HorizontalAlignment" Value="Stretch" />
+		<Setter Property="VerticalAlignment" Value="Stretch" />
+		<Setter Property="HorizontalContentAlignment" Value="Center" />
+		<Setter Property="VerticalContentAlignment" Value="Center" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border Background="{TemplateBinding Background}"
+						BorderBrush="{TemplateBinding BorderBrush}"
+						CornerRadius="{TemplateBinding CornerRadius}"
+						BorderThickness="{TemplateBinding BorderThickness}">
+					<Grid RowDefinitions="auto,*">
+						<ContentPresenter Grid.Row="0"
+										  Content="{TemplateBinding Header}"
+										  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+										  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+										  ContentTemplate="{TemplateBinding HeaderTemplate}"
+										  Background="WhiteSmoke"
+										  Padding="{TemplateBinding Padding}"
+										  CornerRadius="3,3,0,0"
+										  BorderThickness="0,0,0,1"
+										  BorderBrush="{TemplateBinding BorderBrush}"/>
+
+						<ContentPresenter Grid.Row="1"
+										  Content="{TemplateBinding Content}"
+										  HorizontalAlignment="Stretch"
+										  VerticalAlignment="Stretch"
+										  ContentTemplate="{TemplateBinding ContentTemplate}"
+										  Padding="0"/>
+
+					</Grid>
+				</Border>
+			</ControlTemplate>
+		</Setter>
+	</ControlTheme>
+
+</ResourceDictionary>

@@ -1,0 +1,26 @@
+{
+  "Sql": "",
+  //上传地址
+  "Api": "http://192.168.2.100:9208/",
+  //plc地址
+  "Plc": "192.168.0.30:102",
+  //系统配置
+  "Sys": {
+    //是否保存登录历史
+    "IsSaveLogin": true,
+    //登录历史
+    "SaveLogin": [],
+    //登录历史数量
+    "SaveLoginCount": 5,
+    //开机启动
+    "Powerboot": false,
+    //启动全屏
+    "StartupFull": false,
+    //使用触摸屏
+    "IsTouch": false,
+    //日志保存天数
+    "SaveLogDay": 30,
+    //记录保存天数
+    "SaveDataDay": 1095
+  }
+}

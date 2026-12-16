@@ -1,0 +1,44 @@
+﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
+					xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+					xmlns:controls="using:Ping9719.AvaloniaEx">
+
+	<Design.PreviewWith>
+		<Grid Width="300" Height="300">
+			<controls:ImageViewer />
+		</Grid>
+	</Design.PreviewWith>
+
+	<ControlTheme x:Key="{x:Type controls:ImageViewer}" TargetType="controls:ImageViewer">
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="BorderBrush" Value="Gray" />
+		<Setter Property="CornerRadius" Value="4" />
+		<Setter Property="Background" Value="LightGray" />
+		<Setter Property="Padding" Value="0" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border Background="{TemplateBinding Background}"
+						BorderBrush="{TemplateBinding BorderBrush}"
+						CornerRadius="{TemplateBinding CornerRadius}"
+						BorderThickness="{TemplateBinding BorderThickness}"
+						Padding="{TemplateBinding Padding}">
+					<Border.ContextMenu>
+						<ContextMenu>
+							<MenuItem x:Name="menu_AutoSize" Header="适应窗口" />
+							<MenuItem x:Name="menu_ActualSize" Header="原图大小" />
+						</ContextMenu>
+					</Border.ContextMenu>
+					<Border ClipToBounds="True" CornerRadius="{TemplateBinding CornerRadius}">
+						<Image x:Name="img" Source="{TemplateBinding Source}">
+							<Image.RenderTransform>
+								<TransformGroup>
+									<ScaleTransform ScaleX="{Binding ScaleXY, RelativeSource={RelativeSource TemplatedParent}}" ScaleY="{Binding ScaleXY, RelativeSource={RelativeSource TemplatedParent}}"/>
+									<TranslateTransform X="{Binding TranslateX, RelativeSource={RelativeSource TemplatedParent}}" Y="{Binding TranslateY, RelativeSource={RelativeSource TemplatedParent}}"/>
+								</TransformGroup>
+							</Image.RenderTransform>
+						</Image>
+					</Border>
+				</Border>
+			</ControlTemplate>
+		</Setter>
+	</ControlTheme>
+</ResourceDictionary>

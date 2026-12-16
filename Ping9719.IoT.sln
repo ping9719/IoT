@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.13.35806.99
+# Visual Studio Version 18
+VisualStudioVersion = 18.13.12511.8 oobstable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ping9719.IoT", "Ping9719.IoT\Ping9719.IoT.csproj", "{4E6D2B30-3EC8-40D7-81E5-994D56759D8D}"
 EndProject
@@ -18,6 +18,12 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "docs", "docs", "{02EA681E-C
 		README.md = README.md
 		README_en-US.md = README_en-US.md
 	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Demo", "Demo", "{87285621-EC8A-487F-96FC-41AE9991746A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ping9719.AvaloniaEx", "Ping9719.AvaloniaEx\Ping9719.AvaloniaEx.csproj", "{0A0481B3-7183-BD44-2CD1-CEA8138FBD52}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ping9719.IoT.Demo", "aBaseUi\Ping9719.IoT.Demo.csproj", "{4CF95BE1-3115-FA22-1290-CCCF9F0EE45A}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -45,9 +51,21 @@ Global
 		{9B2C07FA-982B-43D3-8A7E-2545FACA3BE8}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9B2C07FA-982B-43D3-8A7E-2545FACA3BE8}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{9B2C07FA-982B-43D3-8A7E-2545FACA3BE8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0A0481B3-7183-BD44-2CD1-CEA8138FBD52}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0A0481B3-7183-BD44-2CD1-CEA8138FBD52}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0A0481B3-7183-BD44-2CD1-CEA8138FBD52}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0A0481B3-7183-BD44-2CD1-CEA8138FBD52}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4CF95BE1-3115-FA22-1290-CCCF9F0EE45A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4CF95BE1-3115-FA22-1290-CCCF9F0EE45A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4CF95BE1-3115-FA22-1290-CCCF9F0EE45A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4CF95BE1-3115-FA22-1290-CCCF9F0EE45A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{0A0481B3-7183-BD44-2CD1-CEA8138FBD52} = {87285621-EC8A-487F-96FC-41AE9991746A}
+		{4CF95BE1-3115-FA22-1290-CCCF9F0EE45A} = {87285621-EC8A-487F-96FC-41AE9991746A}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {255FB4CB-AF9B-4D1D-B5FC-B9C55DBC3ABC}

@@ -1,0 +1,30 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+		xmlns:local="using:Ping9719.IoT.Demo"
+		xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+		mc:Ignorable="d" d:DesignWidth="360" d:DesignHeight="350" Height="350" Width="360"
+		FontSize="18" WindowStartupLocation="CenterScreen" CanResize="False"
+		x:Class="Ping9719.IoT.Demo.AboutView"
+		x:DataType="local:AppInfo"
+		Title="关于">
+
+	<Grid RowDefinitions="130,*">
+		<StackPanel x:Name="StackPanelInfo" Orientation="Horizontal">
+			<Image Margin="50,15,10,15" HorizontalAlignment="Left" Width="82" Height="82" Source="/Resources/Logo.png"></Image>
+			<TextBlock Margin="5,30" Text="{StaticResource AboutInfo1}" FontSize="28" FontFamily="YouYuan" Foreground="SteelBlue" FontWeight="UltraBold"></TextBlock>
+			<TextBlock Margin="-60,30" Text="{StaticResource AboutInfo2}" FontSize="28" FontFamily="YouYuan" VerticalAlignment="Bottom" Foreground="SteelBlue" FontWeight="UltraBold"></TextBlock>
+		</StackPanel>
+		<StackPanel Grid.Row="1">
+			<TextBlock Margin="5" Text="{Binding Name,FallbackValue=xxx程序}" FontSize="32" Foreground="DodgerBlue" HorizontalAlignment="Center"></TextBlock>
+			<TextBlock Margin="5" Text="{Binding Company,FallbackValue=重庆机电智能制造有限公司}" Grid.Row="1" FontSize="14" HorizontalAlignment="Center"></TextBlock>
+			<TextBlock Margin="5" Text="{Binding UserIn,FallbackValue=XXX用户}" Grid.Row="1" FontSize="14" HorizontalAlignment="Center"></TextBlock>
+			<TextBlock Margin="5" Text="{Binding Legal,FallbackValue=@2030}" Grid.Row="1" FontSize="14" HorizontalAlignment="Center"></TextBlock>
+			<TextBlock Margin="5" FontSize="14" Foreground="Orange" HorizontalAlignment="Center">
+				<Run>v  </Run>
+				<Run Text="{Binding Ver,FallbackValue=1.0.0,Converter={StaticResource Version2StrConverter},ConverterParameter=3}"></Run>
+			</TextBlock>
+		</StackPanel>
+	</Grid>
+
+</Window>

@@ -1,0 +1,89 @@
+﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
+					xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+					xmlns:controls="using:Ping9719.AvaloniaEx">
+
+	<Design.PreviewWith>
+		<controls:StateInfo />
+	</Design.PreviewWith>
+
+	<ControlTheme x:Key="{x:Type controls:StateInfo}" TargetType="controls:StateInfo">
+		<Setter Property="TrueBrush" Value="ForestGreen"/>
+		<Setter Property="FalseBrush" Value="Gainsboro"/>
+		<Setter Property="BoolHeight" Value="NaN"/>
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="BorderBrush" Value="Gainsboro" />
+		<Setter Property="CornerRadius" Value="4" />
+		<Setter Property="VerticalContentAlignment" Value="Center"/>
+		<Setter Property="HorizontalContentAlignment" Value="Left"/>
+		<Setter Property="Padding" Value="2"/>
+		<Setter Property="Height" Value="30"/>
+		<Setter Property="Width" Value="145"/>
+		<Setter Property="Background" Value="White"/>
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border Background="{TemplateBinding Background}"
+						BorderBrush="{TemplateBinding BorderBrush}"
+						CornerRadius="{TemplateBinding CornerRadius}"
+						BorderThickness="{TemplateBinding BorderThickness}">
+
+					<Grid Margin="{TemplateBinding Padding}" ColumnDefinitions="*,Auto,Auto">
+
+						<TextBlock Grid.Column="0"
+								   FontSize="{TemplateBinding FontSize}"
+								   ToolTip.Tip="{TemplateBinding Header}"
+								   TextWrapping="NoWrap"
+								   MinWidth="20"
+								   Margin="{TemplateBinding HeaderMargin}"
+								   TextTrimming="CharacterEllipsis"
+								   HorizontalAlignment="Left"
+								   VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+								   Text="{TemplateBinding Header}"
+								   FontWeight="{TemplateBinding HeaderFontWeight}" />
+
+						<TextBlock Grid.Column="1"
+								   Margin="3,0,0,0"
+								   FontSize="{TemplateBinding FontSize}"
+								   ToolTip.Tip="{TemplateBinding ValueStr}"
+								   TextWrapping="NoWrap"
+								   TextTrimming="CharacterEllipsis"
+								   HorizontalAlignment="Right"
+								   VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+								   Text="{TemplateBinding ValueStr}"
+								   IsVisible="{TemplateBinding IsBool,Converter={StaticResource BoolRevConverter}}" />
+
+						<TextBlock Grid.Column="2"
+								   Margin="3,0,0,0"
+								   FontSize="{TemplateBinding FontSize}"
+								   TextWrapping="NoWrap"
+								   TextTrimming="CharacterEllipsis"
+								   HorizontalAlignment="Right"
+								   VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+								   Text="{TemplateBinding Postfix}"
+								   Opacity="0.6"
+								   IsVisible="{TemplateBinding IsBool,Converter={StaticResource BoolRevConverter}}" />
+
+
+						<Grid Grid.Column="1" Margin="2" IsVisible="{TemplateBinding IsBool}" Height="{TemplateBinding BoolHeight}">
+							<Ellipse Fill="{TemplateBinding TrueBrush}" Width="{Binding $self.Bounds.Height}" IsVisible="{TemplateBinding ValueBool}"/>
+							<Ellipse Fill="{TemplateBinding FalseBrush}" Width="{Binding $self.Bounds.Height}" IsVisible="{TemplateBinding ValueBool, Converter={StaticResource BoolRevConverter} }"/>
+						</Grid>
+
+					</Grid>
+				</Border>
+			</ControlTemplate>
+		</Setter>
+		<!--鼠标进入-->
+		<Style Selector="^:pointerover">
+			<Setter Property="Background" Value="#F5F7FB"/>
+			<Setter Property="Opacity" Value="0.98"/>
+		</Style>
+		<!--鼠标按下-->
+		<Style Selector="^:pressed">
+			<Setter Property="Background" Value="#E9EEF7"/>
+			<Setter Property="RenderTransform">
+				<TranslateTransform X="0" Y="1"/>
+			</Setter>
+		</Style>
+	</ControlTheme>
+
+</ResourceDictionary>

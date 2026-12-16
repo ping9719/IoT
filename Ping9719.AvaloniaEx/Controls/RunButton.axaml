@@ -1,0 +1,29 @@
+﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
+					xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+					xmlns:controls="using:Ping9719.AvaloniaEx">
+
+	<Design.PreviewWith>
+		<controls:RunButton />
+	</Design.PreviewWith>
+
+	<ControlTheme x:Key="{x:Type controls:RunButton}" TargetType="controls:RunButton">
+		<Setter Property="Padding" Value="10,5"/>
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border Background="{TemplateBinding Background}"
+						BorderBrush="{TemplateBinding BorderBrush}"
+						BorderThickness="{TemplateBinding BorderThickness}">
+
+					<StackPanel Orientation="Horizontal">
+						<Button Background="#28A745" Foreground="White" x:Name="_start" Margin="3,0" Padding="{TemplateBinding Padding}" FontSize="{TemplateBinding FontSize}" Content="{TemplateBinding StartButContent}" />
+						<Button Background="#FFC107" Foreground="White" x:Name="_pause" IsVisible="False" Margin="3,0" Padding="{TemplateBinding Padding}" FontSize="{TemplateBinding FontSize}" Content="{TemplateBinding PauseButContent}" />
+						<Button Background="#28A745" Foreground="White" x:Name="_continue" IsVisible="False" Margin="3,0" Padding="{TemplateBinding Padding}" FontSize="{TemplateBinding FontSize}" Content="{TemplateBinding ContinueButContent}" />
+						<Button Background="#DC3545" Foreground="White" x:Name="_stop" Margin="3,0" Padding="{TemplateBinding Padding}" FontSize="{TemplateBinding FontSize}" Content="{TemplateBinding StopButContent}" />
+						<Button Background="#007BFF" Foreground="White" x:Name="_rset" Margin="3,0" Padding="{TemplateBinding Padding}" FontSize="{TemplateBinding FontSize}" Content="{TemplateBinding RsetButContent}" IsVisible="{TemplateBinding IsRset}"/>
+					</StackPanel>
+
+				</Border>
+			</ControlTemplate>
+		</Setter>
+	</ControlTheme>
+</ResourceDictionary>

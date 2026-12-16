@@ -1,0 +1,83 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net10.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<LangVersion>latest</LangVersion>
+		<ApplicationManifest>app.manifest</ApplicationManifest>
+
+		<Company>重庆机电智能制造有限公司</Company>
+		<Copyright>Copyright ©  2025</Copyright>
+		<AssemblyVersion>1.0.0</AssemblyVersion>
+		<FileVersion>1.0.0</FileVersion>
+		<ApplicationIcon>Resources\Logo.ico</ApplicationIcon>
+		<Authors>重庆机电智能制造有限公司</Authors>
+		<Product>Ping9719.IoT.Demo程序</Product>
+		<AssemblyName>Ping9719.IoT.Demo</AssemblyName>
+		<Description></Description>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<AvaloniaXaml Remove="data\**" />
+		<AvaloniaXaml Remove="Resources\Fonts\demo\**" />
+		<Compile Remove="data\**" />
+		<Compile Remove="Resources\Fonts\demo\**" />
+		<EmbeddedResource Remove="data\**" />
+		<EmbeddedResource Remove="Resources\Fonts\demo\**" />
+		<None Remove="data\**" />
+		<None Remove="Resources\Fonts\demo\**" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Remove="Resources\Fonts\iconfont.ttf" />
+		<None Remove="Resources\cloud.png" />
+		<None Remove="Resources\InvariantResources.xaml" />
+		<None Remove="Resources\Logo.ico" />
+		<None Remove="Resources\Logo.png" />
+		<None Remove="Resources\LogoAll.zip" />
+		<None Remove="Resources\主页.png" />
+		<None Remove="Resources\数据.png" />
+		<None Remove="Resources\权限.png" />
+		<None Remove="Resources\模式.png" />
+		<None Remove="Resources\设置.png" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<AvaloniaResource Include="Resources\Fonts\iconfont.ttf" />
+		<AvaloniaResource Include="Resources\cloud.png" />
+		<AvaloniaResource Include="Resources\InvariantResources.xaml" />
+		<AvaloniaResource Include="Resources\Logo.ico" />
+		<AvaloniaResource Include="Resources\Logo.png" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Avalonia" Version="12.2.1" />
+		<PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
+		<PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+		<PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+		<PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1" />
+		<PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3">
+			<IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
+			<PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
+		</PackageReference>
+		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+		<PackageReference Include="FreeSql" Version="3.5.312" />
+		<PackageReference Include="FreeSql.Provider.Sqlite" Version="3.5.312" />
+		<PackageReference Include="LiveChartsCore.SkiaSharpView.Avalonia" Version="2.2.0" />
+		<PackageReference Include="MiniExcel" Version="1.47.1" />
+		<PackageReference Include="Ping9719.IoT" Version="0.13.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Ping9719.AvaloniaEx\Ping9719.AvaloniaEx.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<AvaloniaResource Remove="Assets\Logo.ico" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<AvaloniaResource Remove="Assets\Logo.ico" />
+	</ItemGroup>
+
+</Project>

@@ -1,0 +1,60 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+		xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+		xmlns:avaloniaex="using:Ping9719.AvaloniaEx"
+		xmlns:local="using:Ping9719.IoT.Demo"
+		mc:Ignorable="d" Height="800" Width="1280"
+		x:Class="Ping9719.IoT.Demo.MainSimpWindow"
+		WindowStartupLocation="CenterScreen"
+		x:DataType="local:MainViewModel"
+		Title="{Binding Title}"
+		Loaded="Window_Loaded">
+
+	<Grid RowDefinitions="*,auto">
+		<!--内容-->
+		<Grid>
+
+		</Grid>
+		<!--右下角的快捷内容-->
+		<StackPanel Grid.Row="1" Margin="3" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+			<TextBlock Margin="0" Text="{Binding Time,StringFormat=HH:mm,FallbackValue=00:00:00}" Foreground="Gray" VerticalAlignment="Center"></TextBlock>
+			<Button Margin="0" Padding="5,3" Background="{x:Null}" Foreground="Gray">
+				<StackPanel Orientation="Horizontal">
+					<TextBlock Text="&#xe60b;" ToolTip.Tip="帮助" FontFamily="{StaticResource IconFont}" VerticalAlignment="Center"></TextBlock>
+					<TextBlock Text="帮助" Margin="3,0"></TextBlock>
+				</StackPanel>
+				<Button.Flyout>
+					<MenuFlyout>
+						<MenuItem Width="120" Header="日志" Command="{Binding OpenLog}">
+							<MenuItem.Icon>
+								<TextBlock Text="&#xe61d;" FontSize="16" FontFamily="{StaticResource IconFont}"></TextBlock>
+							</MenuItem.Icon>
+						</MenuItem>
+						<MenuItem Width="120" Header="帮助" Command="{Binding OpenHelp}">
+							<MenuItem.Icon>
+								<TextBlock Text="&#xe60b;" FontSize="16" FontFamily="{StaticResource IconFont}"></TextBlock>
+							</MenuItem.Icon>
+						</MenuItem>
+						<MenuItem Width="120" Header="授权" Command="{Binding SoftAuth}">
+							<MenuItem.Icon>
+								<TextBlock Text="&#xe612;" FontSize="16" FontFamily="{StaticResource IconFont}"></TextBlock>
+							</MenuItem.Icon>
+						</MenuItem>
+						<MenuItem Width="120" Header="关于" Command="{Binding OpenWe}">
+							<MenuItem.Icon>
+								<TextBlock Text="&#xe608;" FontSize="16" FontFamily="{StaticResource IconFont}"></TextBlock>
+							</MenuItem.Icon>
+						</MenuItem>
+					</MenuFlyout>
+				</Button.Flyout>
+			</Button>
+			<Button Margin="0" Padding="5,3" Background="{x:Null}" Command="{Binding OpenUser}" Foreground="Gray">
+				<StackPanel Orientation="Horizontal">
+					<TextBlock Text="&#xe649;" FontFamily="{StaticResource IconFont}" VerticalAlignment="Center"></TextBlock>
+					<TextBlock Text="{Binding User.ShowName,Source={x:Static local:LocalStatic.UserInfo}, FallbackValue=登录}" Margin="3,0"></TextBlock>
+				</StackPanel>
+			</Button>
+		</StackPanel>
+	</Grid>
+</Window>

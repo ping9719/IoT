@@ -1,0 +1,33 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+		xmlns:local="using:Ping9719.IoT.Demo"
+		xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+		mc:Ignorable="d" d:DesignWidth="420" d:DesignHeight="400"
+		x:Class="Ping9719.IoT.Demo.UserInfoView"
+		x:DataType="local:UserInfo"
+		Title="用户信息" Height="400" Width="420" FontSize="18" CanResize="False" WindowStartupLocation="CenterScreen">
+
+	<Grid RowDefinitions="auto,*">
+
+		<StackPanel x:Name="StackPanelInfo" Orientation="Horizontal">
+			<Image Margin="60,15,10,15" HorizontalAlignment="Left" Width="80" Height="80" Source="/Resources/Logo.png"></Image>
+			<TextBlock Margin="10,30,10,0" Text="{StaticResource AboutInfo1}" FontSize="28" FontFamily="YouYuan" Foreground="SteelBlue" FontWeight="UltraBold"></TextBlock>
+			<TextBlock Margin="-55,30,-55,10" Text="{StaticResource AboutInfo2}" FontSize="28" FontFamily="YouYuan" VerticalAlignment="Bottom" Foreground="SteelBlue" FontWeight="UltraBold"></TextBlock>
+		</StackPanel>
+
+		<StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+
+			<Grid Margin="0,0,0,10" Grid.Row="1">
+				<TextBlock Text="&#xe649;" TextAlignment="Center" FontSize="65" Foreground="Gray" FontFamily="{StaticResource IconFont}"/>
+				<Ellipse Margin="0,0,0,10" Grid.Row="1" Width="70" Height="70" Stroke="LightGray" StrokeThickness="4">
+				</Ellipse>
+			</Grid>
+
+			<TextBlock Margin="0,0,0,5" HorizontalAlignment="Center" FontWeight="Bold" Text="{Binding User.NickName,FallbackValue =超级管理员}"/>
+			<TextBlock Margin="0,0,0,10" HorizontalAlignment="Center" Text="{Binding User.UserName,FallbackValue=admin}"/>
+			<Button Margin="0,0,0,10" Background="SteelBlue" Content="退出登录" Width="220" Height="55" Foreground="WhiteSmoke" FontSize="22" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="tcdl"/>
+		</StackPanel>
+
+	</Grid>
+</Window>

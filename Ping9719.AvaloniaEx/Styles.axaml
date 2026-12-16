@@ -1,0 +1,45 @@
+﻿<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:avaloniaEx="clr-namespace:Ping9719.AvaloniaEx"
+		xmlns:converter="using:Ping9719.AvaloniaEx.Converter">
+
+	<!--<StyleInclude Source="/Controls/PaginationControl.axaml" />-->
+
+	<Styles.Resources>
+		<ResourceDictionary>
+
+			<ResourceDictionary.MergedDictionaries>
+				<ResourceInclude Source="/Controls/GroupBox.axaml" />
+				<ResourceInclude Source="/Controls/ImageViewer.axaml" />
+				<ResourceInclude Source="/Controls/OverlayDialog.axaml" />
+				<ResourceInclude Source="/Controls/Paginator.axaml" />
+				<ResourceInclude Source="/Controls/PopupControl.axaml" />
+				<ResourceInclude Source="/Controls/PushPullState.axaml" />
+				<ResourceInclude Source="/Controls/StateInfo.axaml" />
+				<ResourceInclude Source="/Controls/RunButton.axaml" />
+			</ResourceDictionary.MergedDictionaries>
+
+			<!--转换器-->
+			<converter:BoolRevConverter x:Key="BoolRevConverter"/>
+			<converter:List2StrConverter x:Key="List2StrConverter"/>
+			<converter:Version2StrConverter x:Key="Version2StrConverter"/>
+
+			<!--形状-->
+			<StreamGeometry x:Key="CloseGeometry">M 3,3 L 9,9 M 9,3 L 3,9</StreamGeometry>
+			<StreamGeometry x:Key="BackGeometry">M 50,50  L 100,0 L 100,100 L 50,50 Z</StreamGeometry>
+			<StreamGeometry x:Key="NextGeometry">M 100,50  L 50,0 L 50,100 L 100,50 Z</StreamGeometry>
+			<StreamGeometry x:Key="UpGeometry">M 0 4 L 4 0 L 8 4</StreamGeometry>
+			<StreamGeometry x:Key="DownGeometry">M 0 0 L 4 4 L 8 0</StreamGeometry>
+			<StreamGeometry x:Key="LeftGeometry">M 4 0 L 0 4 L 4 8</StreamGeometry>
+			<StreamGeometry x:Key="RightGeometry">M 0 0 L 4 4 L 0 8</StreamGeometry>
+
+		</ResourceDictionary>
+	</Styles.Resources>
+
+	<!--按钮指针悬停-->
+	<Style Selector="Button:pointerover /template/ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{Binding Background, RelativeSource={RelativeSource TemplatedParent}}"/>
+		<Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"/>
+		<Setter Property="Opacity" Value="0.8"/>
+	</Style>
+
+</Styles>

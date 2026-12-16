@@ -1,0 +1,41 @@
+﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
+					xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+					xmlns:controls="using:Ping9719.AvaloniaEx">
+
+	<Design.PreviewWith>
+		<controls:OverlayDialog Width="400" Height="220"/>
+	</Design.PreviewWith>
+
+	<ControlTheme x:Key="{x:Type controls:OverlayDialog}" TargetType="controls:OverlayDialog">
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Panel>
+					<!--内容-->
+					<ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="{TemplateBinding HorizontalAlignment}" VerticalAlignment="{TemplateBinding VerticalAlignment}" ContentTemplate="{TemplateBinding ContentTemplate}" Padding="{TemplateBinding Padding}"/>
+					<!--遮罩-->
+					<Rectangle Fill="#80000000" IsVisible="{TemplateBinding IsOpen, Mode=TwoWay}"/>
+					<!--弹框-->
+					<Border IsVisible="{TemplateBinding IsOpen, Mode=TwoWay}" MinWidth="260" MinHeight="150" Background="White" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="4">
+						<Grid RowDefinitions="auto,*,auto">
+							<TextBlock Text="{TemplateBinding DialogHead, Mode=TwoWay}" Margin="3"></TextBlock>
+							<!--关闭-->
+							<Button x:Name="close" Background="Transparent" ToolTip.Tip="关闭" Padding="10,5" HorizontalAlignment="Right" IsVisible="{TemplateBinding IsVisibleClose}">
+								<Path Stroke="{Binding $parent[Button].Foreground}" Width="10" Height="10"
+									  Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"
+									  StrokeThickness="1" Data="{StaticResource CloseGeometry}" />
+							</Button>
+							<!--弹框内容-->
+							<ContentPresenter Grid.Row="1" Content="{TemplateBinding DialogContent}" HorizontalAlignment="{TemplateBinding DialogHorizontalAlignment}" VerticalAlignment="{TemplateBinding DialogVerticalAlignment}"/>
+							<!--按钮-->
+							<StackPanel Grid.Row="2" HorizontalAlignment="Center" Orientation="Horizontal" IsVisible="{TemplateBinding IsVisibleButtons}">
+								<Button x:Name="qr" Content="确定" Margin="3" Padding="12,5" HorizontalContentAlignment="Center" Classes="accent"/>
+								<Button x:Name="qx" Content="取消" Margin="3" Padding="12,5" HorizontalContentAlignment="Center"/>
+							</StackPanel>
+						</Grid>
+					</Border>
+
+				</Panel>
+			</ControlTemplate>
+		</Setter>
+	</ControlTheme>
+</ResourceDictionary>

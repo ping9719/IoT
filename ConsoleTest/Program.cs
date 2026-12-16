@@ -18,11 +18,11 @@ namespace ConsoleTest
 {
     internal class Program
     {
-        public class MyJsonParse : IJsonParse
-        {
-            public T DeserializeObject<T>(string json) => Newtonsoft.Json.JsonConvert.DeserializeObject<T>(json);
-            public string SerializeObject(object obj) => Newtonsoft.Json.JsonConvert.SerializeObject(obj);
-        }
+        //public class MyJsonParse : IJsonParse
+        //{
+        //    public T DeserializeObject<T>(string json) => Newtonsoft.Json.JsonConvert.DeserializeObject<T>(json);
+        //    public string SerializeObject(object obj) => Newtonsoft.Json.JsonConvert.SerializeObject(obj);
+        //}
 
         public class test
         {
@@ -48,6 +48,10 @@ namespace ConsoleTest
 
         private static async Task Main(string[] args)
         {
+
+           var aaa= JsonParse.SerializeObject(new ApiResult());
+           //var aaa= JsonParse.UseJsonParse.SerializeObject(new ApiResult());
+
             RawDevice rd = new RawDevice(new TcpClient("127.0.0.1", 502));
             rd.Client.Encoding = Encoding.UTF8;
             rd.Client.ConnectionMode = ConnectionMode.AutoReconnection;

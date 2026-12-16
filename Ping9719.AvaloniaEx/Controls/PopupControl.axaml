@@ -1,0 +1,74 @@
+﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
+					xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+					xmlns:controls="using:Ping9719.AvaloniaEx">
+
+	<Design.PreviewWith>
+		<Grid Width="300" Height="200">
+			<controls:PopupControl Header="标题" Padding="5">
+				<TextBlock>内容</TextBlock>
+			</controls:PopupControl>
+		</Grid>
+	</Design.PreviewWith>
+
+	<ControlTheme x:Key="{x:Type controls:PopupControl}" TargetType="controls:PopupControl">
+
+		<Setter Property="BorderBrush" Value="LightGray"/>
+		<Setter Property="BorderThickness" Value="1"/>
+		<Setter Property="CornerRadius" Value="4"/>
+		<Setter Property="Background" Value="White"/>
+		<Setter Property="Template">
+			<ControlTemplate>
+
+				<Border Background="{TemplateBinding Background}"
+						BorderBrush="{TemplateBinding BorderBrush}"
+						BorderThickness="{TemplateBinding BorderThickness}"
+						CornerRadius="{TemplateBinding CornerRadius}">
+					<Grid RowDefinitions="auto,*">
+						<Border Grid.Row="0"
+								Background="WhiteSmoke"
+								CornerRadius="3,3,0,0"
+								BorderThickness="0,0,0,1"
+								BorderBrush="{TemplateBinding BorderBrush}"
+								Padding="6,3">
+							<Grid ColumnDefinitions="*,auto">
+								<TextBlock Grid.Column="0"
+										   FontSize="{TemplateBinding FontSize}"
+										   FontWeight="{TemplateBinding FontWeight}"
+										   Text="{TemplateBinding Header}"
+										   VerticalAlignment="Center"
+										   HorizontalAlignment="Left"/>
+								<Button Grid.Column="1" x:Name="but1"
+										Padding="6,3" Background="Transparent" BorderThickness="0" Cursor="Hand"
+										VerticalAlignment="Center"
+										ToolTip.Tip="在窗体和内嵌之间切换">
+									<Panel>
+										<StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{TemplateBinding IsOpen, Converter={StaticResource BoolRevConverter}}">
+											<Path Data="{StaticResource LeftGeometry}" Stroke="DimGray" StrokeThickness="1"/>
+											<Path Data="{StaticResource RightGeometry}" Stroke="DimGray" StrokeThickness="1"/>
+										</StackPanel>
+										<StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{TemplateBinding IsOpen}">
+											<Path Data="{StaticResource RightGeometry}" Stroke="DimGray" StrokeThickness="1"/>
+											<Path Data="{StaticResource LeftGeometry}" Stroke="DimGray" StrokeThickness="1"/>
+										</StackPanel>
+									</Panel>
+								</Button>
+							</Grid>
+						</Border>
+
+						<Grid Grid.Row="1">
+							<ContentPresenter x:Name="con1"
+											  Content="{TemplateBinding Content}"
+											  HorizontalAlignment="{TemplateBinding HorizontalAlignment}"
+											  VerticalAlignment="{TemplateBinding VerticalAlignment}"
+											  ContentTemplate="{TemplateBinding ContentTemplate}"
+											  Padding="{TemplateBinding Padding}"/>
+
+							<TextBlock IsVisible="{TemplateBinding IsOpen}" Foreground="Gray" Text="{TemplateBinding OpenHint}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+						</Grid>
+					</Grid>
+				</Border>
+
+			</ControlTemplate>
+		</Setter>
+	</ControlTheme>
+</ResourceDictionary>

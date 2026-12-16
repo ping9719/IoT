@@ -1,0 +1,16 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" Width="420" Height="240"
+        x:Class="Ping9719.AvaloniaEx.MessageBoxTip"
+        Title="" WindowState="Normal" Opacity="0.9">
+
+	<Grid RowDefinitions="*,auto">
+		<TextBox x:Name="contentText" Margin="5" Focusable="False" IsReadOnly="True" Background="Transparent" BorderThickness="0" CornerRadius="0" BorderBrush="Transparent" Text="我是内容 " FontSize="18" TextWrapping="Wrap" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+		<WrapPanel x:Name="buts" Grid.Row="1" Margin="5,0,5,10" HorizontalAlignment="Center">
+			<Button Content="确认" Margin="5"/>
+			<Button Content="取消" Margin="5"/>
+		</WrapPanel>
+	</Grid>
+</Window>

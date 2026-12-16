@@ -1,0 +1,23 @@
+﻿<avaloniaex:UserControlBase xmlns="https://github.com/avaloniaui"
+							xmlns:avaloniaex="using:Ping9719.AvaloniaEx"
+							xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+							xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+							xmlns:local="using:Ping9719.IoT.Demo"
+							xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+							xmlns:lvc="using:LiveChartsCore.SkiaSharpView.Avalonia"
+							x:DataType="local:DataChartViewModel"
+							mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+							x:Class="Ping9719.IoT.Demo.DataChartView" LoadedOne="load">
+	<Grid RowDefinitions="auto,*">
+		<Grid Grid.Row="0" ColumnDefinitions="auto,*,auto,*,auto">
+			<TextBlock Grid.Column="0" VerticalAlignment="Center">年份</TextBlock>
+			<ComboBox Grid.Column="1" Margin="5,0" ItemsSource="{Binding YearAll}" SelectedItem="{Binding Year}" HorizontalAlignment="Stretch"/>
+			<TextBlock Grid.Column="2" VerticalAlignment="Center">月份</TextBlock>
+			<ComboBox Grid.Column="3" Margin="5,0" ItemsSource="{Binding MonthAll}" SelectedItem="{Binding Month}" HorizontalAlignment="Stretch"/>
+			<Button Grid.Column="4" Content="刷新" Width="80" Margin="3,0" Command="{Binding ButStatChart}" HorizontalContentAlignment="Center"></Button>
+		</Grid>
+
+		<lvc:CartesianChart Grid.Row="1" LegendPosition="Top" Series="{Binding Series}" XAxes="{Binding XAxes}" YAxes="{Binding YAxes}" Background="WhiteSmoke"/>
+		<ProgressBar Grid.Row="1" Margin="10,0" IsVisible="{Binding IsLoad}" IsIndeterminate="True"/>
+	</Grid>
+</avaloniaex:UserControlBase>
