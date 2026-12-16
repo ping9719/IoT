@@ -65,11 +65,12 @@
 		<PackageReference Include="FreeSql.Provider.Sqlite" Version="3.5.312" />
 		<PackageReference Include="LiveChartsCore.SkiaSharpView.Avalonia" Version="2.2.0" />
 		<PackageReference Include="MiniExcel" Version="1.47.1" />
-		<PackageReference Include="Ping9719.IoT" Version="0.13.0" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\Ping9719.AvaloniaEx\Ping9719.AvaloniaEx.csproj" />
+		<ProjectReference Include="..\Ping9719.IoT.Hid\Ping9719.IoT.Hid.csproj" />
+		<ProjectReference Include="..\Ping9719.IoT\Ping9719.IoT.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

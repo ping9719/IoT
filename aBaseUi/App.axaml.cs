@@ -62,7 +62,7 @@ namespace Ping9719.IoT.Demo
                 if (await AppInit(isStart))
                 {
                     //加载真实的主窗体
-                    desktop.MainWindow = new MainDemoWindow();
+                    desktop.MainWindow = new MainSimpWindow();
                     desktop.MainWindow.Show();
                     tempWindow.Close();
                     Logs.Write($"启动完成。", LogsType.Info);
