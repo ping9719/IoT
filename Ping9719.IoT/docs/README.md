@@ -1060,20 +1060,18 @@ scanCode.ReadCode();
 ```
 
 ## 2.如何自定义Json解析？
-Json 解析在运行时按以下优先级查找可用实现（各目标框架行为一致，无需额外引用 Json 包）：
+Json 解析在运行时按以下优先级查找可用实现：
 1. 用户自定义的 `DeserializeFunc` / `SerializeFunc`
 2. `System.Text.Json`（应用程序已引用时自动使用，采用忽略属性大小写、中文不转义、允许字符串数字、允许注释和尾逗号等配置）
 3. `Newtonsoft.Json`
-4. `System.Runtime.Serialization.Json`（`DataContractJsonSerializer`）
+4. 异常提示
 
-如需固定使用某个 Json 库或指定序列化配置，可自定义 Json 解析：
+自定义 Json 解析：
 ```CSharp
 //在程序入口处设置，只需要设置一次就可以了
 JsonParse.SerializeFunc = (obj) => Newtonsoft.Json.JsonConvert.SerializeObject(obj);
 JsonParse.DeserializeFunc = (json) => Newtonsoft.Json.JsonConvert.DeserializeObject(json);
 ```
-> AOT/裁剪发布时默认的反射序列化不可用，请通过 `DeserializeFunc` / `SerializeFunc` 指定 AOT 兼容的实现（如 `System.Text.Json` 源生成）。
-
 ## 3.通讯的速度怎么样？
 1. 以下是通过TCP进行的ModbusTcp协议的速度对此，此方法可以测试基于`ClientBase`的设计能力
 2. 使用HslCommunicationDemo提供的Modbus Server作为服务端，各个客户端使用for循环读地址为100的寄存器int16类型1位，值越小越好

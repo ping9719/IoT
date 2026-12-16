@@ -3,10 +3,11 @@
 > *表示部分功能可能与前版本不兼容 [*For some code is incompatible with previous versions]
 
 ## v0.14.0（...） 
-*1.`ModbusTcpClient`默认端口502
-*2.[删除]`JsonParse`删除`UseJsonParse`、`IJsonParse`
-*3.[优化]`JsonParse`改为运行时查找 Json 库
-*4.[优化]目标框架由 `net10.0` 调整为 `netstandard2.1`
+*1.`ModbusTcpClient`默认端口502  
+*2.[删除]`JsonParse`删除`UseJsonParse`、`IJsonParse`  
+*3.[删除]`DataContractJsonSerializer`  
+*4.[优化]`JsonParse`改为运行时查找 Json 库  
+*5.[优化]目标框架由 `net8.0` 调整为 `netstandard2.1`
 ## v0.13.0（26-10-08） 
 *1.[更名]plc属性Version改为Type  
 *3.[更改]plc和modbus归于Protocol名称空间  

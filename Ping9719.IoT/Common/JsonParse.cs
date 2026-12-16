@@ -1,13 +1,11 @@
 using System;
-using System.IO;
 using System.Reflection;
-using System.Text;
 
 namespace Ping9719.IoT.Common
 {
     /// <summary>
     /// json解析
-    /// 优先级：用户设置的 DeserializeFunc/SerializeFunc → System.Text.Json → Newtonsoft.Json → DataContractJsonSerializer
+    /// 优先级：用户设置的 DeserializeFunc/SerializeFunc → System.Text.Json → Newtonsoft.Json
     /// </summary>
     public class JsonParse
     {
@@ -107,12 +105,7 @@ namespace Ping9719.IoT.Common
                 if (newtonsoftDeserializeMethod != null)
                     return newtonsoftDeserializeMethod.Invoke(null, new object[] { json, type });
 
-                //System.Runtime.Serialization.Json
-                var serializer = new System.Runtime.Serialization.Json.DataContractJsonSerializer(type);
-                using (Stream readStream = new MemoryStream(Encoding.UTF8.GetBytes(json)))
-                {
-                    return serializer.ReadObject(readStream);
-                }
+                throw new NotSupportedException("未找到可用的Json解析实现，请引用 System.Text.Json 或 Newtonsoft.Json，或设置 JsonParse.DeserializeFunc。");
             }
 
             public static string Serialize(object obj)
@@ -125,13 +118,7 @@ namespace Ping9719.IoT.Common
                 if (newtonsoftSerializeMethod != null)
                     return (string)newtonsoftSerializeMethod.Invoke(null, new object[] { obj });
 
-                //System.Runtime.Serialization.Json
-                var serializer = new System.Runtime.Serialization.Json.DataContractJsonSerializer(obj.GetType());
-                using (MemoryStream stream = new MemoryStream())
-                {
-                    serializer.WriteObject(stream, obj);
-                    return Encoding.UTF8.GetString(stream.ToArray());
-                }
+                throw new NotSupportedException("未找到可用的Json序列化实现，请引用 System.Text.Json 或 Newtonsoft.Json，或设置 JsonParse.SerializeFunc。");
             }
 
             private static object CreateStjOptions(Type optionsType)
