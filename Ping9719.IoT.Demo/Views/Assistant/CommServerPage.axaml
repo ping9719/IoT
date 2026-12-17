@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 mc:Ignorable="d" d:DesignWidth="950" d:DesignHeight="650"
+			 xmlns:local="using:Ping9719.IoT.Demo"
+			 xmlns:ctrl="using:Ping9719.IoT.Demo.Views.Controls"
+			 x:DataType="local:CommServerViewModel"
+			 x:Class="Ping9719.IoT.Demo.Views.Assistant.CommServerPage">
+	<Grid RowDefinitions="Auto,Auto,*,Auto">
+		<Border Classes="panel">
+			<WrapPanel>
+				<TextBlock Text="{local:Loc '类型'}" Classes="field" Margin="0,0,4,0"/>
+				<ComboBox Width="90" ItemsSource="{Binding KindItems}" SelectedItem="{Binding Kind}" IsEnabled="{Binding !IsRunning}" VerticalAlignment="Center"/>
+				<TextBlock Text="{local:Loc '端口'}" Classes="field" Margin="10,0,4,0"/>
+				<NumericUpDown Width="100" Value="{Binding Port}" Minimum="1" Maximum="65535" ShowButtonSpinner="False" IsEnabled="{Binding !IsRunning}" VerticalAlignment="Center"/>
+				<Button Content="{local:Loc '启动'}" Margin="10,0,0,0" Padding="18,4" Classes="primary" Command="{Binding Start}" IsVisible="{Binding !IsRunning}" VerticalAlignment="Center"/>
+				<Button Content="{local:Loc '停止'}" Margin="10,0,0,0" Padding="18,4" Classes="danger" Command="{Binding Stop}" IsVisible="{Binding IsRunning}" VerticalAlignment="Center"/>
+				<TextBlock Text="{Binding ClientCountText}" VerticalAlignment="Center" Foreground="{DynamicResource AppMuted}" Margin="12,0,0,0"/>
+			</WrapPanel>
+		</Border>
+		<Border Grid.Row="1" Margin="0,6,0,0" Classes="panel">
+			<Grid ColumnDefinitions="Auto,Auto,*">
+				<CheckBox Content="{local:Loc '自动回复'}" IsChecked="{Binding AutoReply}" VerticalAlignment="Center"/>
+				<TextBlock Grid.Column="1" Text="{local:Loc '回复内容'}" Classes="field" Margin="10,0,4,0"/>
+				<TextBox Grid.Column="2" Text="{Binding ResponseText}" PlaceholderText="{local:Loc 'TCP 自动回复 / HTTP 响应体'}" VerticalAlignment="Center"/>
+			</Grid>
+		</Border>
+		<Grid Grid.Row="2" Margin="0,6,0,0" RowDefinitions="Auto,*">
+			<Grid ColumnDefinitions="*,Auto">
+				<TextBlock Text="{local:Loc '收发记录'}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="2,0,0,0"/>
+				<Button Grid.Column="1" Content="{local:Loc '清空'}" Classes="link" Command="{Binding ClearReceived}"/>
+			</Grid>
+			<TextBox Grid.Row="1" Margin="0,4,0,0" IsReadOnly="True" Text="{Binding ReceivedText}" TextWrapping="Wrap" FontFamily="Consolas" FontSize="13" PlaceholderText="{local:Loc '客户端连接与收发内容会显示在这里'}"/>
+		</Grid>
+		<ctrl:LogPanel Grid.Row="3" Margin="0,6,0,0" Height="140" Token="comm-server"/>
+	</Grid>
+</UserControl>

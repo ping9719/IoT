@@ -1,0 +1,28 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 mc:Ignorable="d" d:DesignWidth="950" d:DesignHeight="650"
+			 xmlns:local="using:Ping9719.IoT.Demo"
+			 xmlns:ctrl="using:Ping9719.IoT.Demo.Views.Controls"
+			 x:DataType="local:ProtocolDebugViewModel"
+			 x:Class="Ping9719.IoT.Demo.Views.Assistant.ModbusPage">
+	<Grid RowDefinitions="Auto,Auto,Auto,*">
+		<!--协议选择（Modbus TCP/RTU/ASCII/汇川）-->
+		<StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,6" IsVisible="{Binding ShowProtocolSelector}">
+			<TextBlock Text="{local:Loc '协议'}" VerticalAlignment="Center" Foreground="{DynamicResource AppMuted}" Margin="0,0,6,0"/>
+			<ComboBox Width="220" ItemsSource="{Binding ProtocolOptions}" SelectedItem="{Binding SelectedProtocol}">
+				<ComboBox.ItemTemplate>
+					<DataTemplate DataType="local:ProtocolInfo">
+						<TextBlock Text="{Binding Name}"/>
+					</DataTemplate>
+				</ComboBox.ItemTemplate>
+			</ComboBox>
+			<TextBlock Text="{local:Loc 'Modbus RTU/ASCII 默认串口，也可切换 TCP 透传'}" VerticalAlignment="Center" Foreground="{DynamicResource AppMuted}" Margin="10,0,0,0" FontSize="12"/>
+		</StackPanel>
+
+		<ctrl:ConnectionPanel Grid.Row="1" DataContext="{Binding Conn}"/>
+		<ctrl:ReadWritePanel Grid.Row="2" Margin="0,6,0,0" DataContext="{Binding RW}"/>
+		<ctrl:LogPanel Grid.Row="3" Margin="0,6,0,0" Token="proto-modbus"/>
+	</Grid>
+</UserControl>

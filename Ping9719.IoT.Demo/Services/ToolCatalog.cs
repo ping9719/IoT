@@ -56,27 +56,27 @@ namespace Ping9719.IoT.Demo
             new ToolDescriptor { Key=HomeKey, Title="主页", Group="主页", Icon="\ue625", Keywords="首页 仪表盘 概览 状态 dashboard", Create=() => new HomeView() },
 
             //调试助手-通信
-            new ToolDescriptor { Key="comm-raw", Title="通用通信", Group="调试助手", SubGroup="通信", Icon="\ue630", Keywords="tcp udp 串口 serial hid usb ble 蓝牙 透传 socket 通信", Auth=AuthEnum.调试, Create=() => new Views.Debug.CommRawPage() },
-            new ToolDescriptor { Key="comm-http", Title="HTTP 客户端", Group="调试助手", SubGroup="通信", Icon="\ue618", Keywords="http https get post 接口 请求 api", Auth=AuthEnum.调试, Create=() => new Views.Debug.CommHttpPage() },
-            new ToolDescriptor { Key="comm-server", Title="服务端", Group="调试助手", SubGroup="通信", Icon="\ue62d", Keywords="server 服务端 tcp http 监听", Auth=AuthEnum.调试, Create=() => new Views.Debug.CommServerPage() },
+            new ToolDescriptor { Key="comm-raw", Title="通用通信", Group="调试助手", SubGroup="通信", Icon="\ue630", Keywords="tcp udp 串口 serial hid usb ble 蓝牙 透传 socket 通信", Auth=AuthEnum.调试, Create=() => new Views.Assistant.CommRawPage() },
+            new ToolDescriptor { Key="comm-http", Title="HTTP 客户端", Group="调试助手", SubGroup="通信", Icon="\ue618", Keywords="http https get post 接口 请求 api", Auth=AuthEnum.调试, Create=() => new Views.Assistant.CommHttpPage() },
+            new ToolDescriptor { Key="comm-server", Title="服务端", Group="调试助手", SubGroup="通信", Icon="\ue62d", Keywords="server 服务端 tcp http 监听", Auth=AuthEnum.调试, Create=() => new Views.Assistant.CommServerPage() },
 
             //调试助手-协议
-            new ToolDescriptor { Key="proto-modbus", Title="Modbus", Group="调试助手", SubGroup="协议", Icon="\ue678", Keywords="modbus tcp rtu ascii 汇川 inovance 寄存器 线圈 plc", Auth=AuthEnum.调试, Create=() => new Views.Debug.ModbusPage() },
-            new ToolDescriptor { Key="proto-s7", Title="西门子 S7", Group="调试助手", SubGroup="协议", Icon="\ue678", Keywords="s7 siemens 西门子 plc 1200 1500 300 400 db", Auth=AuthEnum.调试, Create=() => new Views.Debug.PlcPage("s7") },
-            new ToolDescriptor { Key="proto-mc", Title="三菱 MC", Group="调试助手", SubGroup="协议", Icon="\ue678", Keywords="mc mitsubishi 三菱 plc fx qna", Auth=AuthEnum.调试, Create=() => new Views.Debug.PlcPage("mc") },
-            new ToolDescriptor { Key="proto-fins", Title="欧姆龙 FINS", Group="调试助手", SubGroup="协议", Icon="\ue678", Keywords="fins omron 欧姆龙 plc", Auth=AuthEnum.调试, Create=() => new Views.Debug.PlcPage("fins") },
-            new ToolDescriptor { Key="proto-omroncip", Title="欧姆龙 CIP", Group="调试助手", SubGroup="协议", Icon="\ue678", Keywords="cip omron 欧姆龙 plc ethernet", Auth=AuthEnum.调试, Create=() => new Views.Debug.PlcPage("omron-cip") },
-            new ToolDescriptor { Key="proto-abcip", Title="罗克韦尔 AB CIP", Group="调试助手", SubGroup="协议", Icon="\ue678", Keywords="ab cip allen bradley 罗克韦尔 plc", Auth=AuthEnum.调试, Create=() => new Views.Debug.PlcPage("ab-cip") },
-            new ToolDescriptor { Key="proto-keyence", Title="基恩士 HostLink", Group="调试助手", SubGroup="协议", Icon="\ue678", Keywords="keyence 基恩士 hostlink plc", Auth=AuthEnum.调试, Create=() => new Views.Debug.PlcPage("keyence") },
+            new ToolDescriptor { Key="proto-modbus", Title="Modbus", Group="调试助手", SubGroup="协议", Icon="\ue678", Keywords="modbus tcp rtu ascii 汇川 inovance 寄存器 线圈 plc", Auth=AuthEnum.调试, Create=() => new Views.Assistant.ModbusPage() },
+            new ToolDescriptor { Key="proto-s7", Title="西门子 S7", Group="调试助手", SubGroup="协议", Icon="\ue678", Keywords="s7 siemens 西门子 plc 1200 1500 300 400 db", Auth=AuthEnum.调试, Create=() => new Views.Assistant.PlcPage("s7") },
+            new ToolDescriptor { Key="proto-mc", Title="三菱 MC", Group="调试助手", SubGroup="协议", Icon="\ue678", Keywords="mc mitsubishi 三菱 plc fx qna", Auth=AuthEnum.调试, Create=() => new Views.Assistant.PlcPage("mc") },
+            new ToolDescriptor { Key="proto-fins", Title="欧姆龙 FINS", Group="调试助手", SubGroup="协议", Icon="\ue678", Keywords="fins omron 欧姆龙 plc", Auth=AuthEnum.调试, Create=() => new Views.Assistant.PlcPage("fins") },
+            new ToolDescriptor { Key="proto-omroncip", Title="欧姆龙 CIP", Group="调试助手", SubGroup="协议", Icon="\ue678", Keywords="cip omron 欧姆龙 plc ethernet", Auth=AuthEnum.调试, Create=() => new Views.Assistant.PlcPage("omron-cip") },
+            new ToolDescriptor { Key="proto-abcip", Title="罗克韦尔 AB CIP", Group="调试助手", SubGroup="协议", Icon="\ue678", Keywords="ab cip allen bradley 罗克韦尔 plc", Auth=AuthEnum.调试, Create=() => new Views.Assistant.PlcPage("ab-cip") },
+            new ToolDescriptor { Key="proto-keyence", Title="基恩士 HostLink", Group="调试助手", SubGroup="协议", Icon="\ue678", Keywords="keyence 基恩士 hostlink plc", Auth=AuthEnum.调试, Create=() => new Views.Assistant.PlcPage("keyence") },
 
             //调试助手-设备（不含快克系列）
-            new ToolDescriptor { Key="dev-airtight", Title="气密测试", Group="调试助手", SubGroup="设备", Icon="\ue638", Keywords="气密 airtight cosmo 科斯莫 检漏", Auth=AuthEnum.调试, Create=() => new Views.Debug.DevicePage("气密") },
-            new ToolDescriptor { Key="dev-mark", Title="激光打标", Group="调试助手", SubGroup="设备", Icon="\ue60c", Keywords="打标 mark 激光 dazu 大族 huapu 华普", Auth=AuthEnum.调试, Create=() => new Views.Debug.DevicePage("打标") },
-            new ToolDescriptor { Key="dev-rfid", Title="RFID 读写", Group="调试助手", SubGroup="设备", Icon="\ue60e", Keywords="rfid 读写器 标签 wanquan 万全 beijiafu 倍加福 dongji 东集 taihesen", Auth=AuthEnum.调试, Create=() => new Views.Debug.DevicePage("RFID") },
-            new ToolDescriptor { Key="dev-robot", Title="机器人", Group="调试助手", SubGroup="设备", Icon="\ue60d", Keywords="机器人 robot epson 爱普生", Auth=AuthEnum.调试, Create=() => new Views.Debug.DevicePage("机器人") },
-            new ToolDescriptor { Key="dev-scanner", Title="扫码枪", Group="调试助手", SubGroup="设备", Icon="\ue60e", Keywords="扫码枪 scanner 条码 honeywell 霍尼韦尔 mindeo 民德", Auth=AuthEnum.调试, Create=() => new Views.Debug.DevicePage("扫码枪") },
-            new ToolDescriptor { Key="dev-screw", Title="拧紧枪", Group="调试助手", SubGroup="设备", Icon="\ue607", Keywords="拧紧 screw 扭矩 mile 米乐", Auth=AuthEnum.调试, Create=() => new Views.Debug.DevicePage("拧紧") },
-            new ToolDescriptor { Key="dev-weld", Title="焊接", Group="调试助手", SubGroup="设备", Icon="\ue65a", Keywords="焊接 weld jbc 焊台", Auth=AuthEnum.调试, Create=() => new Views.Debug.DevicePage("焊接") },
+            new ToolDescriptor { Key="dev-airtight", Title="气密测试", Group="调试助手", SubGroup="设备", Icon="\ue638", Keywords="气密 airtight cosmo 科斯莫 检漏", Auth=AuthEnum.调试, Create=() => new Views.Assistant.DevicePage("气密") },
+            new ToolDescriptor { Key="dev-mark", Title="激光打标", Group="调试助手", SubGroup="设备", Icon="\ue60c", Keywords="打标 mark 激光 dazu 大族 huapu 华普", Auth=AuthEnum.调试, Create=() => new Views.Assistant.DevicePage("打标") },
+            new ToolDescriptor { Key="dev-rfid", Title="RFID 读写", Group="调试助手", SubGroup="设备", Icon="\ue60e", Keywords="rfid 读写器 标签 wanquan 万全 beijiafu 倍加福 dongji 东集 taihesen", Auth=AuthEnum.调试, Create=() => new Views.Assistant.DevicePage("RFID") },
+            new ToolDescriptor { Key="dev-robot", Title="机器人", Group="调试助手", SubGroup="设备", Icon="\ue60d", Keywords="机器人 robot epson 爱普生", Auth=AuthEnum.调试, Create=() => new Views.Assistant.DevicePage("机器人") },
+            new ToolDescriptor { Key="dev-scanner", Title="扫码枪", Group="调试助手", SubGroup="设备", Icon="\ue60e", Keywords="扫码枪 scanner 条码 honeywell 霍尼韦尔 mindeo 民德", Auth=AuthEnum.调试, Create=() => new Views.Assistant.DevicePage("扫码枪") },
+            new ToolDescriptor { Key="dev-screw", Title="拧紧枪", Group="调试助手", SubGroup="设备", Icon="\ue607", Keywords="拧紧 screw 扭矩 mile 米乐", Auth=AuthEnum.调试, Create=() => new Views.Assistant.DevicePage("拧紧") },
+            new ToolDescriptor { Key="dev-weld", Title="焊接", Group="调试助手", SubGroup="设备", Icon="\ue65a", Keywords="焊接 weld jbc 焊台", Auth=AuthEnum.调试, Create=() => new Views.Assistant.DevicePage("焊接") },
 
             //数据采集
             new ToolDescriptor { Key="acq-device", Title="设备管理", Group="数据采集", Icon="\ue605", Keywords="设备 device 采集 配置", Auth=AuthEnum.设备管理, Create=() => new Views.Acquisition.DeviceManagePage() },

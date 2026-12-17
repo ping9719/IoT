@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 mc:Ignorable="d" d:DesignWidth="950" d:DesignHeight="650"
+			 xmlns:local="using:Ping9719.IoT.Demo"
+			 xmlns:ctrl="using:Ping9719.IoT.Demo.Views.Controls"
+			 x:DataType="local:CommRawViewModel"
+			 x:Class="Ping9719.IoT.Demo.Views.Assistant.CommRawPage">
+	<Grid RowDefinitions="Auto,Auto,*,Auto">
+		<ctrl:ConnectionPanel Grid.Row="0" DataContext="{Binding Conn}"/>
+
+		<!--发送区-->
+		<Border Grid.Row="1" Margin="0,6,0,0" Classes="panel">
+			<Grid ColumnDefinitions="*,Auto">
+				<TextBox Grid.Column="0" Text="{Binding SendText}" PlaceholderText="{local:Loc '发送内容（Hex 模式如：01 03 00 00 00 0A）'}" TextWrapping="Wrap" AcceptsReturn="True" Height="66" FontFamily="Consolas" FontSize="13"/>
+				<StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" Spacing="6">
+					<StackPanel Orientation="Horizontal" Spacing="6">
+						<CheckBox Content="{local:Loc 'Hex 发送'}" IsChecked="{Binding IsHexSend}" VerticalAlignment="Center"/>
+						<CheckBox Content="{local:Loc 'Hex 显示'}" IsChecked="{Binding IsHexView}" VerticalAlignment="Center"/>
+						<TextBlock Text="{local:Loc '结束符'}" Classes="field" Margin="4,0,4,0"/>
+						<ComboBox Width="78" ItemsSource="{Binding TerminatorItems}" SelectedItem="{Binding Terminator}" VerticalAlignment="Center"/>
+					</StackPanel>
+					<StackPanel Orientation="Horizontal" Spacing="6">
+						<Button Content="{local:Loc '发送'}" Padding="20,4" Classes="primary" Click="Send_Click"/>
+						<TextBlock Text="{local:Loc '周期ms'}" Classes="field" Margin="6,0,2,0"/>
+						<NumericUpDown Width="92" Value="{Binding PeriodMs}" Minimum="50" ShowButtonSpinner="False" VerticalAlignment="Center"/>
+						<ToggleButton Content="{local:Loc '定时发送'}" Padding="12,4" IsChecked="{Binding IsPeriodic}" Click="Periodic_Click" VerticalAlignment="Center"/>
+					</StackPanel>
+				</StackPanel>
+			</Grid>
+		</Border>
+
+		<!--接收区-->
+		<Grid Grid.Row="2" Margin="0,6,0,0" RowDefinitions="Auto,*">
+			<Grid ColumnDefinitions="*,Auto">
+				<TextBlock Text="{local:Loc '接收区'}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="2,0,0,0"/>
+				<Button Grid.Column="1" Content="{local:Loc '清空'}" Classes="link" Command="{Binding ClearReceived}"/>
+			</Grid>
+			<TextBox Grid.Row="1" Margin="0,4,0,0" IsReadOnly="True" Text="{Binding ReceivedText}" TextWrapping="Wrap" FontFamily="Consolas" FontSize="13" PlaceholderText="{local:Loc '收到的数据会显示在这里'}"/>
+		</Grid>
+
+		<ctrl:LogPanel Grid.Row="3" Margin="0,6,0,0" Height="150" Token="comm-raw"/>
+	</Grid>
+</UserControl>

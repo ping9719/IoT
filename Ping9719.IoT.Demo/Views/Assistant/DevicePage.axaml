@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 mc:Ignorable="d" d:DesignWidth="950" d:DesignHeight="700"
+			 xmlns:local="using:Ping9719.IoT.Demo"
+			 xmlns:ctrl="using:Ping9719.IoT.Demo.Views.Controls"
+			 x:DataType="local:DeviceDebugViewModel"
+			 x:Class="Ping9719.IoT.Demo.Views.Assistant.DevicePage">
+	<Grid RowDefinitions="Auto,Auto,*,Auto">
+		<!--品牌选择-->
+		<StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,6">
+			<TextBlock Text="{local:Loc '设备'}" Classes="field" Margin="0,0,6,0"/>
+			<ComboBox Width="220" ItemsSource="{Binding BrandOptions}" SelectedItem="{Binding SelectedBrand}">
+				<ComboBox.ItemTemplate>
+					<DataTemplate DataType="local:DeviceInfo">
+						<TextBlock Text="{Binding Name}"/>
+					</DataTemplate>
+				</ComboBox.ItemTemplate>
+			</ComboBox>
+			<TextBlock Text="{Binding HelpText}" Classes="muted" VerticalAlignment="Center" Margin="10,0,0,0"
+					   TextTrimming="CharacterEllipsis" MaxWidth="600" ToolTip.Tip="{Binding HelpText}"/>
+		</StackPanel>
+
+		<ctrl:ConnectionPanel Grid.Row="1" DataContext="{Binding Conn}"/>
+
+		<!--方法控制台 + 推送接收-->
+		<Grid Grid.Row="2" Margin="0,6,0,0" ColumnDefinitions="3*,2*">
+			<Border Grid.Column="0" Classes="panel">
+				<Grid RowDefinitions="Auto,*,Auto,Auto,Auto">
+					<StackPanel>
+						<TextBlock Text="{local:Loc '设备方法'}" FontWeight="SemiBold"/>
+						<TextBlock Classes="muted" Margin="0,2,0,0" Text="{local:Loc '选择方法后自动生成参数模板，按 JSON 数组格式填写参数值，如 [&quot;D100&quot;, 10]'}"/>
+					</StackPanel>
+					<ListBox Grid.Row="1" Margin="0,6,0,0" ItemsSource="{Binding Methods}" SelectedItem="{Binding SelectedMethod}"
+							 Background="{DynamicResource AppCard}" BorderBrush="{DynamicResource AppBorderSoft}" BorderThickness="1" CornerRadius="4">
+						<ListBox.ItemTemplate>
+							<DataTemplate DataType="local:MethodItem">
+								<TextBlock Text="{Binding Signature}" FontFamily="Consolas" FontSize="12"/>
+							</DataTemplate>
+						</ListBox.ItemTemplate>
+					</ListBox>
+					<Grid Grid.Row="2" Margin="0,6,0,0" ColumnDefinitions="*,Auto,Auto">
+						<TextBox Text="{Binding ArgsText}" PlaceholderText="{local:Loc '参数 JSON 数组，无参数填 []'}" FontFamily="Consolas" VerticalAlignment="Center"/>
+						<Button Grid.Column="1" Content="{local:Loc '调用'}" Margin="6,0,0,0" Padding="18,4" Classes="primary" Command="{Binding Invoke}"/>
+						<Button Grid.Column="2" Content="{local:Loc '刷新方法'}" Margin="6,0,0,0" Padding="10,4" Classes="soft" Click="Reload_Click"/>
+					</Grid>
+					<ProgressBar Grid.Row="3" Height="4" Margin="0,4" IsIndeterminate="True" IsVisible="{Binding IsBusy}"/>
+					<TextBox Grid.Row="4" Height="130" IsReadOnly="True" Text="{Binding ResultText}" PlaceholderText="{local:Loc '调用结果'}" TextWrapping="Wrap" FontFamily="Consolas" FontSize="12"/>
+				</Grid>
+			</Border>
+			<Border Grid.Column="1" Margin="6,0,0,0" Classes="panel">
+				<Grid RowDefinitions="Auto,*">
+					<Grid ColumnDefinitions="*,Auto">
+						<TextBlock Text="{local:Loc '设备推送'}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+						<Button Grid.Column="1" Content="{local:Loc '清空'}" Classes="link" Command="{Binding ClearReceived}"/>
+					</Grid>
+					<TextBox Grid.Row="1" Margin="0,6,0,0" IsReadOnly="True" Text="{Binding ReceivedText}" TextWrapping="Wrap" FontFamily="Consolas" FontSize="12" PlaceholderText="{local:Loc '扫码枪 / RFID 等设备主动推送的数据会显示在这里'}"/>
+				</Grid>
+			</Border>
+		</Grid>
+
+		<ctrl:LogPanel x:Name="log" Grid.Row="3" Margin="0,6,0,0" Height="150"/>
+	</Grid>
+</UserControl>
