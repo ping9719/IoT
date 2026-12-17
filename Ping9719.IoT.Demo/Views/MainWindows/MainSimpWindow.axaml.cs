@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Ping9719.AvaloniaEx;
@@ -30,14 +31,17 @@ public partial class MainSimpWindow : Window
     private void Tool_Click(object? sender, RoutedEventArgs e)
     {
         if ((sender as Control)?.DataContext is ToolNode node)
-            treeViewModel.OpenTool(node.Tool);
-        else if ((sender as Control)?.DataContext is ToolDescriptor tool)
-            treeViewModel.OpenTool(tool);
+            treeViewModel.Select(node);
     }
 
-    private void Home_Click(object? sender, RoutedEventArgs e)
+    private void Tool_DoubleTapped(object? sender, TappedEventArgs e)
     {
-        treeViewModel.OpenTool(treeViewModel.Home.Tool);
+        if ((sender as Control)?.DataContext is ToolNode node)
+        {
+            treeViewModel.Select(node);
+            treeViewModel.OpenTool(node.Tool);
+            e.Handled = true;
+        }
     }
 
     private void ClearSearch_Click(object? sender, RoutedEventArgs e)

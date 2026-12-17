@@ -20,7 +20,7 @@ namespace Ping9719.IoT.Demo
         public partial string Title { get; set; } = string.Empty;
         public string Icon { get; set; } = string.Empty;
         /// <summary>
-        /// 是否可关闭（主页不可关闭）
+        /// 是否可关闭（所有标签一致）
         /// </summary>
         public bool CanClose { get; set; } = true;
         /// <summary>
@@ -78,16 +78,15 @@ namespace Ping9719.IoT.Demo
         }
 
         /// <summary>
-        /// 打开工具。allowMultiple=true 时同一工具可打开多个独立标签（主页始终复用）。
+        /// 打开工具。allowMultiple=true 时同一工具可打开多个独立标签。
         /// </summary>
         public DocumentItem Open(ToolDescriptor tool, bool allowMultiple = false)
         {
             if (tool == null)
                 return null;
 
-            var isHome = tool.Key == ToolCatalog.HomeKey;
             DocumentItem doc = null;
-            if (isHome || !allowMultiple)
+            if (!allowMultiple)
                 doc = Documents.FirstOrDefault(o => o.Key == tool.Key)
                       ?? floatingDocs.FirstOrDefault(o => o.Key == tool.Key);
             if (doc == null)
@@ -98,7 +97,6 @@ namespace Ping9719.IoT.Demo
                     ToolKey = tool.Key,
                     Title = tool.Title,
                     Icon = tool.Icon,
-                    CanClose = !isHome,
                 };
                 Documents.Add(doc);
             }
@@ -161,22 +159,22 @@ namespace Ping9719.IoT.Demo
         }
 
         /// <summary>
-        /// 关闭除指定文档和主页外的全部
+        /// 关闭除指定文档外的全部
         /// </summary>
         public void CloseOthers(DocumentItem keep)
         {
-            foreach (var doc in Documents.Where(o => o.CanClose && o != keep).ToList())
+            foreach (var doc in Documents.Where(o => o != keep).ToList())
                 Close(doc);
-            foreach (var doc in floatingDocs.ToList())
+            foreach (var doc in floatingDocs.Where(o => o != keep).ToList())
                 Close(doc);
         }
 
         /// <summary>
-        /// 关闭全部（保留主页）
+        /// 关闭全部标签
         /// </summary>
         public void CloseAll()
         {
-            foreach (var doc in Documents.Where(o => o.CanClose).ToList())
+            foreach (var doc in Documents.ToList())
                 Close(doc);
             foreach (var doc in floatingDocs.ToList())
                 Close(doc);
@@ -205,7 +203,7 @@ namespace Ping9719.IoT.Demo
         /// </summary>
         public void Float(DocumentItem doc)
         {
-            if (doc == null || doc.IsFloating || !doc.CanClose)
+            if (doc == null || doc.IsFloating)
                 return;
 
             var index = Documents.IndexOf(doc);
@@ -275,19 +273,21 @@ namespace Ping9719.IoT.Demo
         /// </summary>
         public void RestoreLayout()
         {
-            //主页始终存在
-            var home = ToolCatalog.Find(ToolCatalog.HomeKey);
-            Open(home);
-
             try
             {
                 var ui = LocalStatic.Config.Ui;
                 var savedTools = ui.OpenTools?.ToList() ?? new System.Collections.Generic.List<string>();
                 var savedActive = ui.ActiveTool;
+                //首次启动（没有保存过布局）默认打开主页
+                if (savedTools.Count == 0)
+                {
+                    var home = ToolCatalog.Find(ToolCatalog.HomeKey);
+                    if (home != null)
+                        Open(home);
+                    return;
+                }
                 foreach (var key in savedTools)
                 {
-                    if (key == ToolCatalog.HomeKey)
-                        continue;
                     var tool = ToolCatalog.Find(key);
                     if (tool != null)
                         Open(tool, true);
@@ -296,6 +296,12 @@ namespace Ping9719.IoT.Demo
             }
             catch
             {
+                if (Documents.Count == 0)
+                {
+                    var home = ToolCatalog.Find(ToolCatalog.HomeKey);
+                    if (home != null)
+                        Open(home);
+                }
                 Active = Documents.FirstOrDefault();
             }
         }
@@ -312,12 +318,16 @@ namespace Ping9719.IoT.Demo
         }
 
         /// <summary>
-        /// 重置布局（关闭全部，只留主页）
+        /// 重置布局（关闭全部，恢复默认主页）
         /// </summary>
         public void ResetLayout()
         {
             CloseAll();
-            Active = Documents.FirstOrDefault();
+            var home = ToolCatalog.Find(ToolCatalog.HomeKey);
+            if (home != null)
+                Open(home);
+            else
+                Active = Documents.FirstOrDefault();
             SaveLayout();
         }
     }

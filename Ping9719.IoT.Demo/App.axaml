@@ -19,7 +19,7 @@
 		<ResourceDictionary>
 			<!--合并的字典-->
 			<ResourceDictionary.MergedDictionaries>
-				<MergeResourceInclude Source="/Resources/InvariantResources.xaml" />
+				<MergeResourceInclude Source="/Resources/AppResources.xaml" />
 				<!--应用语义色板（Light / Dark 主题字典）-->
 				<MergeResourceInclude Source="/Styles/AppTheme.axaml" />
 			</ResourceDictionary.MergedDictionaries>

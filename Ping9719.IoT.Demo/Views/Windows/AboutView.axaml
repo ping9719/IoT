@@ -12,13 +12,10 @@
 	<Grid RowDefinitions="130,*">
 		<StackPanel x:Name="StackPanelInfo" Orientation="Horizontal">
 			<Image Margin="50,15,10,15" HorizontalAlignment="Left" Width="82" Height="82" Source="/Resources/Logo.png"></Image>
-			<TextBlock Margin="5,30" Text="{StaticResource AboutInfo1}" FontSize="28" FontFamily="YouYuan" Foreground="{DynamicResource AppPrimary}" FontWeight="UltraBold"></TextBlock>
-			<TextBlock Margin="-60,30" Text="{StaticResource AboutInfo2}" FontSize="28" FontFamily="YouYuan" VerticalAlignment="Bottom" Foreground="{DynamicResource AppPrimary}" FontWeight="UltraBold"></TextBlock>
 		</StackPanel>
 		<StackPanel Grid.Row="1">
 			<TextBlock Margin="5" Text="{Binding Name,FallbackValue=Ping9719.IoT.Demo}" FontSize="32" Foreground="{DynamicResource AppPrimary}" HorizontalAlignment="Center"></TextBlock>
 			<TextBlock Margin="5" Text="ping9719" Grid.Row="1" FontSize="14" HorizontalAlignment="Center"></TextBlock>
-			<TextBlock Margin="5" Text="{Binding UserIn,FallbackValue=ping9719}" Grid.Row="1" FontSize="14" HorizontalAlignment="Center"></TextBlock>
 			<TextBlock Margin="5" Text="Copyright © 2025 ping9719" Grid.Row="1" FontSize="14" HorizontalAlignment="Center"></TextBlock>
 			<TextBlock Margin="5" FontSize="14" Foreground="{DynamicResource AppWarning}" HorizontalAlignment="Center">
 				<Run>v  </Run>

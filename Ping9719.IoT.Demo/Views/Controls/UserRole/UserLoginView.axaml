@@ -12,8 +12,6 @@
 	<Grid RowDefinitions="130,80,80,80">
         <StackPanel x:Name="StackPanelInfo" Orientation="Horizontal">
             <Image Margin="60,15,10,15" HorizontalAlignment="Left" Width="80" Height="80" Source="/Resources/Logo.png"></Image>
-            <TextBlock Margin="0,30" Text="{StaticResource AboutInfo1}" FontSize="28" FontFamily="YouYuan" Foreground="{DynamicResource AppPrimary}" FontWeight="UltraBold"/>
-            <TextBlock Margin="-58,30" Text="{StaticResource AboutInfo2}" FontSize="28" FontFamily="YouYuan" VerticalAlignment="Bottom" Foreground="{DynamicResource AppPrimary}" FontWeight="UltraBold"/>
         </StackPanel>
 
         <ComboBox x:Name="ComboBoxId" Grid.Row="1" Margin="0,10" Height="50" Width="220" Text="admin" IsEditable="True" HorizontalAlignment="Center" VerticalContentAlignment="Center"/>

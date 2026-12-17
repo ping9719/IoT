@@ -31,6 +31,8 @@
 			<SolidColorBrush x:Key="AppWorkspace" Color="#E9EDF4"/>
 			<SolidColorBrush x:Key="AppSidebar" Color="#F7F9FC"/>
 			<SolidColorBrush x:Key="AppTopbar" Color="#FFFFFF"/>
+			<SolidColorBrush x:Key="AppMenuBar" Color="#EEF2F8"/>
+			<SolidColorBrush x:Key="AppMenuBorder" Color="#C7D0DE"/>
 			<SolidColorBrush x:Key="AppStatusbar" Color="#F7F9FC"/>
 			<SolidColorBrush x:Key="AppDialogBg" Color="#FFFFFF"/>
 			<SolidColorBrush x:Key="AppModalMask" Color="#80000000"/>
@@ -80,6 +82,8 @@
 			<SolidColorBrush x:Key="AppWorkspace" Color="#111318"/>
 			<SolidColorBrush x:Key="AppSidebar" Color="#181B21"/>
 			<SolidColorBrush x:Key="AppTopbar" Color="#1B1E24"/>
+			<SolidColorBrush x:Key="AppMenuBar" Color="#1B1E24"/>
+			<SolidColorBrush x:Key="AppMenuBorder" Color="#3A4250"/>
 			<SolidColorBrush x:Key="AppStatusbar" Color="#181B21"/>
 			<SolidColorBrush x:Key="AppDialogBg" Color="#242832"/>
 			<SolidColorBrush x:Key="AppModalMask" Color="#99000000"/>

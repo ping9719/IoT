@@ -19,17 +19,15 @@ namespace Ping9719.IoT.Demo
         [ObservableProperty]
         public partial string Title { get; set; } = string.Empty;
 
+        /// <summary>是否为左侧当前选中项（单击选中，双击打开）</summary>
         [ObservableProperty]
-        public partial bool IsActive { get; set; }
+        public partial bool IsSelected { get; set; }
 
         /// <summary>
         /// 当前用户是否有权限使用该工具（登出/切换用户时刷新）
         /// </summary>
         [ObservableProperty]
         public partial bool IsEnabled { get; set; } = true;
-
-        /// <summary>语言切换后强制刷新绑定</summary>
-        public void RefreshTool() => OnPropertyChanged(nameof(Tool));
     }
 
     /// <summary>
@@ -45,9 +43,13 @@ namespace Ping9719.IoT.Demo
     /// <summary>
     /// 工具树一级分组
     /// </summary>
-    public class ToolGroup
+    public partial class ToolGroup : ObservableObject
     {
         public string Name { get; set; } = string.Empty;
+
+        [ObservableProperty]
+        public partial bool IsExpanded { get; set; } = true;
+
         public List<ToolSubGroup> Subs { get; set; } = new List<ToolSubGroup>();
     }
 
@@ -82,15 +84,9 @@ namespace Ping9719.IoT.Demo
             LocalStatic.UserInfo.PropertyChanged += (s, e) =>
             {
                 if (e.PropertyName == nameof(UserInfo.Auths) || e.PropertyName == nameof(UserInfo.User))
-                    Dispatcher.UIThread.Post(UpdateActive);
+                    Dispatcher.UIThread.Post(UpdateState);
             };
             Loc.LanguageChanged += () => Dispatcher.UIThread.Post(Rebuild);
-            //当前激活的工具变化时刷新高亮
-            Workspace.Instance.PropertyChanged += (s, e) =>
-            {
-                if (e.PropertyName == nameof(Workspace.Active))
-                    Dispatcher.UIThread.Post(UpdateActive);
-            };
         }
 
         partial void OnSearchTextChanged(string value) => Rebuild();
@@ -102,6 +98,7 @@ namespace Ping9719.IoT.Demo
 
         private void Rebuild()
         {
+            var collapsed = Groups.Where(o => !o.IsExpanded).Select(o => o.Name).ToHashSet();
             Groups.Clear();
             var search = SearchText?.Trim() ?? string.Empty;
             var hasSearch = search.Length > 0;
@@ -116,7 +113,8 @@ namespace Ping9719.IoT.Demo
                 if (!tools.Any())
                     continue;
 
-                var group = new ToolGroup { Name = Loc.T(groupKey) };
+                var groupName = Loc.T(groupKey);
+                var group = new ToolGroup { Name = groupName, IsExpanded = !collapsed.Contains(groupName) };
                 foreach (var subKey in ToolCatalog.SubGroupOrder)
                 {
                     var subTools = tools.Where(o => o.SubGroupSource == subKey).Select(o => new ToolNode { Tool = o }).ToList();
@@ -132,7 +130,7 @@ namespace Ping9719.IoT.Demo
 
             HasNoResult = hasSearch && Groups.Count == 0;
             Home.Title = Loc.T(Home.Tool.TitleSource);
-            UpdateActive();
+            UpdateState();
         }
 
         private static bool Match(ToolDescriptor tool, string search)
@@ -146,18 +144,33 @@ namespace Ping9719.IoT.Demo
         }
 
         /// <summary>
-        /// 同步当前激活工具的高亮
+        /// 当前选中的工具（左侧高亮）
         /// </summary>
-        private void UpdateActive()
+        private string SelectedToolKey { get; set; } = ToolCatalog.HomeKey;
+
+        /// <summary>
+        /// 选中工具（单击）
+        /// </summary>
+        public void Select(ToolNode node)
         {
-            var activeKey = Workspace.Instance.Active?.Key;
-            Home.IsActive = activeKey == ToolCatalog.HomeKey;
+            if (node == null)
+                return;
+            SelectedToolKey = node.Tool.Key;
+            UpdateState();
+        }
+
+        /// <summary>
+        /// 同步选中态与权限可用状态
+        /// </summary>
+        private void UpdateState()
+        {
+            Home.IsSelected = Home.Tool.Key == SelectedToolKey;
             Home.IsEnabled = Home.Tool.Auth == null || AuthConverter.IsAuth(Home.Tool.Auth);
             foreach (var g in Groups)
                 foreach (var s in g.Subs)
                     foreach (var n in s.Tools)
                     {
-                        n.IsActive = n.Tool.Key == activeKey;
+                        n.IsSelected = n.Tool.Key == SelectedToolKey;
                         n.IsEnabled = n.Tool.Auth == null || AuthConverter.IsAuth(n.Tool.Auth);
                     }
         }

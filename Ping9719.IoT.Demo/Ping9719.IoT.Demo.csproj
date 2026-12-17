@@ -30,22 +30,19 @@
 
 	<ItemGroup>
 		<None Remove="Resources\Fonts\iconfont.ttf" />
-		<None Remove="Resources\cloud.png" />
-		<None Remove="Resources\InvariantResources.xaml" />
+		<None Remove="Resources\AppResources.xaml" />
+		<None Remove="Resources\Avalonia\FluentStrings.en.xaml" />
+		<None Remove="Resources\Avalonia\FluentStrings.zh.xaml" />
+		<AvaloniaXaml Remove="Resources\Avalonia\**" />
+		<Content Include="Resources\Avalonia\FluentStrings.en.xaml" CopyToOutputDirectory="PreserveNewest" />
+		<Content Include="Resources\Avalonia\FluentStrings.zh.xaml" CopyToOutputDirectory="PreserveNewest" />
 		<None Remove="Resources\Logo.ico" />
 		<None Remove="Resources\Logo.png" />
-		<None Remove="Resources\LogoAll.zip" />
-		<None Remove="Resources\主页.png" />
-		<None Remove="Resources\数据.png" />
-		<None Remove="Resources\权限.png" />
-		<None Remove="Resources\模式.png" />
-		<None Remove="Resources\设置.png" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<AvaloniaResource Include="Resources\Fonts\iconfont.ttf" />
-		<AvaloniaResource Include="Resources\cloud.png" />
-		<AvaloniaResource Include="Resources\InvariantResources.xaml" />
+		<AvaloniaResource Include="Resources\AppResources.xaml" />
 		<AvaloniaResource Include="Resources\Logo.ico" />
 		<AvaloniaResource Include="Resources\Logo.png" />
 	</ItemGroup>
@@ -71,14 +68,6 @@
 		<ProjectReference Include="..\Ping9719.AvaloniaEx\Ping9719.AvaloniaEx.csproj" />
 		<ProjectReference Include="..\Ping9719.IoT.Hid\Ping9719.IoT.Hid.csproj" />
 		<ProjectReference Include="..\Ping9719.IoT\Ping9719.IoT.csproj" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<AvaloniaResource Remove="Assets\Logo.ico" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<AvaloniaResource Remove="Assets\Logo.ico" />
 	</ItemGroup>
 
 </Project>

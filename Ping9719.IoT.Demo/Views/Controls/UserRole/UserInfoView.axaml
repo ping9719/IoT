@@ -13,8 +13,6 @@
 
 		<StackPanel x:Name="StackPanelInfo" Orientation="Horizontal">
 			<Image Margin="60,15,10,15" HorizontalAlignment="Left" Width="80" Height="80" Source="/Resources/Logo.png"></Image>
-			<TextBlock Margin="10,30,10,0" Text="{StaticResource AboutInfo1}" FontSize="28" FontFamily="YouYuan" Foreground="{DynamicResource AppPrimary}" FontWeight="UltraBold"></TextBlock>
-			<TextBlock Margin="-55,30,-55,10" Text="{StaticResource AboutInfo2}" FontSize="28" FontFamily="YouYuan" VerticalAlignment="Bottom" Foreground="{DynamicResource AppPrimary}" FontWeight="UltraBold"></TextBlock>
 		</StackPanel>
 
 		<StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center">

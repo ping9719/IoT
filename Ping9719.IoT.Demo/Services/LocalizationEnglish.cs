@@ -31,9 +31,6 @@ namespace Ping9719.IoT.Demo
             d["语言"] = "Language";
             d["简体中文"] = "简体中文";
             d["英文"] = "English";
-            d["跟随系统外观设置"] = "Follow system appearance";
-            d["始终使用浅色外观"] = "Always use light appearance";
-            d["始终使用暗色外观"] = "Always use dark appearance";
             d["搜索工具 / 协议 / 关键字"] = "Search tools / protocols";
             d["清空搜索"] = "Clear search";
             d["未找到匹配的工具"] = "No matching tools";
@@ -44,14 +41,14 @@ namespace Ping9719.IoT.Demo
             d["通信"] = "Communication";
             d["协议"] = "Protocols";
             d["设备"] = "Devices";
-            d["通用通信"] = "Generic Comm";
+        d["通用客户端"] = "Generic Client";
             d["HTTP 客户端"] = "HTTP Client";
-            d["服务端"] = "Server";
+        d["通用服务端"] = "Generic Server";
             d["西门子 S7"] = "Siemens S7";
             d["三菱 MC"] = "Mitsubishi MC";
             d["欧姆龙 FINS"] = "Omron FINS";
             d["欧姆龙 CIP"] = "Omron CIP";
-            d["罗克韦尔 AB CIP"] = "Rockwell AB CIP";
+        d["罗克韦尔 CIP"] = "Rockwell CIP";
             d["基恩士 HostLink"] = "Keyence HostLink";
             d["气密测试"] = "Airtight Test";
             d["激光打标"] = "Laser Marking";
@@ -87,7 +84,6 @@ namespace Ping9719.IoT.Demo
             d["活动告警"] = "Active Alarms";
             d["转发积压"] = "Forward Backlog";
             d["采集统计"] = "Statistics";
-            d["轮次 0，成功 0，失败 0"] = "Rounds 0, OK 0, Failed 0";
             d["启动采集"] = "Start Acquisition";
             d["停止"] = "Stop";
             d["启动"] = "Start";
@@ -175,7 +171,6 @@ namespace Ping9719.IoT.Demo
             d["可选"] = "Optional";
             d["软件名/使用者"] = "Product / User";
             d["ID码"] = "ID Code";
-            d["敬请期待"] = "Coming Soon";
             d["激活/授权"] = "Activate / License";
             d["授权码（请联系 ping9719 获取）"] = "License key (contact ping9719)";
             d["已确认"] = "Acknowledged";

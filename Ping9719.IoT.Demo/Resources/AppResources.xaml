@@ -1,0 +1,9 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+					xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+					x:ClassModifier="internal"
+					xmlns:local="using:Ping9719.IoT.Demo">
+	<!--项目自有资源（非 Avalonia Fluent 内置文案）-->
+	<FontFamily x:Key="IconFont">../Resources/Fonts/#iconfont</FontFamily>
+	<!--转换器-->
+	<local:AuthConverter x:Key="AuthConverter"/>
+</ResourceDictionary>

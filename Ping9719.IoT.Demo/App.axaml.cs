@@ -1,4 +1,5 @@
 ﻿using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
@@ -18,6 +19,57 @@ namespace Ping9719.IoT.Demo
         public override void Initialize()
         {
             AvaloniaXamlLoader.Load(this);
+        }
+
+        /// <summary>
+        /// 应用 Avalonia Fluent 内置控件文案（TextBox 右键菜单、文件选择、滚动条等）。
+        /// 官方英文原版与中文翻译分别维护在 Resources/Avalonia/FluentStrings.*.xaml，切换语言时覆盖应用资源。
+        /// </summary>
+        private static System.Collections.Generic.Dictionary<string, string> fluentZh;
+        private static System.Collections.Generic.Dictionary<string, string> fluentEn;
+
+        private static System.Collections.Generic.Dictionary<string, string> LoadFluentMap(string lang)
+        {
+            var map = new System.Collections.Generic.Dictionary<string, string>();
+            var path = Path.Combine(AppContext.BaseDirectory, "Resources", "Avalonia", $"FluentStrings.{lang}.xaml");
+            if (!File.Exists(path))
+                return map;
+            using var stream = File.OpenRead(path);
+            var doc = System.Xml.Linq.XDocument.Load(stream);
+            var xamlNs = System.Xml.Linq.XNamespace.Get("http://schemas.microsoft.com/winfx/2006/xaml");
+            if (doc.Root == null)
+                return map;
+            foreach (var el in doc.Root.Elements())
+            {
+                if (el.Name.LocalName != "String")
+                    continue;
+                var key = el.Attribute(xamlNs + "Key")?.Value;
+                if (!string.IsNullOrEmpty(key))
+                    map[key] = el.Value;
+            }
+            return map;
+        }
+
+        private static void ApplyFluentStrings(string lang)
+        {
+            try
+            {
+                var app = Application.Current;
+                if (app?.Resources == null)
+                    return;
+                if (fluentZh == null || fluentEn == null)
+                {
+                    fluentZh = LoadFluentMap("zh");
+                    fluentEn = LoadFluentMap("en");
+                }
+                var map = Loc.IsEnglish ? fluentEn : fluentZh;
+                foreach (var kv in map)
+                    app.Resources[kv.Key] = kv.Value;
+            }
+            catch
+            {
+                //忽略：不影响主程序运行
+            }
         }
 
         public override void OnFrameworkInitializationCompleted()
@@ -48,6 +100,8 @@ namespace Ping9719.IoT.Demo
             {
                 Loc.SetLanguage("zh");
             }
+            ApplyFluentStrings(Loc.Current);
+            Loc.LanguageChanged += () => Dispatcher.UIThread.Post(() => ApplyFluentStrings(Loc.Current));
 
             if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             {

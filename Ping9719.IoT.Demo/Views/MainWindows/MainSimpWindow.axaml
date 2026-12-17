@@ -35,11 +35,11 @@
 		<Style Selector="Button.tool:pressed /template/ ContentPresenter#PART_ContentPresenter">
 			<Setter Property="Background" Value="{DynamicResource AppToolPressed}"/>
 		</Style>
-		<Style Selector="Button.tool.active /template/ ContentPresenter#PART_ContentPresenter">
+		<Style Selector="Button.tool.selected /template/ ContentPresenter#PART_ContentPresenter">
 			<Setter Property="Background" Value="{DynamicResource AppToolActive}"/>
 			<Setter Property="Foreground" Value="{DynamicResource AppPrimary}"/>
 		</Style>
-		<Style Selector="Button.tool.active">
+		<Style Selector="Button.tool.selected">
 			<Setter Property="Foreground" Value="{DynamicResource AppPrimary}"/>
 			<Setter Property="FontWeight" Value="SemiBold"/>
 		</Style>
@@ -49,33 +49,7 @@
 		<Style Selector="Button.tool TextBlock.icon">
 			<Setter Property="Foreground" Value="{DynamicResource AppMuted}"/>
 		</Style>
-		<Style Selector="Button.tool.active TextBlock.icon">
-			<Setter Property="Foreground" Value="{DynamicResource AppPrimary}"/>
-		</Style>
-
-		<!-- 顶部外观切换 -->
-		<Style Selector="Button.theme">
-			<Setter Property="Background" Value="Transparent"/>
-			<Setter Property="Foreground" Value="{DynamicResource AppMuted}"/>
-			<Setter Property="BorderThickness" Value="0"/>
-			<Setter Property="Padding" Value="10,3"/>
-			<Setter Property="MinHeight" Value="24"/>
-			<Setter Property="FontSize" Value="12"/>
-			<Setter Property="CornerRadius" Value="4"/>
-		</Style>
-		<Style Selector="Button.theme /template/ ContentPresenter#PART_ContentPresenter">
-			<Setter Property="Background" Value="Transparent"/>
-		</Style>
-		<Style Selector="Button.theme:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-			<Setter Property="Background" Value="{DynamicResource AppChipHover}"/>
-			<Setter Property="Foreground" Value="{DynamicResource AppText}"/>
-		</Style>
-		<Style Selector="Button.theme.active">
-			<Setter Property="Foreground" Value="{DynamicResource AppPrimary}"/>
-			<Setter Property="FontWeight" Value="SemiBold"/>
-		</Style>
-		<Style Selector="Button.theme.active /template/ ContentPresenter#PART_ContentPresenter">
-			<Setter Property="Background" Value="{DynamicResource AppPrimarySoft}"/>
+		<Style Selector="Button.tool.selected TextBlock.icon">
 			<Setter Property="Foreground" Value="{DynamicResource AppPrimary}"/>
 		</Style>
 
@@ -91,23 +65,65 @@
 			<Setter Property="Cursor" Value="Hand"/>
 		</Style>
 
-		<!-- 分组折叠头：去掉默认大卡片感 -->
-		<Style Selector="Expander">
+		<!-- 顶部菜单：紧凑高度、文字垂直居中 -->
+		<Style Selector="Menu.topMenu">
+			<Setter Property="Height" Value="32"/>
+			<Setter Property="Padding" Value="4,0"/>
+			<Setter Property="VerticalAlignment" Value="Center"/>
+			<Setter Property="Background" Value="Transparent"/>
+		</Style>
+		<Style Selector="Menu.topMenu > MenuItem">
+			<Setter Property="Padding" Value="10,0"/>
+			<Setter Property="MinHeight" Value="0"/>
+			<Setter Property="Height" Value="30"/>
+			<Setter Property="VerticalAlignment" Value="Center"/>
+			<Setter Property="FontSize" Value="13"/>
+		</Style>
+
+		<!-- 分组折叠头：自绘紧凑高度(22px)、文字垂直居中 -->
+		<Style Selector="ToggleButton.group">
 			<Setter Property="Background" Value="Transparent"/>
 			<Setter Property="BorderThickness" Value="0"/>
-			<Setter Property="Padding" Value="0"/>
-			<Setter Property="Margin" Value="0,2,0,0"/>
+			<Setter Property="MinHeight" Value="0"/>
+			<Setter Property="Height" Value="22"/>
+			<Setter Property="Padding" Value="4,0"/>
+			<Setter Property="Margin" Value="0,0,0,1"/>
+			<Setter Property="CornerRadius" Value="4"/>
 			<Setter Property="HorizontalAlignment" Value="Stretch"/>
-		</Style>
-		<Style Selector="Expander /template/ ToggleButton">
-			<Setter Property="MinHeight" Value="32"/>
-			<Setter Property="Padding" Value="6,4"/>
+			<Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+			<Setter Property="VerticalContentAlignment" Value="Center"/>
 			<Setter Property="FontSize" Value="12"/>
 			<Setter Property="FontWeight" Value="SemiBold"/>
 			<Setter Property="Foreground" Value="{DynamicResource AppMuted}"/>
 		</Style>
-		<Style Selector="Expander /template/ ToggleButton /template/ ContentPresenter">
+		<Style Selector="ToggleButton.group /template/ ContentPresenter#PART_ContentPresenter">
 			<Setter Property="Background" Value="Transparent"/>
+			<Setter Property="MinHeight" Value="0"/>
+			<Setter Property="Padding" Value="0"/>
+			<Setter Property="VerticalContentAlignment" Value="Center"/>
+		</Style>
+		<Style Selector="ToggleButton.group:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="{DynamicResource AppToolHover}"/>
+		</Style>
+		<Style Selector="ToggleButton.group:checked /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="Transparent"/>
+			<Setter Property="Foreground" Value="{DynamicResource AppMuted}"/>
+		</Style>
+		<Style Selector="ToggleButton.group:checked">
+			<Setter Property="Foreground" Value="{DynamicResource AppMuted}"/>
+		</Style>
+		<Style Selector="ToggleButton.group:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="{DynamicResource AppToolHover}"/>
+			<Setter Property="Foreground" Value="{DynamicResource AppText}"/>
+		</Style>
+		<Style Selector="ToggleButton.group:checked:pointerover">
+			<Setter Property="Foreground" Value="{DynamicResource AppText}"/>
+		</Style>
+		<Style Selector="ToggleButton.group Path.chevron">
+			<Setter Property="RenderTransform" Value="rotate(-90deg)"/>
+		</Style>
+		<Style Selector="ToggleButton.group:checked Path.chevron">
+			<Setter Property="RenderTransform" Value="rotate(0deg)"/>
 		</Style>
 
 		<!-- 状态栏 -->
@@ -130,9 +146,9 @@
 	</Window.Styles>
 
 	<Grid RowDefinitions="Auto,*,Auto">
-		<!--顶部菜单 + 外观切换-->
-		<Border Grid.Row="0" Background="{DynamicResource AppTopbar}" BorderBrush="{DynamicResource AppBorder}" BorderThickness="0,0,0,1">
-			<Menu Background="Transparent">
+		<!--顶部菜单：浅色模式使用独立底色与分隔线，与系统标题栏区分-->
+		<Border Grid.Row="0" Background="{DynamicResource AppMenuBar}" BorderBrush="{DynamicResource AppMenuBorder}" BorderThickness="0,0,0,1">
+			<Menu Classes="topMenu">
 					<MenuItem Header="{local:Loc '文件'}">
 						<MenuItem Header="{local:Loc '导入配置'}" Command="{Binding ImportConfig}"/>
 						<MenuItem Header="{local:Loc '导出配置'}" Command="{Binding ExportConfig}"/>
@@ -167,7 +183,7 @@
 		</Border>
 
 		<!--内容：左工具树 + 右工作区-->
-		<Grid Grid.Row="1" ColumnDefinitions="250,Auto,*">
+		<Grid Grid.Row="1" ColumnDefinitions="190,Auto,*">
 			<!--左侧工具树-->
 			<Border Grid.Column="0" Background="{DynamicResource AppSidebar}" BorderBrush="{DynamicResource AppBorder}" BorderThickness="0,0,1,0" IsVisible="{Binding ShowToolTree}">
 				<Grid x:Name="leftPanel" RowDefinitions="Auto,Auto,*" x:DataType="local:ToolTreeViewModel">
@@ -183,7 +199,7 @@
 					<ContentControl Grid.Row="1" Content="{Binding Home}" Margin="6,0,6,2">
 						<ContentControl.ContentTemplate>
 							<DataTemplate DataType="local:ToolNode">
-								<Button Classes="tool" Classes.active="{Binding IsActive}" Click="Home_Click">
+								<Button Classes="tool" Classes.selected="{Binding IsSelected}" Click="Tool_Click" DoubleTapped="Tool_DoubleTapped">
 									<StackPanel Orientation="Horizontal">
 										<TextBlock Classes="icon" Text="{Binding Tool.Icon}" FontFamily="{StaticResource IconFont}" FontSize="15" VerticalAlignment="Center" Margin="0,0,8,0"/>
 										<TextBlock Text="{Binding Title}" VerticalAlignment="Center"/>
@@ -199,8 +215,16 @@
 							<ItemsControl ItemsSource="{Binding Groups}" Margin="6,0,6,8">
 								<ItemsControl.ItemTemplate>
 									<DataTemplate DataType="local:ToolGroup">
-										<Expander IsExpanded="True" Header="{Binding Name}">
-											<ItemsControl ItemsSource="{Binding Subs}">
+										<StackPanel Margin="0,0,0,2">
+											<ToggleButton Classes="group" IsChecked="{Binding IsExpanded, Mode=TwoWay}">
+												<Grid ColumnDefinitions="*,Auto">
+													<TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+													<Path Grid.Column="1" Classes="chevron" Data="M0,1 L4,5 L8,1" Stroke="{DynamicResource AppMuted}"
+														  StrokeThickness="1.4" StrokeLineCap="Round" StrokeJoin="Round"
+														  VerticalAlignment="Center" Margin="6,0,2,0" RenderTransformOrigin="50%,50%"/>
+												</Grid>
+											</ToggleButton>
+											<ItemsControl ItemsSource="{Binding Subs}" IsVisible="{Binding IsExpanded}">
 												<ItemsControl.ItemTemplate>
 													<DataTemplate DataType="local:ToolSubGroup">
 														<StackPanel Margin="0,0,0,2">
@@ -208,8 +232,8 @@
 															<ItemsControl ItemsSource="{Binding Tools}">
 																<ItemsControl.ItemTemplate>
 																	<DataTemplate DataType="local:ToolNode">
-																		<Button Classes="tool" Click="Tool_Click"
-																				Classes.active="{Binding IsActive}"
+																		<Button Classes="tool" Click="Tool_Click" DoubleTapped="Tool_DoubleTapped"
+																				Classes.selected="{Binding IsSelected}"
 																				IsEnabled="{Binding IsEnabled}">
 																			<StackPanel Orientation="Horizontal">
 																				<TextBlock Classes="icon" Text="{Binding Tool.Icon}" FontFamily="{StaticResource IconFont}" FontSize="15" VerticalAlignment="Center" Margin="0,0,8,0"/>
@@ -223,7 +247,7 @@
 													</DataTemplate>
 												</ItemsControl.ItemTemplate>
 											</ItemsControl>
-										</Expander>
+										</StackPanel>
 									</DataTemplate>
 								</ItemsControl.ItemTemplate>
 							</ItemsControl>
