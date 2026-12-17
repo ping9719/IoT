@@ -23,7 +23,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Demo", "Demo", "{87285621-E
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ping9719.AvaloniaEx", "Ping9719.AvaloniaEx\Ping9719.AvaloniaEx.csproj", "{0A0481B3-7183-BD44-2CD1-CEA8138FBD52}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ping9719.IoT.Demo", "aBaseUi\Ping9719.IoT.Demo.csproj", "{4CF95BE1-3115-FA22-1290-CCCF9F0EE45A}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ping9719.IoT.Demo", "Ping9719.IoT.Demo\Ping9719.IoT.Demo.csproj", "{4CF95BE1-3115-FA22-1290-CCCF9F0EE45A}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
