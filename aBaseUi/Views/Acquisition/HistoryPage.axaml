@@ -1,0 +1,84 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 mc:Ignorable="d" d:DesignWidth="1050" d:DesignHeight="700"
+			 xmlns:local="using:Ping9719.IoT.Demo"
+			 xmlns:ex="using:Ping9719.AvaloniaEx"
+			 xmlns:lvc="using:LiveChartsCore.SkiaSharpView.Avalonia"
+			 x:DataType="local:HistoryViewModel"
+			 x:Class="Ping9719.IoT.Demo.Views.Acquisition.HistoryPage" Loaded="Page_Loaded">
+	<Grid RowDefinitions="Auto,Auto,*,Auto">
+		<!--筛选-->
+		<Border Classes="panel" Padding="8,6">
+			<StackPanel Spacing="6">
+				<Grid ColumnDefinitions="Auto,132,Auto,184,Auto,76,*,Auto,Auto">
+					<TextBlock Grid.Column="0" Text="{local:Loc '设备'}" Classes="field" Margin="0,0,4,0"/>
+					<ComboBox Grid.Column="1" ItemsSource="{Binding DeviceList}" SelectedItem="{Binding FilterDevice}" PlaceholderText="{local:Loc '全部设备'}" VerticalAlignment="Center">
+						<ComboBox.ItemTemplate>
+							<DataTemplate DataType="local:DeviceConfig">
+								<TextBlock Text="{Binding Name}"/>
+							</DataTemplate>
+						</ComboBox.ItemTemplate>
+					</ComboBox>
+					<TextBlock Grid.Column="2" Text="{local:Loc '点位'}" Classes="field" Margin="12,0,4,0"/>
+					<ComboBox Grid.Column="3" ItemsSource="{Binding PointList}" SelectedItem="{Binding FilterPoint}" PlaceholderText="{local:Loc '全部点位（选择后显示趋势图）'}" VerticalAlignment="Center">
+						<ComboBox.ItemTemplate>
+							<DataTemplate DataType="local:PointConfig">
+								<TextBlock Text="{Binding Name}"/>
+							</DataTemplate>
+						</ComboBox.ItemTemplate>
+					</ComboBox>
+					<TextBlock Grid.Column="4" Text="{local:Loc '质量'}" Classes="field" Margin="12,0,4,0"/>
+					<ComboBox Grid.Column="5" ItemsSource="{Binding QualityItems}" SelectedItem="{Binding QualityFilter}" VerticalAlignment="Center"/>
+					<Button Grid.Column="7" Content="{local:Loc '查询'}" Width="76" Classes="primary" Command="{Binding Query}" VerticalAlignment="Center"/>
+					<Button Grid.Column="8" Content="{local:Loc '导出'}" Width="70" Margin="6,0,0,0" Classes="soft" Command="{Binding Export}" VerticalAlignment="Center"/>
+				</Grid>
+				<StackPanel Orientation="Horizontal" Spacing="6">
+					<TextBlock Text="{local:Loc '时间范围'}" Classes="field"/>
+					<TextBlock Text="{local:Loc '开始'}" Classes="field" Margin="8,0,0,0"/>
+					<DatePicker SelectedDate="{Binding StartDate}" VerticalAlignment="Center" FontSize="12"/>
+					<TextBlock Text="{local:Loc '结束'}" Classes="field" Margin="8,0,0,0"/>
+					<DatePicker SelectedDate="{Binding EndDate}" VerticalAlignment="Center" FontSize="12"/>
+				</StackPanel>
+			</StackPanel>
+		</Border>
+
+		<TextBlock Grid.Row="1" Text="{Binding StatsText}" Foreground="{DynamicResource AppMuted}" FontSize="12" Margin="2,6,0,4"/>
+
+		<!--表格 + 趋势图-->
+		<Grid Grid.Row="2" ColumnDefinitions="3*,2*">
+			<Grid Grid.Column="0">
+				<DataGrid ItemsSource="{Binding DataList}" IsReadOnly="True" CanUserResizeColumns="True">
+					<DataGrid.Columns>
+						<DataGridTextColumn Width="Auto" Binding="{Binding PointName}" Header="{local:Loc '点位'}"/>
+						<DataGridTextColumn Width="*" Binding="{Binding ValueText}" Header="{local:Loc '值'}"/>
+						<DataGridTemplateColumn Width="Auto" Header="{local:Loc '质量'}">
+							<DataGridTemplateColumn.CellTemplate>
+								<DataTemplate DataType="local:HistoryRecord">
+									<TextBlock Text="{Binding Quality}" Foreground="{Binding Quality, Converter={x:Static local:QualityBrushConverter.Instance}}" VerticalAlignment="Center"/>
+								</DataTemplate>
+							</DataGridTemplateColumn.CellTemplate>
+						</DataGridTemplateColumn>
+						<DataGridTextColumn Width="Auto" Binding="{Binding Time, StringFormat=yyyy-MM-dd HH:mm:ss.fff}" Header="{local:Loc '时间'}"/>
+					</DataGrid.Columns>
+				</DataGrid>
+				<TextBlock Classes="empty" Text="{local:Loc '没有符合条件的历史数据'}" IsVisible="{Binding HasData, Converter={x:Static local:InvertBoolConverter.Instance}}"/>
+			</Grid>
+			<Border Grid.Column="1" Margin="8,0,0,0" Classes="card" Padding="8,6">
+				<Grid RowDefinitions="Auto,*">
+					<TextBlock Text="{local:Loc '趋势图'}" FontWeight="SemiBold" FontSize="13" Margin="2,0,0,2"/>
+					<Grid Grid.Row="1">
+						<lvc:CartesianChart IsVisible="{Binding HasChart}" Series="{Binding Series}" XAxes="{Binding XAxes}" YAxes="{Binding YAxes}" TooltipPosition="Top" LegendPosition="Bottom"/>
+						<TextBlock Classes="empty" Text="{local:Loc '选择具体点位并查询后&#x0a;显示最近 500 个数值点的变化趋势'}" IsVisible="{Binding HasChart, Converter={x:Static local:InvertBoolConverter.Instance}}"/>
+					</Grid>
+				</Grid>
+			</Border>
+		</Grid>
+
+		<Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+			<ProgressBar IsVisible="{Binding IsLoad}" IsIndeterminate="True" Height="4" VerticalAlignment="Center"/>
+			<ex:Paginator Grid.Column="1" HorizontalAlignment="Right" PageIndex="{Binding PageIndex}" PageCount="{Binding PageCount}" PageSize="{Binding PageSize}" IsAutoHide="True"/>
+		</Grid>
+	</Grid>
+</UserControl>

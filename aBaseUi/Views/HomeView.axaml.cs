@@ -1,31 +1,23 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Markup.Xaml;
-using Ping9719.AvaloniaEx;
-using System.Collections.Generic;
+using Avalonia.Interactivity;
 
 namespace Ping9719.IoT.Demo;
-public partial class HomeView : UserControlBase
+
+public partial class HomeView : UserControl
 {
     HomeViewModel viewModel = new HomeViewModel();
-    bool isLoading = false;
+
     public HomeView()
     {
         InitializeComponent();
-
-        this.DataContext = viewModel;
+        DataContext = viewModel;
     }
 
-    private void UserControl_Loaded(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    private void UserControl_Loaded(object? sender, RoutedEventArgs e)
     {
-        if (isLoading)
-            return;
-
         if (Design.IsDesignMode)
             return;
-
-        viewModel.LoadTask();
-
-        isLoading = true;
+        viewModel.Init();
     }
 }

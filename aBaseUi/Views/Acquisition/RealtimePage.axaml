@@ -1,0 +1,82 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="650"
+			 xmlns:local="using:Ping9719.IoT.Demo"
+			 xmlns:ex="using:Ping9719.AvaloniaEx"
+			 x:DataType="local:RealtimeViewModel"
+			 x:Class="Ping9719.IoT.Demo.Views.Acquisition.RealtimePage" Loaded="Page_Loaded">
+	<ex:OverlayDialog IsOpen="{Binding IsOpenWrite}" DialogHead="{local:Loc '写入点位值'}" Command="{Binding SaveWrite}">
+		<ex:OverlayDialog.DialogContent>
+			<StackPanel Width="340" Margin="28,10">
+				<StackPanel Orientation="Horizontal">
+					<Border Width="3" Height="14" CornerRadius="1.5" Background="{DynamicResource AppPrimary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+					<TextBlock Text="{local:Loc '写入点位值'}" FontWeight="SemiBold" FontSize="15"/>
+				</StackPanel>
+				<Border Classes="panel" Margin="0,10,0,0" Padding="10,8">
+					<StackPanel>
+						<TextBlock Text="{Binding WritePoint.PointName, StringFormat=点位：{0}}" FontWeight="SemiBold"/>
+						<TextBlock Text="{Binding WritePoint.DeviceName, StringFormat=设备：{0}}" Classes="muted" Margin="0,3,0,0"/>
+						<TextBlock Text="{Binding WritePoint.ValueText, StringFormat=当前值：{0}}" Classes="muted" Margin="0,3,0,0"/>
+					</StackPanel>
+				</Border>
+				<TextBlock Classes="field" Text="{local:Loc '写入值'}" Margin="0,10,0,3"/>
+				<TextBox Text="{Binding WriteValue}" PlaceholderText="{local:Loc '输入要写入的值'}"/>
+				<TextBlock Classes="muted" Margin="0,8,0,0" Text="{local:Loc '写入将直接下发到设备，请确认设备允许写入后再操作'}"/>
+			</StackPanel>
+		</ex:OverlayDialog.DialogContent>
+
+		<Grid RowDefinitions="Auto,*">
+			<Grid ColumnDefinitions="Auto,Auto,*,Auto">
+				<StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="6">
+					<Ellipse Width="8" Height="8" VerticalAlignment="Center" Fill="{Binding StateText, Converter={x:Static local:StateBrushConverter.Instance}}"/>
+					<TextBlock Text="{Binding StateText, StringFormat=采集状态：{0}}" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,6,0"/>
+					<Button Content="{local:Loc '启动'}" Padding="14,4" Classes="primary" Command="{Binding Start}" IsVisible="{Binding !IsRunning}"/>
+					<Button Content="{local:Loc '暂停'}" Padding="14,4" Classes="soft" Command="{Binding Pause}" IsVisible="{Binding IsRunning}"/>
+					<Button Content="{local:Loc '继续'}" Padding="14,4" Classes="primary" Command="{Binding Resume}" IsVisible="{Binding IsPaused}"/>
+					<Button Content="{local:Loc '停止'}" Padding="14,4" Classes="danger" Command="{Binding Stop}" IsVisible="{Binding IsRunning}"/>
+					<Button Content="{local:Loc '停止'}" Padding="14,4" Classes="danger" Command="{Binding Stop}" IsVisible="{Binding IsPaused}"/>
+				</StackPanel>
+				<TextBlock Grid.Column="1" Text="{local:Loc '设备'}" Classes="field" Margin="18,0,6,0"/>
+				<ComboBox Grid.Column="2" Width="180" HorizontalAlignment="Left" ItemsSource="{Binding DeviceList}" SelectedItem="{Binding FilterDevice}" PlaceholderText="{local:Loc '全部设备'}" VerticalAlignment="Center">
+					<ComboBox.ItemTemplate>
+						<DataTemplate DataType="local:DeviceConfig">
+							<TextBlock Text="{Binding Name}"/>
+						</DataTemplate>
+					</ComboBox.ItemTemplate>
+				</ComboBox>
+				<Button Grid.Column="3" Content="{local:Loc '手动采集一轮'}" Padding="14,4" Classes="soft" Command="{Binding ManualRead}" ToolTip.Tip="{local:Loc '不启动周期采集时，对所选设备（或全部启用设备）立即读取一轮'}"/>
+			</Grid>
+
+			<Grid Grid.Row="1" Margin="0,8,0,0">
+				<DataGrid ItemsSource="{Binding LatestList}" IsReadOnly="True" CanUserResizeColumns="True">
+					<DataGrid.Columns>
+						<DataGridTextColumn Width="Auto" Binding="{Binding DeviceName}" Header="{local:Loc '设备'}"/>
+						<DataGridTextColumn Width="Auto" Binding="{Binding PointName}" Header="{local:Loc '点位'}"/>
+						<DataGridTextColumn Width="Auto" Binding="{Binding Group}" Header="{local:Loc '分组'}"/>
+						<DataGridTextColumn Width="*" Binding="{Binding ValueText}" Header="{local:Loc '值'}"/>
+						<DataGridTextColumn Width="Auto" Binding="{Binding Unit}" Header="{local:Loc '单位'}"/>
+						<DataGridTemplateColumn Width="Auto" Header="{local:Loc '质量'}">
+							<DataGridTemplateColumn.CellTemplate>
+								<DataTemplate DataType="local:PointRow">
+									<TextBlock Text="{Binding Quality}" Foreground="{Binding Quality, Converter={x:Static local:QualityBrushConverter.Instance}}" VerticalAlignment="Center"/>
+								</DataTemplate>
+							</DataGridTemplateColumn.CellTemplate>
+						</DataGridTemplateColumn>
+						<DataGridTextColumn Width="Auto" Binding="{Binding Time, StringFormat=HH:mm:ss.fff}" Header="{local:Loc '时间'}"/>
+						<DataGridTemplateColumn Width="Auto" Header="{local:Loc '操作'}" CanUserResize="False">
+							<DataGridTemplateColumn.CellTemplate>
+								<DataTemplate DataType="local:PointRow">
+									<Button Content="{local:Loc '写值'}" Classes="small" Command="{Binding $parent[DataGrid].DataContext.OpenWrite}" CommandParameter="{Binding}"/>
+								</DataTemplate>
+							</DataGridTemplateColumn.CellTemplate>
+						</DataGridTemplateColumn>
+					</DataGrid.Columns>
+				</DataGrid>
+				<TextBlock Classes="empty" Text="{local:Loc '暂无实时数据&#x0a;点击左上角「启动」开始周期采集，或点击「手动采集一轮」立即读取'}"
+						   IsVisible="{Binding HasData, Converter={x:Static local:InvertBoolConverter.Instance}}"/>
+			</Grid>
+		</Grid>
+	</ex:OverlayDialog>
+</UserControl>

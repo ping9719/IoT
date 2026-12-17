@@ -12,10 +12,10 @@
 
 	<ControlTheme x:Key="{x:Type controls:PopupControl}" TargetType="controls:PopupControl">
 
-		<Setter Property="BorderBrush" Value="LightGray"/>
+		<Setter Property="BorderBrush" Value="{DynamicResource AppBorder}"/>
 		<Setter Property="BorderThickness" Value="1"/>
 		<Setter Property="CornerRadius" Value="4"/>
-		<Setter Property="Background" Value="White"/>
+		<Setter Property="Background" Value="{DynamicResource AppCard}"/>
 		<Setter Property="Template">
 			<ControlTemplate>
 
@@ -25,7 +25,7 @@
 						CornerRadius="{TemplateBinding CornerRadius}">
 					<Grid RowDefinitions="auto,*">
 						<Border Grid.Row="0"
-								Background="WhiteSmoke"
+								Background="{DynamicResource AppChip}"
 								CornerRadius="3,3,0,0"
 								BorderThickness="0,0,0,1"
 								BorderBrush="{TemplateBinding BorderBrush}"
@@ -63,7 +63,7 @@
 											  ContentTemplate="{TemplateBinding ContentTemplate}"
 											  Padding="{TemplateBinding Padding}"/>
 
-							<TextBlock IsVisible="{TemplateBinding IsOpen}" Foreground="Gray" Text="{TemplateBinding OpenHint}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+							<TextBlock IsVisible="{TemplateBinding IsOpen}" Foreground="{DynamicResource AppMuted}" Text="{TemplateBinding OpenHint}" HorizontalAlignment="Center" VerticalAlignment="Center" />
 						</Grid>
 					</Grid>
 				</Border>

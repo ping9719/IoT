@@ -17,6 +17,7 @@ public partial class LoadWindow : Window
     public LoadWindow()
     {
         InitializeComponent();
+        WindowTheme.Attach(this);
     }
 
     private void Window_Loaded(object? sender, Avalonia.Interactivity.RoutedEventArgs e)

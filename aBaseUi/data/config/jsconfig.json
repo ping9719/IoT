@@ -1,9 +1,4 @@
 {
-  "Sql": "",
-  //上传地址
-  "Api": "http://192.168.2.100:9208/",
-  //plc地址
-  "Plc": "192.168.0.30:102",
   //系统配置
   "Sys": {
     //是否保存登录历史
@@ -14,6 +9,8 @@
     "SaveLoginCount": 5,
     //开机启动
     "Powerboot": false,
+    //延迟启动（秒）
+    "PowerbootDelay": 0,
     //启动全屏
     "StartupFull": false,
     //使用触摸屏
@@ -21,6 +18,18 @@
     //日志保存天数
     "SaveLogDay": 30,
     //记录保存天数
-    "SaveDataDay": 1095
+    "SaveDataDay": 365,
+    //历史批量写入间隔（毫秒）
+    "HistoryFlushMs": 1000,
+    //实时界面刷新间隔（毫秒）
+    "UiRefreshMs": 500
+  },
+  //界面与临时小参数
+  "Ui": {
+    "LastUser": "",
+    "OpenTools": [],
+    "ActiveTool": "",
+    "LastDebugParams": {},
+    "Memo": {}
   }
 }

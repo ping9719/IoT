@@ -4,7 +4,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" Width="420" Height="240"
         x:Class="Ping9719.AvaloniaEx.MessageBoxTip"
-        Title="" WindowState="Normal" Opacity="0.9">
+        Title="" WindowState="Normal" Opacity="0.94" Background="{DynamicResource AppDialogBg}">
 
 	<Grid RowDefinitions="*,auto">
 		<TextBox x:Name="contentText" Margin="5" Focusable="False" IsReadOnly="True" Background="Transparent" BorderThickness="0" CornerRadius="0" BorderBrush="Transparent" Text="我是内容 " FontSize="18" TextWrapping="Wrap" VerticalAlignment="Center" HorizontalAlignment="Center"/>

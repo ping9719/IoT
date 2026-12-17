@@ -1,4 +1,4 @@
-﻿using Avalonia.Controls.Shapes;
+using Avalonia.Controls.Shapes;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -36,6 +36,16 @@ namespace Ping9719.IoT.Demo
         /// <summary>
         /// 退出登录
         /// </summary>
+        /// <summary>当前用户显示名（未登录显示“登录”）</summary>
+        public string ShowName => User?.ShowName ?? Loc.T("登录");
+
+        /// <summary>语言切换后刷新显示名绑定</summary>
+        public void NotifyLanguageChanged()
+        {
+            OnPropertyChanged(nameof(User));
+            OnPropertyChanged(nameof(ShowName));
+        }
+
         public void LogOut()
         {
             IsLogin = false;
@@ -54,6 +64,7 @@ namespace Ping9719.IoT.Demo
             Roles = new List<Role>();
             Auths = new List<RoleAuth>();
             IsLogin = true;
+            OnPropertyChanged(nameof(ShowName));
         }
 
         public void Login(User user)
@@ -65,6 +76,7 @@ namespace Ping9719.IoT.Demo
             Roles = User.GetRoles();
             Auths = User.GetAuths();
             IsLogin = true;
+            OnPropertyChanged(nameof(ShowName));
         }
     }
 }

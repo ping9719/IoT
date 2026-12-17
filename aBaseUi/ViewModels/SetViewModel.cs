@@ -1,4 +1,4 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using Ping9719.AvaloniaEx;
 using System;
 using System.Collections.Generic;
@@ -40,6 +40,12 @@ namespace Ping9719.IoT.Demo
 
         [ObservableProperty]
         public partial KeyValuePair<int, string> SaveDataDay { get; set; } = new KeyValuePair<int, string>(1095, "三年");
+
+        [ObservableProperty]
+        public partial int HistoryFlushMs { get; set; } = 1000;
+
+        [ObservableProperty]
+        public partial int UiRefreshMs { get; set; } = 500;
         #endregion
 
         /// <summary>
@@ -58,10 +64,12 @@ namespace Ping9719.IoT.Demo
                 SaveLoginCount = LocalStatic.Config.Sys.SaveLoginCount;
                 SaveLogDay = LogTimeData.FirstOrDefault(o => o.Key == LocalStatic.Config.Sys.SaveLogDay);
                 SaveDataDay = LogTimeData.FirstOrDefault(o => o.Key == LocalStatic.Config.Sys.SaveDataDay);
+                HistoryFlushMs = LocalStatic.Config.Sys.HistoryFlushMs;
+                UiRefreshMs = LocalStatic.Config.Sys.UiRefreshMs;
             }
             catch (Exception ex)
             {
-                WindowNotification.Info($"获取配置失败。{ex.Message}");
+                WindowNotification.Info(Loc.T("获取配置失败。") + ex.Message);
             }
         }
 
@@ -80,8 +88,10 @@ namespace Ping9719.IoT.Demo
                 LocalStatic.Config.Sys.SaveLoginCount = SaveLoginCount;
                 LocalStatic.Config.Sys.SaveLogDay = SaveLogDay.Key;
                 LocalStatic.Config.Sys.SaveDataDay = SaveDataDay.Key;
+                LocalStatic.Config.Sys.HistoryFlushMs = HistoryFlushMs;
+                LocalStatic.Config.Sys.UiRefreshMs = UiRefreshMs;
                 LocalStatic.Config.Save();
-                WindowNotification.Success($"保存成功。");
+                WindowNotification.Success(Loc.T("保存成功。"));
 
                 TouchKeyboard.Enabled = IsTouch;
                 PlatformComp.SetAutoStartup(Powerboot, System.IO.Path.GetFileNameWithoutExtension(LocalStatic.AppName), LocalStatic.AppPath);
@@ -89,7 +99,7 @@ namespace Ping9719.IoT.Demo
             catch (Exception ex)
             {
                 LocalStatic.Config.Update();
-                WindowNotification.Error($"保存失败。{ex.Message}");
+                WindowNotification.Error(Loc.T("保存失败。") + ex.Message);
             }
         }
     }

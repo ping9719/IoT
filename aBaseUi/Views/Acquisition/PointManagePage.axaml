@@ -1,0 +1,91 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="650"
+			 xmlns:local="using:Ping9719.IoT.Demo"
+			 xmlns:ex="using:Ping9719.AvaloniaEx"
+			 x:DataType="local:PointManageViewModel"
+			 x:Class="Ping9719.IoT.Demo.Views.Acquisition.PointManagePage" Loaded="Page_Loaded">
+	<ex:OverlayDialog IsOpen="{Binding IsOpen}" DialogHead="{Binding DialogHead}" Command="{Binding Save}">
+		<ex:OverlayDialog.DialogContent>
+			<ScrollViewer Width="460" MaxHeight="500" Margin="24,10">
+				<Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+					<TextBlock Classes="field" Text="{local:Loc '所属设备'}" Margin="0,4,8,4"/>
+					<ComboBox Grid.Column="1" Grid.ColumnSpan="3" ItemsSource="{Binding DeviceList}" SelectedItem="{Binding DialogDevice}" HorizontalAlignment="Stretch">
+						<ComboBox.ItemTemplate>
+							<DataTemplate DataType="local:DeviceConfig">
+								<TextBlock Text="{Binding Name}"/>
+							</DataTemplate>
+						</ComboBox.ItemTemplate>
+					</ComboBox>
+					<TextBlock Classes="field" Grid.Row="1" Text="{local:Loc '名称'}" Margin="0,4,8,4"/>
+					<TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Dialog.Name}"/>
+					<TextBlock Classes="field" Grid.Row="1" Grid.Column="2" Text="{local:Loc '分组'}" Margin="10,4,8,4"/>
+					<TextBox Grid.Row="1" Grid.Column="3" Text="{Binding Dialog.Group}" PlaceholderText="{local:Loc '可选'}"/>
+					<TextBlock Classes="field" Grid.Row="2" Text="{local:Loc '地址'}" Margin="0,4,8,4"/>
+					<TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Dialog.Address}" PlaceholderText="{local:Loc '如 100 / D100 / DB1.DBD0'}"/>
+					<TextBlock Classes="field" Grid.Row="2" Grid.Column="2" Text="{local:Loc '数据类型'}" Margin="10,4,8,4"/>
+					<ComboBox Grid.Row="2" Grid.Column="3" ItemsSource="{Binding DataTypeItems}" SelectedItem="{Binding Dialog.DataType}" HorizontalAlignment="Stretch"/>
+					<TextBlock Classes="field" Grid.Row="3" Text="{local:Loc '读取数量'}" Margin="0,4,8,4"/>
+					<NumericUpDown Grid.Row="3" Grid.Column="1" Value="{Binding Dialog.Count}" Minimum="1" ShowButtonSpinner="False" HorizontalAlignment="Stretch"/>
+					<TextBlock Classes="field" Grid.Row="3" Grid.Column="2" Text="{local:Loc '单位'}" Margin="10,4,8,4"/>
+					<TextBox Grid.Row="3" Grid.Column="3" Text="{Binding Dialog.Unit}" PlaceholderText="{local:Loc '如 ℃ / %'}"/>
+					<TextBlock Classes="field" Grid.Row="4" Text="{local:Loc '系数'}" Margin="0,4,8,4"/>
+					<NumericUpDown Grid.Row="4" Grid.Column="1" Value="{Binding Dialog.Scale}" FormatString="0.####" ShowButtonSpinner="False" HorizontalAlignment="Stretch" ToolTip.Tip="{local:Loc '最终值 = 原始值 × 系数 + 偏移'}"/>
+					<TextBlock Classes="field" Grid.Row="4" Grid.Column="2" Text="{local:Loc '偏移'}" Margin="10,4,8,4"/>
+					<NumericUpDown Grid.Row="4" Grid.Column="3" Value="{Binding Dialog.Offset}" FormatString="0.####" ShowButtonSpinner="False" HorizontalAlignment="Stretch"/>
+					<CheckBox Grid.Row="5" Grid.Column="1" Content="{local:Loc '启用该点位'}" IsChecked="{Binding Dialog.IsEnabled}" Margin="0,6,0,0"/>
+					<TextBlock Classes="field" Grid.Row="6" Text="{local:Loc '备注'}" Margin="0,4,8,4"/>
+					<TextBox Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding Dialog.Remark}" PlaceholderText="{local:Loc '可选'}"/>
+				</Grid>
+			</ScrollViewer>
+		</ex:OverlayDialog.DialogContent>
+
+		<Grid RowDefinitions="Auto,*">
+			<Grid ColumnDefinitions="Auto,170,Auto,*,Auto,Auto">
+				<TextBlock Text="{local:Loc '设备'}" Classes="field"/>
+				<ComboBox Grid.Column="1" ItemsSource="{Binding DeviceList}" SelectedItem="{Binding FilterDevice}" HorizontalAlignment="Stretch" VerticalAlignment="Center" PlaceholderText="{local:Loc '全部设备'}">
+					<ComboBox.ItemTemplate>
+						<DataTemplate DataType="local:DeviceConfig">
+							<TextBlock Text="{Binding Name}"/>
+						</DataTemplate>
+					</ComboBox.ItemTemplate>
+				</ComboBox>
+				<TextBlock Grid.Column="2" Text="{local:Loc '关键字'}" Classes="field" Margin="10,0,6,0"/>
+				<TextBox Grid.Column="3" Text="{Binding FilterText}" PlaceholderText="{local:Loc '按名称或地址筛选'}" VerticalAlignment="Center"/>
+				<Button Grid.Column="4" Content="{local:Loc '查询'}" Width="76" Classes="soft" Margin="10,0,0,0" Command="{Binding UpdateList}" VerticalAlignment="Center"/>
+				<Button Grid.Column="5" Content="{local:Loc '新增点位'}" Width="96" Classes="primary" Margin="6,0,0,0" Command="{Binding Add}" VerticalAlignment="Center"/>
+			</Grid>
+			<Grid Grid.Row="1" Margin="0,8,0,0">
+				<DataGrid ItemsSource="{Binding DataList}" IsReadOnly="True" CanUserResizeColumns="True">
+					<DataGrid.Columns>
+						<DataGridTextColumn Width="Auto" Binding="{Binding DeviceName}" Header="{local:Loc '设备'}"/>
+						<DataGridTextColumn Width="Auto" Binding="{Binding Name}" Header="{local:Loc '名称'}"/>
+						<DataGridTextColumn Width="Auto" Binding="{Binding Group}" Header="{local:Loc '分组'}"/>
+						<DataGridTextColumn Width="Auto" Binding="{Binding Address}" Header="{local:Loc '地址'}"/>
+						<DataGridTextColumn Width="Auto" Binding="{Binding DataType}" Header="{local:Loc '类型'}"/>
+						<DataGridTextColumn Width="Auto" Binding="{Binding Count}" Header="{local:Loc '数量'}"/>
+						<DataGridTextColumn Width="Auto" Binding="{Binding Unit}" Header="{local:Loc '单位'}"/>
+						<DataGridTextColumn Width="Auto" Binding="{Binding Scale}" Header="{local:Loc '系数'}"/>
+						<DataGridTextColumn Width="Auto" Binding="{Binding IsEnabled, Converter={x:Static local:BoolTextConverter.Instance}, ConverterParameter=enable}" Header="{local:Loc '状态'}"/>
+						<DataGridTextColumn Width="*" Binding="{Binding Remark}" Header="{local:Loc '备注'}"/>
+						<DataGridTemplateColumn Width="Auto" Header="{local:Loc '操作'}" CanUserResize="False">
+							<DataGridTemplateColumn.CellTemplate>
+								<DataTemplate DataType="local:PointConfig">
+									<StackPanel Orientation="Horizontal" Spacing="4">
+										<Button Content="{local:Loc '修改'}" Classes="small" Command="{Binding $parent[DataGrid].DataContext.Edit}" CommandParameter="{Binding}"/>
+										<Button Content="{local:Loc '删除'}" Classes="small danger" Command="{Binding $parent[DataGrid].DataContext.Delete}" CommandParameter="{Binding}"/>
+									</StackPanel>
+								</DataTemplate>
+							</DataGridTemplateColumn.CellTemplate>
+						</DataGridTemplateColumn>
+					</DataGrid.Columns>
+				</DataGrid>
+				<TextBlock Classes="empty" Text="{local:Loc '暂无点位，请先在「设备管理」中添加设备，再点击右上角「新增点位」'}"
+						   IsVisible="{Binding DataList, Converter={x:Static local:IsEmptyConverter.Instance}}"/>
+				<ProgressBar Margin="10,0" IsVisible="{Binding IsLoad}" IsIndeterminate="True" VerticalAlignment="Top"/>
+			</Grid>
+		</Grid>
+	</ex:OverlayDialog>
+</UserControl>

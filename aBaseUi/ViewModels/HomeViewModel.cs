@@ -1,266 +1,214 @@
-﻿using Avalonia.Controls;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Ping9719.AvaloniaEx;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
-using System.Text;
-using System.Threading;
 using System.Threading.Tasks;
-using System.Windows.Input;
 
 namespace Ping9719.IoT.Demo
 {
-    public partial class HomeViewModel : ViewModelBase
+    /// <summary>
+    /// 主页仪表盘：采集控制 + 实时数据 + 设备统计 + 活动告警
+    /// </summary>
+    public partial class HomeViewModel : ViewModelBase, IDisposable
     {
-        CancellationTokenSource cancellationToken = null;//停止
-        ManualResetEvent manualReset = null;//暂停、继续
-
-        #region 绑定
-        /// <summary>
-        /// 错误文本
-        /// </summary>
         [ObservableProperty]
-        public partial string TextErr { get; set; }
+        public partial string EngineStateText { get; set; } = "Stopped";
 
-        /// <summary>
-        /// 最新一条日志
-        /// </summary>
         [ObservableProperty]
-        public partial string LastLog { get; set; }
+        public partial string OnlineText { get; set; } = "0/0";
 
-        /// <summary>
-        /// 最新一条报警
-        /// </summary>
         [ObservableProperty]
-        public partial string LastErr { get; set; }
+        public partial string TodayCountText { get; set; } = "0";
 
-        private bool isOpenMsg = true;
-        /// <summary>
-        /// 是否展开消息区
-        /// </summary>
-        public bool IsOpenMsg { get => isOpenMsg; set { if (SetProperty(ref isOpenMsg, value)) MsgRowHeight = value ? new GridLength(2.7, GridUnitType.Star) : GridLength.Auto; } }
-
-        /// <summary>
-        /// 消息区行高
-        /// </summary>
         [ObservableProperty]
-        public partial GridLength MsgRowHeight { get; set; } = new GridLength(2.7, GridUnitType.Star);
+        public partial string AlarmCountText { get; set; } = "0";
 
-        /// <summary>
-        /// 切换消息区展开/折叠
-        /// </summary>
-        public void SwitchMsg() => IsOpenMsg = !IsOpenMsg;
+        [ObservableProperty]
+        public partial string OutboxText { get; set; } = "0";
 
-        /// <summary>
-        /// 清除信息文本
-        /// </summary>
-        public void ClearTextInfo()
+        [ObservableProperty]
+        public partial string RoundText { get; set; } = "Rounds 0, OK 0, Failed 0";
+
+        [ObservableProperty]
+        public partial bool IsRunning { get; set; }
+
+        [ObservableProperty]
+        public partial bool IsPaused { get; set; }
+
+        [ObservableProperty]
+        public partial bool HasAlarm { get; set; }
+
+        [ObservableProperty]
+        public partial bool HasLatest { get; set; }
+
+        [ObservableProperty]
+        public partial bool HasRuntime { get; set; }
+
+        [ObservableProperty]
+        public partial bool HasAlarms { get; set; }
+
+        public ObservableCollection<PointRow> LatestList { get; } = new();
+        public ObservableCollection<RuntimeRow> RuntimeList { get; } = new();
+        public ObservableCollection<AlarmRecord> AlarmList { get; } = new();
+
+        private readonly Dictionary<long, PointRow> rowMap = new();
+        private readonly Dictionary<long, RuntimeRow> runtimeMap = new();
+        private string alarmSignature = string.Empty;
+        private DispatcherTimer timer;
+        private int tick;
+
+        public void Init()
         {
-            TextBoxLog.ClearLog();
+            if (timer != null)
+                return;
+            timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(Math.Max(200, LocalStatic.Config.Sys.UiRefreshMs)) };
+            timer.Tick += (s, e) => Refresh();
+            timer.Start();
+            Refresh();
         }
 
-        /// <summary>
-        /// 清除全部错误文本
-        /// </summary>
-        public void ClearTextErr()
+        private void Refresh()
         {
-            LocalStatic.WarnInfo.RemoveAll(WarnInfoType.AlwayWarn);
-        }
-        #endregion
-
-        #region 页面加载时任务
-        /// <summary>
-        /// 页面第一次加载时执行的任务
-        /// </summary>
-        public void LoadTask()
-        {
-            //展示警告信息
-            LocalStatic.WarnInfo.WarnInfoChanged += (all, add, rem) =>
+            try
             {
-                TextErr = string.Join(Environment.NewLine, all.OrderBy(o => (o.WarnType, o.Source, o.Text)));
-                LastErr = all.OrderByDescending(o => o.TimeGo).FirstOrDefault()?.ToString() ?? string.Empty;
-            };
-
-            //最新一条日志
-            TextBoxLog.TextBoxLogAdd += info => LastLog = info.ToString();
-
-            Task.Run(PlcErrListen);
-        }
-
-        /// <summary>
-        /// 根据Excel里面的内容监听plc错误信息
-        /// </summary>
-        async void PlcErrListen()
-        {
-            //Excel解析的错误格式
-            var excelErrAll = ExcelDeviceAlarmModel.GetDatas(LocalStatic.PlcDotPath);
-            while (true)
-            {
-                //在这里传入PLC对象
-                List<ExcelDeviceAlarmModel> excelErr = ExcelDeviceAlarmModel.ReadPlcAlarm(excelErrAll, LocalStatic.Plc);
-
-                LocalStatic.WarnInfo.AddOrUpdate(excelErr.Select(o => new WarnInfoItem()
+                EngineStateText = AcquisitionEngine.State switch
                 {
-                    Text = o.报警内容,
-                    WarnType = WarnInfoType.WhileWarn,
-                    Level = o.级别,
-                    Solution = o.解决方式
-                }), "PLC");
+                    EngineState.运行 => Loc.T("采集运行"),
+                    EngineState.暂停 => Loc.T("采集暂停"),
+                    _ => Loc.T("采集停止"),
+                };
+                IsRunning = AcquisitionEngine.State == EngineState.运行;
+                IsPaused = AcquisitionEngine.State == EngineState.暂停;
 
-                await Task.Delay(800);
+                var rts = AcquisitionEngine.Runtimes.Values.OrderBy(o => o.DeviceId).ToList();
+                OnlineText = $"{rts.Count(o => o.IsOnline)}/{rts.Count}";
+                var alarmCount = AlarmEvaluator.Active.Count;
+                AlarmCountText = alarmCount.ToString();
+                HasAlarm = alarmCount > 0;
+                RoundText = Loc.F("轮次 {0}，成功 {1}，失败 {2}", AcquisitionEngine.TotalRounds, AcquisitionEngine.TotalOk, AcquisitionEngine.TotalFail);
+
+                //原位刷新（不清空重填），避免闪烁与选中丢失
+                SyncPoints(AcquisitionEngine.Latest.Values.OrderBy(o => o.DeviceId).ThenBy(o => o.PointId).Take(500).ToList());
+                SyncRuntimes(rts);
+                SyncAlarms();
+
+                tick++;
+                if (tick % 10 == 1)
+                {
+                    OutboxText = ForwardService.PendingCount.ToString();
+                    if (DataDb.IsEnabled)
+                    {
+                        var today = DateTime.Now.Date;
+                        Task.Run(() =>
+                        {
+                            try
+                            {
+                                var count = DataDb.db.Select<HistoryRecord>().Where(o => o.Time >= today).Count();
+                                Dispatcher.UIThread.Post(() => TodayCountText = count.ToString());
+                            }
+                            catch { }
+                        });
+                    }
+                }
+            }
+            catch
+            {
+                //刷新失败不影响界面
             }
         }
-        #endregion
 
-        #region 业务
-
-        /// <summary>
-        /// 运行状态
-        /// </summary>
-        [ObservableProperty]
-        public partial RunState RunState { get; set; } = RunState.Stop;
-
-        /// <summary>
-        /// 运行状态
-        /// </summary>
-        public void RunButton(RunButtonClick clickrunState)
+        private void SyncPoints(List<PointValue> latest)
         {
-            if (clickrunState == RunButtonClick.Start)
+            var ids = new HashSet<long>(latest.Select(o => o.PointId));
+            for (int i = LatestList.Count - 1; i >= 0; i--)
             {
-                TextBoxLog.AddLog("点击开始");
-                Start();
+                if (!ids.Contains(LatestList[i].PointId))
+                {
+                    rowMap.Remove(LatestList[i].PointId);
+                    LatestList.RemoveAt(i);
+                }
             }
-            else if (clickrunState == RunButtonClick.Pause)
+            foreach (var pv in latest)
             {
-                TextBoxLog.AddLog("点击暂停");
-                Pause();
+                if (!rowMap.TryGetValue(pv.PointId, out var row))
+                {
+                    row = new PointRow();
+                    rowMap[pv.PointId] = row;
+                    LatestList.Add(row);
+                }
+                row.UpdateFrom(pv);
             }
-            else if (clickrunState == RunButtonClick.Continue)
-            {
-                TextBoxLog.AddLog("点击继续");
-                Continue();
-            }
-            else if (clickrunState == RunButtonClick.Stop)
-            {
-                TextBoxLog.AddLog("点击停止");
-                Stop();
-            }
-            else if (clickrunState == RunButtonClick.Rset)
-            {
-
-            }
+            HasLatest = LatestList.Count > 0;
         }
 
-        /// <summary>
-        /// 开始
-        /// </summary>
-        private void Start()
+        private void SyncRuntimes(List<DeviceRuntime> rts)
         {
-            cancellationToken = new CancellationTokenSource();
-            manualReset = new ManualResetEvent(true);
-            Task.Run(TaskAll);
-            RunState = RunState.Run;
+            var ids = new HashSet<long>(rts.Select(o => o.DeviceId));
+            for (int i = RuntimeList.Count - 1; i >= 0; i--)
+            {
+                if (!ids.Contains(RuntimeList[i].DeviceId))
+                {
+                    runtimeMap.Remove(RuntimeList[i].DeviceId);
+                    RuntimeList.RemoveAt(i);
+                }
+            }
+            foreach (var rt in rts)
+            {
+                if (!runtimeMap.TryGetValue(rt.DeviceId, out var row))
+                {
+                    row = new RuntimeRow { DeviceId = rt.DeviceId };
+                    runtimeMap[rt.DeviceId] = row;
+                    RuntimeList.Add(row);
+                }
+                row.UpdateFrom(rt);
+            }
+            HasRuntime = RuntimeList.Count > 0;
         }
 
-        /// <summary>
-        /// 暂停
-        /// </summary>
+        private void SyncAlarms()
+        {
+            var alarms = AlarmEvaluator.Active.Values.OrderByDescending(o => o.TimeGo).ToList();
+            var sig = string.Join("|", alarms.Select(o => $"{o.RuleId}:{o.TimeGo.Ticks}:{o.TimeTo?.Ticks}:{o.IsAck}"));
+            if (sig == alarmSignature)
+                return;
+            alarmSignature = sig;
+            AlarmList.Clear();
+            foreach (var al in alarms)
+                AlarmList.Add(al);
+            HasAlarms = AlarmList.Count > 0;
+        }
+
+        public async void Start()
+        {
+            await AcquisitionEngine.StartAsync();
+            Refresh();
+        }
+
         public void Pause()
         {
-            manualReset.Reset();
-            RunState = RunState.Pause;
+            AcquisitionEngine.Pause();
+            Refresh();
         }
 
-        /// <summary>
-        /// 继续
-        /// </summary>
-        public void Continue()
+        public void Resume()
         {
-            manualReset.Set();
-            RunState = RunState.Run;
+            AcquisitionEngine.Resume();
+            Refresh();
         }
 
-        /// <summary>
-        /// 停止
-        /// </summary>
-        public void Stop()
+        public async void Stop()
         {
-            cancellationToken?.Cancel();
-            RunState = RunState.Stopping;
+            await AcquisitionEngine.StopAsync();
+            Refresh();
         }
 
-        private void TaskAll()
+        public void Dispose()
         {
-
-            try
-            {
-                Task.WaitAll(Task1(), Task2());
-            }
-            catch (Exception ex)
-            {
-                TextBoxLog.AddLog($"错误：{ex.ToString()}");
-            }
-            finally
-            {
-                RunState = RunState.Stop;
-                TextBoxLog.AddLog("已停止：全部");
-            }
+            timer?.Stop();
+            timer = null;
         }
-
-        private async Task Task1()
-        {
-            try
-            {
-                for (int i = 0; true; i++)
-                {
-                    await Task.Delay(500);
-                    //监听：开始、暂停、停止
-                    While.Wait(cancellationToken.Token, manualReset);
-
-                    TextBoxLog.AddLog($"任务1：{i}");
-                }
-            }
-            catch (OperationCanceledException)
-            {
-                TextBoxLog.AddLog("已停止1");
-            }
-            catch (Exception ex)
-            {
-                TextBoxLog.AddLog($"错误：{ex.ToString()}");
-            }
-            finally
-            {
-                cancellationToken?.Cancel();
-            }
-        }
-
-        private async Task Task2()
-        {
-            try
-            {
-                for (int i = 0; true; i++)
-                {
-                    await Task.Delay(3000);
-                    //监听：开始、暂停、停止
-                    While.Wait(cancellationToken.Token, manualReset);
-
-                    TextBoxLog.AddLog($"任务2：{i}");
-                }
-            }
-            catch (OperationCanceledException)
-            {
-                TextBoxLog.AddLog("已停止2");
-            }
-            catch (Exception ex)
-            {
-                TextBoxLog.AddLog($"错误：{ex.ToString()}");
-            }
-            finally
-            {
-                cancellationToken?.Cancel();
-            }
-        }
-        #endregion
     }
 }

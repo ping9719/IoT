@@ -1,29 +1,29 @@
-﻿<avaloniaex:UserControlBase xmlns="https://github.com/avaloniaui"
+<avaloniaex:UserControlBase xmlns="https://github.com/avaloniaui"
 							xmlns:avaloniaex="using:Ping9719.AvaloniaEx"
 							xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 							xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 							xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-							mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+							mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
 							xmlns:local="using:Ping9719.IoT.Demo"
 							x:DataType="local:UserViewModel"
 							x:Class="Ping9719.IoT.Demo.UserView" LoadedOne="load">
 
 	<avaloniaex:OverlayDialog IsOpen="{Binding IsOpen}" DialogHead="{Binding DialogHead}" Command="{Binding Save}">
 		<avaloniaex:OverlayDialog.DialogContent>
-			<StackPanel Width="300" Margin="50,10">
-				<TextBlock Text="用户名"/>
-				<TextBox Text="{Binding Dialog.UserName}" PlaceholderText="请输入用户名" MaxLength="20"/>
-				<TextBlock Text="昵称"/>
-				<TextBox Text="{Binding Dialog.NickName}" PlaceholderText="请输入昵称" MaxLength="20"/>
-				<TextBlock Text="密码"/>
-				<TextBox Text="{Binding Dialog.Password}" PasswordChar="●" PlaceholderText="请输入密码" MaxLength="20"/>
-				<TextBlock Text="角色"/>
-				<Border BorderBrush="Gray" BorderThickness="1" Height="80" CornerRadius="4">
+			<StackPanel Width="320" Margin="40,10" Spacing="4">
+				<TextBlock Classes="field" Text="{local:Loc '用户名'}"/>
+				<TextBox Text="{Binding Dialog.UserName}" PlaceholderText="{local:Loc '请输入用户名'}" MaxLength="20"/>
+				<TextBlock Classes="field" Text="{local:Loc '昵称'}" Margin="0,6,0,0"/>
+				<TextBox Text="{Binding Dialog.NickName}" PlaceholderText="{local:Loc '请输入昵称'}" MaxLength="20"/>
+				<TextBlock Classes="field" Text="{local:Loc '密码'}" Margin="0,6,0,0"/>
+				<TextBox Text="{Binding Dialog.Password}" PasswordChar="●" PlaceholderText="{local:Loc '请输入密码'}" MaxLength="20"/>
+				<TextBlock Classes="field" Text="{local:Loc '角色（可多选）'}" Margin="0,6,0,0"/>
+				<Border Classes="panel" Height="88" Padding="4">
 					<ScrollViewer>
 						<ItemsControl ItemsSource="{Binding Dialog.Roles}">
 							<ItemsControl.ItemsPanel>
 								<ItemsPanelTemplate>
-									<WrapPanel Orientation="Horizontal" />
+									<WrapPanel Orientation="Horizontal"/>
 								</ItemsPanelTemplate>
 							</ItemsControl.ItemsPanel>
 							<ItemsControl.ItemTemplate>
@@ -37,36 +37,42 @@
 			</StackPanel>
 		</avaloniaex:OverlayDialog.DialogContent>
 
-		<Grid RowDefinitions="auto,*,auto" Margin="0">
-			<Grid Grid.Row="0" ColumnDefinitions="auto,*,auto,auto,auto">
-				<TextBlock Grid.Column="0" VerticalAlignment="Center">用户名</TextBlock>
-				<TextBox Grid.Column="1" Margin="5,0" PlaceholderText="匹配账号或昵称" Text="{Binding Info1}" HorizontalAlignment="Stretch"/>
-				<Button Grid.Column="2" Content="导出为Excel" Margin="3,0" Command="{Binding ExportExcel}" HorizontalContentAlignment="Center" IsEnabled="{Binding Auths,ConverterParameter={x:Static local:AuthEnum.用户导出},Source={x:Static local:LocalStatic.UserInfo},Converter={StaticResource AuthConverter}}"></Button>
-				<Button Grid.Column="3" Content="新增" Width="80" Margin="3,0" Command="{Binding Add}" HorizontalContentAlignment="Center" IsEnabled="{Binding Auths,ConverterParameter={x:Static local:AuthEnum.用户新增},Source={x:Static local:LocalStatic.UserInfo},Converter={StaticResource AuthConverter}}"></Button>
-				<Button Grid.Column="4" Content="查询" Width="80" Margin="3,0" Command="{Binding UpdateList}" HorizontalContentAlignment="Center"></Button>
-			</Grid>
-			<DataGrid Grid.Row="1" Margin="0,5,0,0" ItemsSource="{Binding DataList}" IsReadOnly="True" CanUserResizeColumns="True">
-				<DataGrid.Columns>
-					<DataGridTextColumn Width="Auto" Binding="{Binding UserName}" Header="用户名"/>
-					<DataGridTextColumn Width="Auto" Binding="{Binding NickName}" Header="昵称"/>
-					<DataGridTextColumn Width="Auto" Binding="{Binding IsAdmin}" Header="管理员"/>
-					<DataGridTextColumn Width="Auto" Binding="{Binding RoleStr}" Header="所属角色"/>
-					<DataGridTextColumn Width="Auto" Binding="{Binding Time,StringFormat=yyyy-MM-dd HH:mm}" Header="创建时间"/>
-					<DataGridTemplateColumn Width="Auto" CanUserResize="False">
-						<DataGridTemplateColumn.CellTemplate>
-							<DataTemplate >
-								<StackPanel Orientation="Horizontal" IsVisible="{Binding !IsAdmin}">
-									<Button Content="修改" Margin="3,0" Padding="10,3" Command="{Binding $parent[DataGrid].DataContext.Edit}" CommandParameter="{Binding}" IsEnabled="{Binding Auths,ConverterParameter={x:Static local:AuthEnum.用户修改},Source={x:Static local:LocalStatic.UserInfo},Converter={StaticResource AuthConverter}}"/>
-									<Button Content="删除" Margin="3,0" Padding="10,3" Command="{Binding $parent[DataGrid].DataContext.Delete}" CommandParameter="{Binding}" Background="Crimson" IsEnabled="{Binding Auths,ConverterParameter={x:Static local:AuthEnum.用户删除},Source={x:Static local:LocalStatic.UserInfo},Converter={StaticResource AuthConverter}}"/>
-								</StackPanel>
-							</DataTemplate>
-						</DataGridTemplateColumn.CellTemplate>
-					</DataGridTemplateColumn>
-				</DataGrid.Columns>
-			</DataGrid>
+		<Grid RowDefinitions="Auto,*,Auto" Margin="0">
+			<Border Grid.Row="0" Classes="panel" Padding="8,6" Margin="0,0,0,6">
+				<Grid ColumnDefinitions="Auto,240,Auto,Auto,*,Auto">
+					<TextBlock Grid.Column="0" Text="{local:Loc '用户名'}" Classes="field" Margin="0,0,4,0"/>
+					<TextBox Grid.Column="1" PlaceholderText="{local:Loc '匹配账号或昵称'}" Text="{Binding Info1}" VerticalAlignment="Center"/>
+					<Button Grid.Column="2" Content="{local:Loc '查询'}" Width="76" Margin="8,0,0,0" Classes="primary" Command="{Binding UpdateList}" VerticalAlignment="Center"/>
+					<Button Grid.Column="3" Content="{local:Loc '新增'}" Width="76" Margin="6,0,0,0" Classes="soft" Command="{Binding Add}" VerticalAlignment="Center" IsEnabled="{Binding Auths,ConverterParameter={x:Static local:AuthEnum.用户新增},Source={x:Static local:LocalStatic.UserInfo},Converter={StaticResource AuthConverter}}"/>
+					<Button Grid.Column="5" Content="{local:Loc '导出为Excel'}" Padding="12,4" Classes="soft" Command="{Binding ExportExcel}" VerticalAlignment="Center" IsEnabled="{Binding Auths,ConverterParameter={x:Static local:AuthEnum.用户导出},Source={x:Static local:LocalStatic.UserInfo},Converter={StaticResource AuthConverter}}"/>
+				</Grid>
+			</Border>
 
-			<ProgressBar Grid.Row="1" Margin="10,0" IsVisible="{Binding IsLoad}" IsIndeterminate="True"/>
-			<avaloniaex:Paginator HorizontalAlignment="Center" Grid.Row="2" PageIndex="{Binding PageIndex}" PageCount="{Binding PageCount}" PageSize="{Binding PageSize}" IsAutoHide="True" />
+			<Grid Grid.Row="1">
+				<DataGrid ItemsSource="{Binding DataList}" IsReadOnly="True" CanUserResizeColumns="True">
+					<DataGrid.Columns>
+						<DataGridTextColumn Width="Auto" Binding="{Binding UserName}" Header="{local:Loc '用户名'}"/>
+						<DataGridTextColumn Width="Auto" Binding="{Binding NickName}" Header="{local:Loc '昵称'}"/>
+						<DataGridTextColumn Width="Auto" Binding="{Binding IsAdmin, Converter={x:Static local:BoolTextConverter.Instance}}" Header="{local:Loc '管理员'}"/>
+						<DataGridTextColumn Width="*" Binding="{Binding RoleStr}" Header="{local:Loc '所属角色'}"/>
+						<DataGridTextColumn Width="Auto" Binding="{Binding Time,StringFormat=yyyy-MM-dd HH:mm}" Header="{local:Loc '创建时间'}"/>
+						<DataGridTemplateColumn Width="Auto" Header="{local:Loc '操作'}" CanUserResize="False">
+							<DataGridTemplateColumn.CellTemplate>
+								<DataTemplate>
+									<StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding !IsAdmin}">
+										<Button Content="{local:Loc '修改'}" Classes="small" Command="{Binding $parent[DataGrid].DataContext.Edit}" CommandParameter="{Binding}" IsEnabled="{Binding Auths,ConverterParameter={x:Static local:AuthEnum.用户修改},Source={x:Static local:LocalStatic.UserInfo},Converter={StaticResource AuthConverter}}"/>
+										<Button Content="{local:Loc '删除'}" Classes="small danger" Command="{Binding $parent[DataGrid].DataContext.Delete}" CommandParameter="{Binding}" IsEnabled="{Binding Auths,ConverterParameter={x:Static local:AuthEnum.用户删除},Source={x:Static local:LocalStatic.UserInfo},Converter={StaticResource AuthConverter}}"/>
+									</StackPanel>
+								</DataTemplate>
+							</DataGridTemplateColumn.CellTemplate>
+						</DataGridTemplateColumn>
+					</DataGrid.Columns>
+				</DataGrid>
+				<TextBlock Classes="empty" Text="{local:Loc '暂无用户数据'}" IsVisible="{Binding DataList, Converter={x:Static local:IsEmptyConverter.Instance}}"/>
+				<ProgressBar Margin="10,0" IsVisible="{Binding IsLoad}" IsIndeterminate="True" VerticalAlignment="Top"/>
+			</Grid>
+
+			<avaloniaex:Paginator HorizontalAlignment="Right" Grid.Row="2" Margin="0,6,0,0" PageIndex="{Binding PageIndex}" PageCount="{Binding PageCount}" PageSize="{Binding PageSize}" IsAutoHide="True"/>
 		</Grid>
 	</avaloniaex:OverlayDialog>
 </avaloniaex:UserControlBase>

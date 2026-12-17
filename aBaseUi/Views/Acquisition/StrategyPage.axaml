@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="600"
+			 xmlns:local="using:Ping9719.IoT.Demo"
+			 xmlns:ex="using:Ping9719.AvaloniaEx"
+			 x:DataType="local:StrategyViewModel"
+			 x:Class="Ping9719.IoT.Demo.Views.Acquisition.StrategyPage" Loaded="Page_Loaded">
+	<ex:OverlayDialog IsOpen="{Binding IsOpen}" DialogHead="{Binding DialogHead}" Command="{Binding Save}">
+		<ex:OverlayDialog.DialogContent>
+			<StackPanel Width="380" Margin="28,10">
+				<TextBlock Classes="field" Text="{local:Loc '策略名称'}" Margin="0,4,0,3"/>
+				<TextBox Text="{Binding Dialog.Name}" PlaceholderText="{local:Loc '如：标准采集（1秒）'}"/>
+				<TextBlock Classes="field" Text="{local:Loc '采集周期（毫秒）'}" Margin="0,10,0,3"/>
+				<NumericUpDown Value="{Binding Dialog.PeriodMs}" Minimum="50" ShowButtonSpinner="False" HorizontalAlignment="Stretch" ToolTip.Tip="{local:Loc '每轮采集的时间间隔，最小 50 毫秒'}"/>
+				<TextBlock Classes="field" Text="{local:Loc '单点失败重试次数'}" Margin="0,10,0,3"/>
+				<NumericUpDown Value="{Binding Dialog.RetryCount}" Minimum="0" Maximum="10" ShowButtonSpinner="False" HorizontalAlignment="Stretch"/>
+				<TextBlock Classes="field" Text="{local:Loc '点位间隔（毫秒，0 为不间隔）'}" Margin="0,10,0,3"/>
+				<NumericUpDown Value="{Binding Dialog.PointDelayMs}" Minimum="0" ShowButtonSpinner="False" HorizontalAlignment="Stretch" ToolTip.Tip="{local:Loc '同一设备内相邻两个点位读取之间的等待时间'}"/>
+				<CheckBox Content="{local:Loc '保存历史数据（写入数据库，用于历史查询与导出）'}" IsChecked="{Binding Dialog.SaveHistory}" Margin="0,12,0,6"/>
+				<TextBlock Classes="field" Text="{local:Loc '备注'}" Margin="0,4,0,3"/>
+				<TextBox Text="{Binding Dialog.Remark}" PlaceholderText="{local:Loc '可选'}"/>
+			</StackPanel>
+		</ex:OverlayDialog.DialogContent>
+
+		<Grid RowDefinitions="Auto,*">
+			<Grid ColumnDefinitions="*,Auto">
+				<TextBlock Classes="muted" VerticalAlignment="Center" Text="{local:Loc '采集策略决定设备的采集周期、重试次数与是否保存历史数据；设备在「设备管理」中绑定策略'}"/>
+				<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+					<Button Content="{local:Loc '刷新'}" Width="76" Classes="soft" Command="{Binding UpdateList}"/>
+					<Button Content="{local:Loc '新增策略'}" Width="96" Classes="primary" Command="{Binding Add}"/>
+				</StackPanel>
+			</Grid>
+			<Grid Grid.Row="1" Margin="0,8,0,0">
+				<DataGrid ItemsSource="{Binding DataList}" IsReadOnly="True" CanUserResizeColumns="True">
+					<DataGrid.Columns>
+						<DataGridTextColumn Width="Auto" Binding="{Binding Name}" Header="{local:Loc '名称'}"/>
+						<DataGridTextColumn Width="Auto" Binding="{Binding PeriodMs}" Header="{local:Loc '采集周期(ms)'}"/>
+						<DataGridTextColumn Width="Auto" Binding="{Binding RetryCount}" Header="{local:Loc '重试次数'}"/>
+						<DataGridTextColumn Width="Auto" Binding="{Binding PointDelayMs}" Header="{local:Loc '点位间隔(ms)'}"/>
+						<DataGridTextColumn Width="Auto" Binding="{Binding SaveHistory, Converter={x:Static local:BoolTextConverter.Instance}}" Header="{local:Loc '保存历史'}"/>
+						<DataGridTextColumn Width="*" Binding="{Binding Remark}" Header="{local:Loc '备注'}"/>
+						<DataGridTemplateColumn Width="Auto" Header="{local:Loc '操作'}" CanUserResize="False">
+							<DataGridTemplateColumn.CellTemplate>
+								<DataTemplate DataType="local:StrategyConfig">
+									<StackPanel Orientation="Horizontal" Spacing="4">
+										<Button Content="{local:Loc '修改'}" Classes="small" Command="{Binding $parent[DataGrid].DataContext.Edit}" CommandParameter="{Binding}"/>
+										<Button Content="{local:Loc '删除'}" Classes="small danger" Command="{Binding $parent[DataGrid].DataContext.Delete}" CommandParameter="{Binding}"/>
+									</StackPanel>
+								</DataTemplate>
+							</DataGridTemplateColumn.CellTemplate>
+						</DataGridTemplateColumn>
+					</DataGrid.Columns>
+				</DataGrid>
+				<TextBlock Classes="empty" Text="{local:Loc '暂无采集策略，点击右上角「新增策略」创建'}" IsVisible="{Binding DataList, Converter={x:Static local:IsEmptyConverter.Instance}}"/>
+				<ProgressBar Margin="10,0" IsVisible="{Binding IsLoad}" IsIndeterminate="True" VerticalAlignment="Top"/>
+			</Grid>
+		</Grid>
+	</ex:OverlayDialog>
+</UserControl>

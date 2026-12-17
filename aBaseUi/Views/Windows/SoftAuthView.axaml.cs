@@ -16,6 +16,7 @@ public partial class SoftAuthView : Window
     public SoftAuthView()
     {
         InitializeComponent();
+        WindowTheme.Attach(this);
     }
 
     private void jh(object sender, RoutedEventArgs e)

@@ -13,13 +13,18 @@
 					<!--内容-->
 					<ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="{TemplateBinding HorizontalAlignment}" VerticalAlignment="{TemplateBinding VerticalAlignment}" ContentTemplate="{TemplateBinding ContentTemplate}" Padding="{TemplateBinding Padding}"/>
 					<!--遮罩-->
-					<Rectangle Fill="#80000000" IsVisible="{TemplateBinding IsOpen, Mode=TwoWay}"/>
+					<Rectangle Fill="{DynamicResource AppModalMask}" IsVisible="{TemplateBinding IsOpen, Mode=TwoWay}"/>
 					<!--弹框-->
-					<Border IsVisible="{TemplateBinding IsOpen, Mode=TwoWay}" MinWidth="260" MinHeight="150" Background="White" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="4">
+					<Border IsVisible="{TemplateBinding IsOpen, Mode=TwoWay}" MinWidth="260" MinHeight="150"
+							Background="{DynamicResource AppDialogBg}"
+							BorderBrush="{DynamicResource AppBorder}" BorderThickness="1"
+							HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="8"
+							BoxShadow="0 8 28 0 #40000000">
 						<Grid RowDefinitions="auto,*,auto">
-							<TextBlock Text="{TemplateBinding DialogHead, Mode=TwoWay}" Margin="3"></TextBlock>
+							<TextBlock Text="{TemplateBinding DialogHead, Mode=TwoWay}" Margin="14,10,4,2"
+									   FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource AppText}"></TextBlock>
 							<!--关闭-->
-							<Button x:Name="close" Background="Transparent" ToolTip.Tip="关闭" Padding="10,5" HorizontalAlignment="Right" IsVisible="{TemplateBinding IsVisibleClose}">
+							<Button x:Name="close" Background="Transparent" BorderThickness="0" ToolTip.Tip="关闭" Padding="10,8" HorizontalAlignment="Right" VerticalAlignment="Top" IsVisible="{TemplateBinding IsVisibleClose}">
 								<Path Stroke="{Binding $parent[Button].Foreground}" Width="10" Height="10"
 									  Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"
 									  StrokeThickness="1" Data="{StaticResource CloseGeometry}" />
@@ -27,7 +32,7 @@
 							<!--弹框内容-->
 							<ContentPresenter Grid.Row="1" Content="{TemplateBinding DialogContent}" HorizontalAlignment="{TemplateBinding DialogHorizontalAlignment}" VerticalAlignment="{TemplateBinding DialogVerticalAlignment}"/>
 							<!--按钮-->
-							<StackPanel Grid.Row="2" HorizontalAlignment="Center" Orientation="Horizontal" IsVisible="{TemplateBinding IsVisibleButtons}">
+							<StackPanel Grid.Row="2" HorizontalAlignment="Center" Orientation="Horizontal" Margin="0,0,0,6" IsVisible="{TemplateBinding IsVisibleButtons}">
 								<Button x:Name="qr" Content="确定" Margin="3" Padding="12,5" HorizontalContentAlignment="Center" Classes="accent"/>
 								<Button x:Name="qx" Content="取消" Margin="3" Padding="12,5" HorizontalContentAlignment="Center"/>
 							</StackPanel>

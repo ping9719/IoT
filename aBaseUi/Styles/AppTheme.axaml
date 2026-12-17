@@ -1,0 +1,106 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+					xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+	<!--
+		应用语义色板：随 Fluent 主题变体（Light / Dark）自动切换。
+		所有界面均通过 DynamicResource 引用本文件中的资源键。
+	-->
+	<ResourceDictionary.ThemeDictionaries>
+		<ResourceDictionary x:Key="Light">
+			<!-- 主色 -->
+			<SolidColorBrush x:Key="AppPrimary" Color="#2F6FED"/>
+			<SolidColorBrush x:Key="AppPrimaryHover" Color="#245CD0"/>
+			<SolidColorBrush x:Key="AppPrimaryPressed" Color="#1D4BB0"/>
+			<SolidColorBrush x:Key="AppPrimarySoft" Color="#EAF1FF"/>
+			<SolidColorBrush x:Key="AppPrimarySoftHover" Color="#D9E6FF"/>
+			<SolidColorBrush x:Key="AppPrimaryDisabled" Color="#AFC5F5"/>
+			<!-- 危险 / 状态 -->
+			<SolidColorBrush x:Key="AppDanger" Color="#E5484D"/>
+			<SolidColorBrush x:Key="AppDangerHover" Color="#CC3A3F"/>
+			<SolidColorBrush x:Key="AppDangerPressed" Color="#B02F34"/>
+			<SolidColorBrush x:Key="AppDangerSoft" Color="#FDECEC"/>
+			<SolidColorBrush x:Key="AppDangerDisabled" Color="#F0B6B8"/>
+			<SolidColorBrush x:Key="AppSuccess" Color="#22A06B"/>
+			<SolidColorBrush x:Key="AppWarning" Color="#E08A00"/>
+			<!-- 边框 -->
+			<SolidColorBrush x:Key="AppBorder" Color="#DCE2EC"/>
+			<SolidColorBrush x:Key="AppBorderSoft" Color="#EAEEF5"/>
+			<!-- 表面 -->
+			<SolidColorBrush x:Key="AppPanel" Color="#FAFBFD"/>
+			<SolidColorBrush x:Key="AppCard" Color="#FFFFFF"/>
+			<SolidColorBrush x:Key="AppPage" Color="#F5F7FB"/>
+			<SolidColorBrush x:Key="AppWorkspace" Color="#E9EDF4"/>
+			<SolidColorBrush x:Key="AppSidebar" Color="#F7F9FC"/>
+			<SolidColorBrush x:Key="AppTopbar" Color="#FFFFFF"/>
+			<SolidColorBrush x:Key="AppStatusbar" Color="#F7F9FC"/>
+			<SolidColorBrush x:Key="AppDialogBg" Color="#FFFFFF"/>
+			<SolidColorBrush x:Key="AppModalMask" Color="#80000000"/>
+			<!-- 文本 -->
+			<SolidColorBrush x:Key="AppText" Color="#1F2430"/>
+			<SolidColorBrush x:Key="AppTextSecondary" Color="#444B5A"/>
+			<SolidColorBrush x:Key="AppMuted" Color="#6B7280"/>
+			<SolidColorBrush x:Key="AppFaint" Color="#9AA3B2"/>
+			<SolidColorBrush x:Key="AppDisabledText" Color="#A3AAB8"/>
+			<!-- 次表面 / 表格 -->
+			<SolidColorBrush x:Key="AppChip" Color="#EEF2F8"/>
+			<SolidColorBrush x:Key="AppChipHover" Color="#E2E8F2"/>
+			<SolidColorBrush x:Key="AppGridLine" Color="#EEF1F6"/>
+			<SolidColorBrush x:Key="AppTableHeaderBg" Color="#F4F6FA"/>
+			<SolidColorBrush x:Key="AppTableHeaderText" Color="#4B5563"/>
+			<!-- 标签 / 交互底色 -->
+			<SolidColorBrush x:Key="AppTabHover" Color="#1A000000"/>
+			<SolidColorBrush x:Key="AppToolHover" Color="#102F6FED"/>
+			<SolidColorBrush x:Key="AppToolPressed" Color="#1F2F6FED"/>
+			<SolidColorBrush x:Key="AppToolActive" Color="#1A2F6FED"/>
+			<SolidColorBrush x:Key="AppStatusHover" Color="#142F6FED"/>
+		</ResourceDictionary>
+
+		<ResourceDictionary x:Key="Dark">
+			<!-- 主色 -->
+			<SolidColorBrush x:Key="AppPrimary" Color="#5B8DEF"/>
+			<SolidColorBrush x:Key="AppPrimaryHover" Color="#73A0F5"/>
+			<SolidColorBrush x:Key="AppPrimaryPressed" Color="#4A7BE0"/>
+			<SolidColorBrush x:Key="AppPrimarySoft" Color="#1E2E4A"/>
+			<SolidColorBrush x:Key="AppPrimarySoftHover" Color="#26395A"/>
+			<SolidColorBrush x:Key="AppPrimaryDisabled" Color="#3B4E73"/>
+			<!-- 危险 / 状态 -->
+			<SolidColorBrush x:Key="AppDanger" Color="#F06A6F"/>
+			<SolidColorBrush x:Key="AppDangerHover" Color="#F58589"/>
+			<SolidColorBrush x:Key="AppDangerPressed" Color="#D9565B"/>
+			<SolidColorBrush x:Key="AppDangerSoft" Color="#3A2326"/>
+			<SolidColorBrush x:Key="AppDangerDisabled" Color="#6B3437"/>
+			<SolidColorBrush x:Key="AppSuccess" Color="#35B97F"/>
+			<SolidColorBrush x:Key="AppWarning" Color="#F0A020"/>
+			<!-- 边框 -->
+			<SolidColorBrush x:Key="AppBorder" Color="#363D4A"/>
+			<SolidColorBrush x:Key="AppBorderSoft" Color="#2A303B"/>
+			<!-- 表面 -->
+			<SolidColorBrush x:Key="AppPanel" Color="#1D2027"/>
+			<SolidColorBrush x:Key="AppCard" Color="#22262E"/>
+			<SolidColorBrush x:Key="AppPage" Color="#171A20"/>
+			<SolidColorBrush x:Key="AppWorkspace" Color="#111318"/>
+			<SolidColorBrush x:Key="AppSidebar" Color="#181B21"/>
+			<SolidColorBrush x:Key="AppTopbar" Color="#1B1E24"/>
+			<SolidColorBrush x:Key="AppStatusbar" Color="#181B21"/>
+			<SolidColorBrush x:Key="AppDialogBg" Color="#242832"/>
+			<SolidColorBrush x:Key="AppModalMask" Color="#99000000"/>
+			<!-- 文本 -->
+			<SolidColorBrush x:Key="AppText" Color="#E7EAF0"/>
+			<SolidColorBrush x:Key="AppTextSecondary" Color="#BEC5D2"/>
+			<SolidColorBrush x:Key="AppMuted" Color="#9AA3B2"/>
+			<SolidColorBrush x:Key="AppFaint" Color="#8A93A4"/>
+			<SolidColorBrush x:Key="AppDisabledText" Color="#636C7C"/>
+			<!-- 次表面 / 表格 -->
+			<SolidColorBrush x:Key="AppChip" Color="#2A303B"/>
+			<SolidColorBrush x:Key="AppChipHover" Color="#343C49"/>
+			<SolidColorBrush x:Key="AppGridLine" Color="#2A303B"/>
+			<SolidColorBrush x:Key="AppTableHeaderBg" Color="#232831"/>
+			<SolidColorBrush x:Key="AppTableHeaderText" Color="#A9B3C3"/>
+			<!-- 标签 / 交互底色 -->
+			<SolidColorBrush x:Key="AppTabHover" Color="#26FFFFFF"/>
+			<SolidColorBrush x:Key="AppToolHover" Color="#225B8DEF"/>
+			<SolidColorBrush x:Key="AppToolPressed" Color="#335B8DEF"/>
+			<SolidColorBrush x:Key="AppToolActive" Color="#2E5B8DEF"/>
+			<SolidColorBrush x:Key="AppStatusHover" Color="#245B8DEF"/>
+		</ResourceDictionary>
+	</ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

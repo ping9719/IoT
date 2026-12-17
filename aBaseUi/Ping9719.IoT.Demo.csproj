@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
 		<OutputType>WinExe</OutputType>
 		<TargetFramework>net10.0</TargetFramework>
@@ -6,13 +6,13 @@
 		<LangVersion>latest</LangVersion>
 		<ApplicationManifest>app.manifest</ApplicationManifest>
 
-		<Company>重庆机电智能制造有限公司</Company>
-		<Copyright>Copyright ©  2025</Copyright>
+		<Company>ping9719</Company>
+		<Copyright>Copyright © 2025</Copyright>
 		<AssemblyVersion>1.0.0</AssemblyVersion>
 		<FileVersion>1.0.0</FileVersion>
 		<ApplicationIcon>Resources\Logo.ico</ApplicationIcon>
-		<Authors>重庆机电智能制造有限公司</Authors>
-		<Product>Ping9719.IoT.Demo程序</Product>
+		<Authors>ping9719</Authors>
+		<Product>Ping9719.IoT.Demo</Product>
 		<AssemblyName>Ping9719.IoT.Demo</AssemblyName>
 		<Description></Description>
 	</PropertyGroup>

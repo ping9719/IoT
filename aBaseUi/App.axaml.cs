@@ -1,17 +1,11 @@
 ﻿using Avalonia;
-using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Data.Core;
-using Avalonia.Data.Core.Plugins;
 using Avalonia.Markup.Xaml;
-using Avalonia.Media;
+using Avalonia.Threading;
 using Ping9719.AvaloniaEx;
 using System;
 using System.IO;
 using System.Linq;
-using System.Text;
-using System.Text.Encodings.Web;
-using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -20,127 +14,146 @@ namespace Ping9719.IoT.Demo
     public partial class App : Application
     {
         Mutex mutex;
+
         public override void Initialize()
         {
             AvaloniaXamlLoader.Load(this);
         }
 
-        public override async void OnFrameworkInitializationCompleted()
+        public override void OnFrameworkInitializationCompleted()
         {
-            // 注册全局异常处理
+            //注册全局异常处理
             GlobalException();
+
+            //主题变化通知（手动切换或自动模式跟随系统变化）
+            ActualThemeVariantChanged += (s, e) => ThemeService.NotifyThemeChanged();
+
+            //恢复上次选择的外观主题（默认自动/跟随系统）
+            try
+            {
+                ThemeService.Apply(LocalStatic.Config.Ui.ThemeMode);
+            }
+            catch
+            {
+                ThemeService.Apply(ThemeService.Auto);
+            }
+
+            //恢复界面语言（必须在创建主窗体与工具页面之前）
+            try
+            {
+                Loc.Init();
+                Loc.SetLanguage(LocalStatic.Config.Ui.Language);
+            }
+            catch
+            {
+                Loc.SetLanguage("zh");
+            }
 
             if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             {
-                //从注册表启动
-                var isStart = desktop.Args?.FirstOrDefault()?.Contains(PlatformComp.Argument.Replace("-", "")) ?? false;
+                Logs.Write($"打开软件。参数:{string.Join(" ", desktop.Args ?? Array.Empty<string>())}", LogsType.Info);
 
-                Logs.Write($"打开软件。参数:{string.Join(" ", desktop.Args ?? new string[] { })}{(isStart ? "（开机自启）" : "")}", LogsType.Info);
+                //只允许打开一个
+                mutex = new Mutex(true, string.Concat("Ping9719IoTdemo", Path.GetFileNameWithoutExtension(LocalStatic.AppName)), out bool createdNew);
+                if (!createdNew)
+                {
+                    Logs.Write("启动取消：已有实例在运行", LogsType.Info);
+                    desktop.Shutdown();
+                    return;
+                }
+
+                //触摸键盘
+                TouchKeyboard.Enabled = LocalStatic.Config?.Sys?.IsTouch == true;
+
+                //委托、事件、回调
+                AllEvent();
+
+                //立即显示主窗体（不等待任何加载任务）
+                var main = new MainSimpWindow();
+                desktop.MainWindow = main;
+                main.Show();
+                Logs.Write("主窗体已显示。", LogsType.Info);
+
+                //主窗体显示后再做初始化：数据库、登录恢复、清理
+                Task.Run(() => BackgroundInit(main));
 
                 desktop.Exit += (s, e) =>
                 {
+                    try
+                    {
+                        //优雅停止采集与转发
+                        AcquisitionEngine.StopAsync().Wait(3000);
+                        ForwardService.Stop();
+                        Workspace.Instance.SaveLayout();
+                    }
+                    catch { }
                     Logs.Write($"关闭软件。退出码:{e.ApplicationExitCode}", LogsType.Info);
                 };
-
-                if (isStart)
-                    await Task.Delay((LocalStatic.Config?.Sys?.PowerbootDelay ?? 0) * 1000);//延迟启动
-
-                //临时主窗体
-                var tempWindow = new Window
-                {
-                    WindowDecorations = WindowDecorations.None,//无边框
-                    ShowInTaskbar = false,//隐藏任务栏图标
-                    Width = 0,
-                    Height = 0,
-                    WindowState = WindowState.Minimized,//初始最小化
-                    CanResize = false,//禁止调整大小
-                    Background = Brushes.Transparent//透明背景
-                };
-                desktop.MainWindow = tempWindow;
-                tempWindow.Show();
-
-                if (await AppInit(isStart))
-                {
-                    //加载真实的主窗体
-                    desktop.MainWindow = new MainSimpWindow();
-                    desktop.MainWindow.Show();
-                    tempWindow.Close();
-                    Logs.Write($"启动完成。", LogsType.Info);
-                }
-                else
-                    desktop.Shutdown();
             }
 
             base.OnFrameworkInitializationCompleted();
         }
 
-        private async Task<bool> AppInit(bool isStart)
+        /// <summary>
+        /// 主窗体显示后的后台初始化
+        /// </summary>
+        private void BackgroundInit(MainSimpWindow main)
         {
-            //触摸键盘
-            TouchKeyboard.Enabled = LocalStatic.Config?.Sys?.IsTouch == true;
-
-            //只允许打开一个
-            mutex = new Mutex(true, string.Concat("Ping9719BaseUi", Path.GetFileNameWithoutExtension(LocalStatic.AppName)), out bool createdNew);
-            if (!createdNew)
+            try
             {
-                Logs.Write("启动取消：已有实例在运行", LogsType.Info);
-                if (!isStart)
-                    await MessageBoxTip.Show("已有实列在运行！", "提示");
-                return false;
+                DataDb.Ini();
+                UserDb.Ini();
+                WarnInfoDb.Ini();
+
+                //日志写入数据库（审计）
+                Logs.DbSink = (text, type, time) =>
+                {
+                    if (DataDb.IsEnabled)
+                        DataDb.db.Insert(new SysLog { Text = text, Type = type, Time = time }).ExecuteAffrows();
+                };
+            }
+            catch (Exception ex)
+            {
+                Logs.Write(ex, "初始化数据库失败", LogsType.Error);
+                Dispatcher.UIThread.Post(() => WindowNotification.Error("初始化数据库失败：" + ex.Message));
             }
 
-            //软件授权
-            if (!await SoftAuthView.Show(true))
+            //恢复登录：上次登录用户，否则超级管理员（免登录）
+            try
             {
-                Logs.Write("启动取消：软件授权未通过", LogsType.Info);
-                return false;
+                var lastName = LocalStatic.Config.Ui.LastUser;
+                User user = null;
+                if (!string.IsNullOrWhiteSpace(lastName))
+                    user = UserDb.db.Select<User>().Where(o => o.UserName == lastName).First();
+
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (user == null)
+                        LocalStatic.UserInfo.LoginAdmin();
+                    else if (user.IsAdmin)
+                        LocalStatic.UserInfo.LoginAdmin();
+                    else
+                        LocalStatic.UserInfo.Login(user);
+                });
+            }
+            catch (Exception ex)
+            {
+                Logs.Write(ex, "恢复登录失败", LogsType.Error);
+                Dispatcher.UIThread.Post(() => LocalStatic.UserInfo.LoginAdmin(false));
             }
 
-            //加载页面
-            MainLoadInfo[] tuples = new MainLoadInfo[]
+            //恢复上次的工具布局
+            try
             {
-                new MainLoadInfo()
-                {
-                    Info="检测文件..",
-                    InfoErr="缺少文件，尝试将项目[data/]中的所有文件复制到[bin/data/]中",
-                    Task=() =>
-                    {
-                        if(!System.IO.File.Exists(LocalStatic.ConfigPath)||!System.IO.File.Exists(LocalStatic.PlcDotPath))
-                            throw new Exception("缺少文件，请尝试将项目[data/]中的所有文件复制到[bin/data/]中");
-                    },
-                },
-                new MainLoadInfo()
-                {
-                    Info="检测文件..",
-                    InfoErr="配置文件中没有内容，请联系管理员",
-                    Task=() =>
-                    {
-                        if(string.IsNullOrWhiteSpace(System.IO.File.ReadAllText(LocalStatic.ConfigPath, Encoding.UTF8)))
-                            throw new Exception($"配置文件[{LocalStatic.ConfigPath}]中没有内容");
-                    },
-                },
-                new MainLoadInfo()
-                {
-                    Info="初始化数据中..",
-                    InfoErr="初始化数据库失败，请联系管理员",
-                    Task=() =>
-                    {
-                        DataDb.Ini();
-                        UserDb.Ini();
-                        WarnInfoDb.Ini();
-                    },
-                    IsErrIgnore=true,
-                },
-            };
-
-            if (await LoadWindow.Show(tuples))
+                Dispatcher.UIThread.Post(() => Workspace.Instance.RestoreLayout());
+            }
+            catch (Exception ex)
             {
-                Logs.Write("启动取消：加载界面被关闭", LogsType.Info);
-                return false;
+                Logs.Write(ex, "恢复布局失败", LogsType.Error);
             }
 
-            //清理数据、日志
-            Task.Run(() =>
+            //清理过期日志与数据（不阻塞任何界面）
+            try
             {
                 if (LocalStatic.Config.Sys.SaveLogDay >= 0)
                 {
@@ -157,38 +170,27 @@ namespace Ping9719.IoT.Demo
                     if (count > 0)
                         Logs.Write($"清理{t.TotalDays}天前的记录{count}条", LogsType.Info);
                 }
-            });
-
-            //委托、事件、回调
-            AllEvent();
-
-            //最大权限登录
-            {
-                LocalStatic.UserInfo.LoginAdmin();
             }
-            //登录
+            catch (Exception ex)
             {
-                //var userLoginView = new UserLoginView();
-                //await userLoginView.ShowDialog();
-                //userLoginView = null;
-                //return LocalStatic.UserInfo.IsLogin;
+                Logs.Write(ex, "清理数据失败", LogsType.Error);
             }
 
-            return true;
+            //启动转发后台服务
+            try
+            {
+                ForwardService.Start();
+            }
+            catch (Exception ex)
+            {
+                Logs.Write(ex, "启动转发服务失败", LogsType.Error);
+            }
+
+            Logs.Write("后台初始化完成。", LogsType.Info);
         }
 
         private void AllEvent()
         {
-            //设备
-            IotDevice.UserChange = (iot) =>
-            {
-                if (string.IsNullOrEmpty(iot.Funct))
-                    WindowNotification.Info($"你点击了[{iot.Name}]，尝试改为[{iot.Val}]");
-                else
-                    WindowNotification.Info($"你点击了[{iot.Name}][{iot.Funct}]，尝试改为[{iot.Val}]");
-
-                Logs.Write(iot, LogsType.Device);
-            };
             //日志文本框
             TextBoxLog.TextBoxLogAdd = (info) =>
             {
@@ -197,54 +199,39 @@ namespace Ping9719.IoT.Demo
                 else
                     Logs.Write(info.Text, LogsType.Info, info.Time);
             };
-            //接口，没有引用‘Ping9719.IoT’库时，注释掉即可
+            //接口日志
             Ping9719.IoT.Communication.HttpClient.Default.ReceivedHttp = (info) =>
             {
                 Logs.Write(info.ToString(), LogsType.Api);
             };
             //弹框
-            MessageBoxTip.Showed = (e) =>
-            {
-                Logs.Write($"弹框[{e.ContentText}]", LogsType.Dialog);
-            };
-            MessageBoxTip.Closed = (e) =>
-            {
-                Logs.Write($"弹框[{e.ContentText}]点击[{e.ClickButton}]", LogsType.Dialog);
-            };
-            //输入弹框
-            MessageBoxTipInput.Showed = (e) =>
-            {
-                Logs.Write($"输入弹框[{e.ContentText}]", LogsType.Dialog);
-            };
-            MessageBoxTipInput.Closed = (e) =>
-            {
-                Logs.Write($"输入弹框[{e.ContentText}]输入[{e.InputValue?.ToString() ?? ""}]", LogsType.Dialog);
-            };
+            MessageBoxTip.Showed = (e) => Logs.Write($"弹框[{e.ContentText}]", LogsType.Dialog);
+            MessageBoxTip.Closed = (e) => Logs.Write($"弹框[{e.ContentText}]点击[{e.ClickButton}]", LogsType.Dialog);
+            MessageBoxTipInput.Showed = (e) => Logs.Write($"输入弹框[{e.ContentText}]", LogsType.Dialog);
+            MessageBoxTipInput.Closed = (e) => Logs.Write($"输入弹框[{e.ContentText}]输入[{e.InputValue?.ToString() ?? ""}]", LogsType.Dialog);
             //通知
-            WindowNotification.Showed = (title, message, type) =>
-            {
-                Logs.Write($"[{type}]({title}){message}", LogsType.Notification);
-            };
-            //配置文件日志
-            JsConfigManager.OnException = (a, ex) =>
-            {
-                Logs.Write(ex, a, LogsType.Config);
-            };
-            JsConfigManager.OnSave = (a, b) =>
-            {
-                Logs.Write(a, "保存配置文件：" + b, LogsType.Config);
-            };
+            WindowNotification.Showed = (title, message, type) => Logs.Write($"[{type}]({title}){message}", LogsType.Notification);
+            //配置文件日志：仅记录异常；常规保存（布局/临时参数）不刷屏审计日志
+            JsConfigManager.OnException = (a, ex) => Logs.Write(ex, a, LogsType.Config);
             //警告日志
             LocalStatic.WarnInfo.WarnInfoChanged += (all, add, rem) =>
             {
                 Logs.Write(add.Concat(rem).Select(o => o.ToString()), LogsType.Warning);
                 if (WarnInfoDb.IsEnabled)
                 {
-                    WarnInfoDb.db.Insert<WarnInfoItemDb>(WarnInfoItemDb.GetList(add)).ExecuteAffrows();
-                    WarnInfoDb.db.Update<WarnInfoItemDb>().SetSource(WarnInfoItemDb.GetList(rem)).ExecuteAffrows();
+                    try
+                    {
+                        if (add.Any())
+                            WarnInfoDb.db.Insert<WarnInfoItemDb>(WarnInfoItemDb.GetList(add)).ExecuteAffrows();
+                        if (rem.Any())
+                            WarnInfoDb.db.Update<WarnInfoItemDb>().SetSource(WarnInfoItemDb.GetList(rem)).ExecuteAffrows();
+                    }
+                    catch (Exception ex)
+                    {
+                        Logs.Write(ex, "警告入库失败", LogsType.DbError);
+                    }
                 }
             };
-
         }
 
         private void GlobalException()
@@ -255,7 +242,6 @@ namespace Ping9719.IoT.Demo
                 {
                     var ex = e.ExceptionObject as Exception;
                     Logs.Write(ex, "全局未处理异常", LogsType.Error);
-                    Logs.Write($"关闭软件。异常退出:{ex?.Message}", LogsType.Info);
                 }
                 catch { }
             };
@@ -265,6 +251,18 @@ namespace Ping9719.IoT.Demo
                 try
                 {
                     Logs.Write(e.Exception, "任务未观察到的异常", LogsType.Error);
+                    e.SetObserved();
+                }
+                catch { }
+            };
+
+            Dispatcher.UIThread.UnhandledException += (sender, e) =>
+            {
+                try
+                {
+                    Logs.Write(e.Exception, "UI线程未处理异常", LogsType.Error);
+                    e.Handled = true;
+                    WindowNotification.Error("发生异常：" + e.Exception.Message);
                 }
                 catch { }
             };

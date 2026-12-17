@@ -3,7 +3,6 @@ using FreeSql.Internal.Model;
 using System;
 using System.Collections.Generic;
 using System.Data.Common;
-using System.Drawing.Printing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;

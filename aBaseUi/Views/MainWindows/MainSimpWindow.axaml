@@ -1,60 +1,284 @@
-﻿<Window xmlns="https://github.com/avaloniaui"
+<Window xmlns="https://github.com/avaloniaui"
 		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 		xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 		xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-		xmlns:avaloniaex="using:Ping9719.AvaloniaEx"
 		xmlns:local="using:Ping9719.IoT.Demo"
-		mc:Ignorable="d" Height="800" Width="1280"
+		xmlns:ctrl="using:Ping9719.IoT.Demo.Views.Controls"
+		mc:Ignorable="d" Height="720" Width="1180" MinHeight="620" MinWidth="980"
 		x:Class="Ping9719.IoT.Demo.MainSimpWindow"
 		WindowStartupLocation="CenterScreen"
 		x:DataType="local:MainViewModel"
 		Title="{Binding Title}"
-		Loaded="Window_Loaded">
+		Loaded="Window_Loaded"
+		Background="{DynamicResource AppTopbar}"
+		Foreground="{DynamicResource AppText}">
+	<Window.Styles>
+		<!-- 左侧工具项 -->
+		<Style Selector="Button.tool">
+			<Setter Property="HorizontalAlignment" Value="Stretch"/>
+			<Setter Property="HorizontalContentAlignment" Value="Left"/>
+			<Setter Property="Background" Value="Transparent"/>
+			<Setter Property="BorderThickness" Value="0"/>
+			<Setter Property="Padding" Value="10,0"/>
+			<Setter Property="MinHeight" Value="32"/>
+			<Setter Property="CornerRadius" Value="5"/>
+			<Setter Property="Foreground" Value="{DynamicResource AppText}"/>
+			<Setter Property="FontSize" Value="13"/>
+		</Style>
+		<Style Selector="Button.tool /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="Transparent"/>
+		</Style>
+		<Style Selector="Button.tool:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="{DynamicResource AppToolHover}"/>
+			<Setter Property="Foreground" Value="{DynamicResource AppText}"/>
+		</Style>
+		<Style Selector="Button.tool:pressed /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="{DynamicResource AppToolPressed}"/>
+		</Style>
+		<Style Selector="Button.tool.active /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="{DynamicResource AppToolActive}"/>
+			<Setter Property="Foreground" Value="{DynamicResource AppPrimary}"/>
+		</Style>
+		<Style Selector="Button.tool.active">
+			<Setter Property="Foreground" Value="{DynamicResource AppPrimary}"/>
+			<Setter Property="FontWeight" Value="SemiBold"/>
+		</Style>
+		<Style Selector="Button.tool:disabled">
+			<Setter Property="Opacity" Value="0.42"/>
+		</Style>
+		<Style Selector="Button.tool TextBlock.icon">
+			<Setter Property="Foreground" Value="{DynamicResource AppMuted}"/>
+		</Style>
+		<Style Selector="Button.tool.active TextBlock.icon">
+			<Setter Property="Foreground" Value="{DynamicResource AppPrimary}"/>
+		</Style>
 
-	<Grid RowDefinitions="*,auto">
-		<!--内容-->
-		<Grid>
+		<!-- 顶部外观切换 -->
+		<Style Selector="Button.theme">
+			<Setter Property="Background" Value="Transparent"/>
+			<Setter Property="Foreground" Value="{DynamicResource AppMuted}"/>
+			<Setter Property="BorderThickness" Value="0"/>
+			<Setter Property="Padding" Value="10,3"/>
+			<Setter Property="MinHeight" Value="24"/>
+			<Setter Property="FontSize" Value="12"/>
+			<Setter Property="CornerRadius" Value="4"/>
+		</Style>
+		<Style Selector="Button.theme /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="Transparent"/>
+		</Style>
+		<Style Selector="Button.theme:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="{DynamicResource AppChipHover}"/>
+			<Setter Property="Foreground" Value="{DynamicResource AppText}"/>
+		</Style>
+		<Style Selector="Button.theme.active">
+			<Setter Property="Foreground" Value="{DynamicResource AppPrimary}"/>
+			<Setter Property="FontWeight" Value="SemiBold"/>
+		</Style>
+		<Style Selector="Button.theme.active /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="{DynamicResource AppPrimarySoft}"/>
+			<Setter Property="Foreground" Value="{DynamicResource AppPrimary}"/>
+		</Style>
 
+		<!-- 搜索清空按钮 -->
+		<Style Selector="Button.clear">
+			<Setter Property="Background" Value="Transparent"/>
+			<Setter Property="BorderThickness" Value="0"/>
+			<Setter Property="Padding" Value="6,0"/>
+			<Setter Property="MinHeight" Value="0"/>
+			<Setter Property="Foreground" Value="{DynamicResource AppFaint}"/>
+			<Setter Property="FontSize" Value="12"/>
+			<Setter Property="VerticalAlignment" Value="Center"/>
+			<Setter Property="Cursor" Value="Hand"/>
+		</Style>
+
+		<!-- 分组折叠头：去掉默认大卡片感 -->
+		<Style Selector="Expander">
+			<Setter Property="Background" Value="Transparent"/>
+			<Setter Property="BorderThickness" Value="0"/>
+			<Setter Property="Padding" Value="0"/>
+			<Setter Property="Margin" Value="0,2,0,0"/>
+			<Setter Property="HorizontalAlignment" Value="Stretch"/>
+		</Style>
+		<Style Selector="Expander /template/ ToggleButton">
+			<Setter Property="MinHeight" Value="32"/>
+			<Setter Property="Padding" Value="6,4"/>
+			<Setter Property="FontSize" Value="12"/>
+			<Setter Property="FontWeight" Value="SemiBold"/>
+			<Setter Property="Foreground" Value="{DynamicResource AppMuted}"/>
+		</Style>
+		<Style Selector="Expander /template/ ToggleButton /template/ ContentPresenter">
+			<Setter Property="Background" Value="Transparent"/>
+		</Style>
+
+		<!-- 状态栏 -->
+		<Style Selector="Button.status">
+			<Setter Property="Background" Value="Transparent"/>
+			<Setter Property="BorderThickness" Value="0"/>
+			<Setter Property="Padding" Value="6,2"/>
+			<Setter Property="MinHeight" Value="24"/>
+			<Setter Property="FontSize" Value="12"/>
+			<Setter Property="Foreground" Value="{DynamicResource AppTextSecondary}"/>
+		</Style>
+		<Style Selector="Button.status:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="{DynamicResource AppStatusHover}"/>
+			<Setter Property="Foreground" Value="{DynamicResource AppPrimary}"/>
+		</Style>
+		<Style Selector="TextBlock.status">
+			<Setter Property="VerticalAlignment" Value="Center"/>
+			<Setter Property="Foreground" Value="{DynamicResource AppTextSecondary}"/>
+		</Style>
+	</Window.Styles>
+
+	<Grid RowDefinitions="Auto,*,Auto">
+		<!--顶部菜单 + 外观切换-->
+		<Border Grid.Row="0" Background="{DynamicResource AppTopbar}" BorderBrush="{DynamicResource AppBorder}" BorderThickness="0,0,0,1">
+			<Menu Background="Transparent">
+					<MenuItem Header="{local:Loc '文件'}">
+						<MenuItem Header="{local:Loc '导入配置'}" Command="{Binding ImportConfig}"/>
+						<MenuItem Header="{local:Loc '导出配置'}" Command="{Binding ExportConfig}"/>
+						<Separator/>
+						<MenuItem Header="{local:Loc '退出'}" Command="{Binding Exit}"/>
+					</MenuItem>
+					<MenuItem Header="{local:Loc '视图'}">
+						<MenuItem Header="{local:Loc '显示工具树'}" ToggleType="CheckBox" IsChecked="{Binding ShowToolTree}"/>
+						<Separator/>
+						<MenuItem Header="{local:Loc '关闭全部标签'}" Command="{Binding CloseAllTabs}"/>
+						<MenuItem Header="{local:Loc '重置布局'}" Command="{Binding ResetLayout}"/>
+					</MenuItem>
+					<MenuItem Header="{local:Loc '语言'}">
+						<MenuItem Header="{local:Loc '简体中文'}" ToggleType="Radio" GroupName="Lang" IsChecked="{Binding IsChinese, Mode=OneWay}" Click="LanguageZh_Click"/>
+						<MenuItem Header="{local:Loc '英文'}" ToggleType="Radio" GroupName="Lang" IsChecked="{Binding IsEnglish, Mode=OneWay}" Click="LanguageEn_Click"/>
+					</MenuItem>
+					<MenuItem Header="{local:Loc '权限'}">
+						<MenuItem Header="{local:Loc '登录 / 切换用户'}" Command="{Binding OpenUser}"/>
+					</MenuItem>
+					<MenuItem Header="{local:Loc '外观'}">
+						<MenuItem Header="{local:Loc '自动'}" ToggleType="Radio" GroupName="Theme" IsChecked="{Binding IsThemeAuto, Mode=OneWay}" Click="ThemeAuto_Click"/>
+						<MenuItem Header="{local:Loc '浅色'}" ToggleType="Radio" GroupName="Theme" IsChecked="{Binding IsThemeLight, Mode=OneWay}" Click="ThemeLight_Click"/>
+						<MenuItem Header="{local:Loc '暗色'}" ToggleType="Radio" GroupName="Theme" IsChecked="{Binding IsThemeDark, Mode=OneWay}" Click="ThemeDark_Click"/>
+					</MenuItem>
+					<MenuItem Header="{local:Loc '帮助'}">
+						<MenuItem Header="{local:Loc '操作说明'}" Command="{Binding OpenHelp}"/>
+						<MenuItem Header="{local:Loc '日志目录'}" Command="{Binding OpenLog}"/>
+						<MenuItem Header="{local:Loc '软件授权'}" Command="{Binding SoftAuth}"/>
+						<MenuItem Header="{local:Loc '关于'}" Command="{Binding OpenWe}"/>
+					</MenuItem>
+				</Menu>
+		</Border>
+
+		<!--内容：左工具树 + 右工作区-->
+		<Grid Grid.Row="1" ColumnDefinitions="250,Auto,*">
+			<!--左侧工具树-->
+			<Border Grid.Column="0" Background="{DynamicResource AppSidebar}" BorderBrush="{DynamicResource AppBorder}" BorderThickness="0,0,1,0" IsVisible="{Binding ShowToolTree}">
+				<Grid x:Name="leftPanel" RowDefinitions="Auto,Auto,*" x:DataType="local:ToolTreeViewModel">
+					<!--搜索-->
+					<Grid Grid.Row="0" Margin="8,8,8,4">
+						<TextBox x:Name="searchBox" Text="{Binding SearchText}" PlaceholderText="{local:Loc '搜索工具 / 协议 / 关键字'}" Padding="8,5,26,5"/>
+						<Button Classes="clear" Content="✕" HorizontalAlignment="Right"
+								IsVisible="{Binding SearchText, Converter={x:Static local:StringNotEmptyConverter.Instance}}"
+								Click="ClearSearch_Click" ToolTip.Tip="{local:Loc '清空搜索'}"/>
+					</Grid>
+
+					<!--主页固定项-->
+					<ContentControl Grid.Row="1" Content="{Binding Home}" Margin="6,0,6,2">
+						<ContentControl.ContentTemplate>
+							<DataTemplate DataType="local:ToolNode">
+								<Button Classes="tool" Classes.active="{Binding IsActive}" Click="Home_Click">
+									<StackPanel Orientation="Horizontal">
+										<TextBlock Classes="icon" Text="{Binding Tool.Icon}" FontFamily="{StaticResource IconFont}" FontSize="15" VerticalAlignment="Center" Margin="0,0,8,0"/>
+										<TextBlock Text="{Binding Title}" VerticalAlignment="Center"/>
+									</StackPanel>
+								</Button>
+							</DataTemplate>
+						</ContentControl.ContentTemplate>
+					</ContentControl>
+
+					<!--分组工具-->
+					<Grid Grid.Row="2">
+						<ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+							<ItemsControl ItemsSource="{Binding Groups}" Margin="6,0,6,8">
+								<ItemsControl.ItemTemplate>
+									<DataTemplate DataType="local:ToolGroup">
+										<Expander IsExpanded="True" Header="{Binding Name}">
+											<ItemsControl ItemsSource="{Binding Subs}">
+												<ItemsControl.ItemTemplate>
+													<DataTemplate DataType="local:ToolSubGroup">
+														<StackPanel Margin="0,0,0,2">
+															<TextBlock Text="{Binding Name}" IsVisible="{Binding HasName}" Foreground="{DynamicResource AppFaint}" FontSize="11" Margin="10,5,0,2"/>
+															<ItemsControl ItemsSource="{Binding Tools}">
+																<ItemsControl.ItemTemplate>
+																	<DataTemplate DataType="local:ToolNode">
+																		<Button Classes="tool" Click="Tool_Click"
+																				Classes.active="{Binding IsActive}"
+																				IsEnabled="{Binding IsEnabled}">
+																			<StackPanel Orientation="Horizontal">
+																				<TextBlock Classes="icon" Text="{Binding Tool.Icon}" FontFamily="{StaticResource IconFont}" FontSize="15" VerticalAlignment="Center" Margin="0,0,8,0"/>
+																				<TextBlock Text="{Binding Tool.Title}" VerticalAlignment="Center"/>
+																			</StackPanel>
+																		</Button>
+																	</DataTemplate>
+																</ItemsControl.ItemTemplate>
+															</ItemsControl>
+														</StackPanel>
+													</DataTemplate>
+												</ItemsControl.ItemTemplate>
+											</ItemsControl>
+										</Expander>
+									</DataTemplate>
+								</ItemsControl.ItemTemplate>
+							</ItemsControl>
+						</ScrollViewer>
+						<TextBlock Classes="empty" Text="{local:Loc '未找到匹配的工具'}" VerticalAlignment="Top" Margin="0,28,0,0"
+								   IsVisible="{Binding HasNoResult}"/>
+					</Grid>
+				</Grid>
+			</Border>
+
+			<GridSplitter Grid.Column="1" Width="3" Background="{DynamicResource AppBorder}" ResizeDirection="Columns" IsVisible="{Binding ShowToolTree}"/>
+
+			<!--右侧多标签工作区-->
+			<Grid Grid.Column="2" RowDefinitions="Auto,*" Background="{DynamicResource AppWorkspace}">
+				<ctrl:TabStrip Grid.Row="0"/>
+				<Border Grid.Row="1" Background="{DynamicResource AppCard}">
+					<ContentControl Margin="10" Content="{Binding Active.Content, Source={x:Static local:Workspace.Instance}}"/>
+				</Border>
+			</Grid>
 		</Grid>
-		<!--右下角的快捷内容-->
-		<StackPanel Grid.Row="1" Margin="3" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
-			<TextBlock Margin="0" Text="{Binding Time,StringFormat=HH:mm,FallbackValue=00:00:00}" Foreground="Gray" VerticalAlignment="Center"></TextBlock>
-			<Button Margin="0" Padding="5,3" Background="{x:Null}" Foreground="Gray">
-				<StackPanel Orientation="Horizontal">
-					<TextBlock Text="&#xe60b;" ToolTip.Tip="帮助" FontFamily="{StaticResource IconFont}" VerticalAlignment="Center"></TextBlock>
-					<TextBlock Text="帮助" Margin="3,0"></TextBlock>
-				</StackPanel>
-				<Button.Flyout>
-					<MenuFlyout>
-						<MenuItem Width="120" Header="日志" Command="{Binding OpenLog}">
-							<MenuItem.Icon>
-								<TextBlock Text="&#xe61d;" FontSize="16" FontFamily="{StaticResource IconFont}"></TextBlock>
-							</MenuItem.Icon>
-						</MenuItem>
-						<MenuItem Width="120" Header="帮助" Command="{Binding OpenHelp}">
-							<MenuItem.Icon>
-								<TextBlock Text="&#xe60b;" FontSize="16" FontFamily="{StaticResource IconFont}"></TextBlock>
-							</MenuItem.Icon>
-						</MenuItem>
-						<MenuItem Width="120" Header="授权" Command="{Binding SoftAuth}">
-							<MenuItem.Icon>
-								<TextBlock Text="&#xe612;" FontSize="16" FontFamily="{StaticResource IconFont}"></TextBlock>
-							</MenuItem.Icon>
-						</MenuItem>
-						<MenuItem Width="120" Header="关于" Command="{Binding OpenWe}">
-							<MenuItem.Icon>
-								<TextBlock Text="&#xe608;" FontSize="16" FontFamily="{StaticResource IconFont}"></TextBlock>
-							</MenuItem.Icon>
-						</MenuItem>
-					</MenuFlyout>
-				</Button.Flyout>
-			</Button>
-			<Button Margin="0" Padding="5,3" Background="{x:Null}" Command="{Binding OpenUser}" Foreground="Gray">
-				<StackPanel Orientation="Horizontal">
-					<TextBlock Text="&#xe649;" FontFamily="{StaticResource IconFont}" VerticalAlignment="Center"></TextBlock>
-					<TextBlock Text="{Binding User.ShowName,Source={x:Static local:LocalStatic.UserInfo}, FallbackValue=登录}" Margin="3,0"></TextBlock>
-				</StackPanel>
-			</Button>
-		</StackPanel>
+
+		<!--底部状态栏-->
+		<Border Grid.Row="2" Background="{DynamicResource AppStatusbar}" BorderBrush="{DynamicResource AppBorder}" BorderThickness="0,1,0,0" Padding="8,2">
+			<Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto">
+				<Button Classes="status" Command="{Binding OpenTool}" CommandParameter="acq-realtime" ToolTip.Tip="{local:Loc '查看实时监视'}">
+					<StackPanel Orientation="Horizontal">
+						<Ellipse Width="8" Height="8" VerticalAlignment="Center" Margin="0,0,6,0"
+								 Fill="{Binding EngineStateText, Converter={x:Static local:StateBrushConverter.Instance}}"/>
+						<TextBlock Classes="status" Text="{Binding EngineStateText}" MinWidth="86"/>
+					</StackPanel>
+				</Button>
+				<Button Classes="status" Grid.Column="1" Command="{Binding OpenTool}" CommandParameter="acq-realtime" ToolTip.Tip="{local:Loc '查看实时监视'}">
+					<StackPanel Orientation="Horizontal">
+						<TextBlock Classes="status" Text="&#xe630;" FontFamily="{StaticResource IconFont}" FontSize="12" Margin="0,0,5,0" Foreground="{DynamicResource AppMuted}"/>
+						<TextBlock Classes="status" Text="{Binding OnlineText}" MinWidth="86"/>
+					</StackPanel>
+				</Button>
+				<Button Classes="status" Grid.Column="2" Command="{Binding OpenTool}" CommandParameter="acq-alarm" ToolTip.Tip="{local:Loc '查看告警记录'}">
+					<StackPanel Orientation="Horizontal">
+						<Ellipse Width="8" Height="8" VerticalAlignment="Center" Margin="0,0,6,0"
+								 Fill="{Binding HasAlarm, Converter={x:Static local:BoolToBrushConverter.Instance}}"/>
+						<TextBlock Classes="status" Text="{Binding AlarmText}" MinWidth="64"/>
+					</StackPanel>
+				</Button>
+				<Button Classes="status" Grid.Column="3" Command="{Binding OpenTool}" CommandParameter="acq-forward" ToolTip.Tip="{local:Loc '查看转发队列'}">
+					<TextBlock Classes="status" Text="{Binding OutboxText}" MinWidth="64"/>
+				</Button>
+				<Button Grid.Column="5" Classes="status" Command="{Binding OpenUser}" ToolTip.Tip="{local:Loc '登录 / 切换用户'}">
+					<StackPanel Orientation="Horizontal">
+						<TextBlock Text="&#xe649;" FontFamily="{StaticResource IconFont}" VerticalAlignment="Center" FontSize="12"/>
+						<TextBlock Text="{Binding ShowName, Source={x:Static local:LocalStatic.UserInfo}, FallbackValue=登录}" Margin="5,0,0,0" VerticalAlignment="Center"/>
+					</StackPanel>
+				</Button>
+				<TextBlock Classes="status" Grid.Column="6" Margin="10,0,4,0" Width="60" TextAlignment="Right" Text="{Binding Time, StringFormat=HH:mm:ss, FallbackValue=00:00:00}"/>
+			</Grid>
+		</Border>
 	</Grid>
 </Window>

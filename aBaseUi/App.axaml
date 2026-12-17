@@ -5,13 +5,14 @@
 			 xmlns:sys="clr-namespace:System;assembly=mscorlib"
 			 RequestedThemeVariant="Default">
 
-	<!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
-
+	<!-- 外观：默认跟随系统（自动），可在顶部菜单栏切换 自动/浅色/暗色，偏好保存于 JsConfig -->
 	<Application.Styles>
 		<!--框架主题-->
 		<FluentTheme />
 		<StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml"/>
 		<StyleInclude Source="avares://Ping9719.AvaloniaEx/Styles.axaml"/>
+		<!--应用统一设计系统（按钮 / 卡片 / 表格）-->
+		<StyleInclude Source="/Styles/AppStyles.axaml"/>
 	</Application.Styles>
 
 	<Application.Resources>
@@ -19,6 +20,8 @@
 			<!--合并的字典-->
 			<ResourceDictionary.MergedDictionaries>
 				<MergeResourceInclude Source="/Resources/InvariantResources.xaml" />
+				<!--应用语义色板（Light / Dark 主题字典）-->
+				<MergeResourceInclude Source="/Styles/AppTheme.axaml" />
 			</ResourceDictionary.MergedDictionaries>
 		</ResourceDictionary>
 	</Application.Resources>

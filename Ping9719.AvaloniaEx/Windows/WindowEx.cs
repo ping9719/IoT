@@ -12,6 +12,7 @@ namespace Ping9719.AvaloniaEx
         public WindowEx() : base()
         {
             IsHitTestVisible = true;
+            WindowTheme.Attach(this);
         }
 
         /// <summary>

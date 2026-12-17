@@ -19,7 +19,7 @@ namespace Ping9719.IoT.Demo
             if (Design.IsDesignMode)
                 return true;
 
-            return IsAuth(parameter);
+            return IsAuth(parameter ?? value);
         }
 
         public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
@@ -35,7 +35,7 @@ namespace Ping9719.IoT.Demo
         public static bool IsAuth(object value)
         {
             if (value == null)
-                return false;
+                return true;//未配置权限项则不限制
             if (LocalStatic.UserInfo.User != null && LocalStatic.UserInfo.User.IsAdmin)
                 return true;
 
@@ -46,7 +46,8 @@ namespace Ping9719.IoT.Demo
             if (LocalStatic.UserInfo.Auths == null || !LocalStatic.UserInfo.Auths.Any())
                 return false;
 
-            return LocalStatic.UserInfo.Auths.Any(o => o.AuthId == (int)value);
+            int authId = value is Enum e ? System.Convert.ToInt32(e) : System.Convert.ToInt32(value);
+            return LocalStatic.UserInfo.Auths.Any(o => o.AuthId == authId);
         }
     }
 }

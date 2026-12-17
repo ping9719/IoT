@@ -1,0 +1,48 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 mc:Ignorable="d" d:DesignWidth="950" d:DesignHeight="600"
+			 xmlns:local="using:Ping9719.IoT.Demo"
+			 xmlns:ex="using:Ping9719.AvaloniaEx"
+			 x:DataType="local:LogViewModel"
+			 x:Class="Ping9719.IoT.Demo.Views.System.LogPage" Loaded="Page_Loaded">
+	<Grid RowDefinitions="Auto,*,Auto">
+		<Border Classes="panel" Padding="8,6" Margin="0,0,0,6">
+			<Grid ColumnDefinitions="Auto,Auto,Auto,240,Auto,*,Auto">
+				<TextBlock Text="{local:Loc '类型'}" Classes="field" Margin="0,0,4,0"/>
+				<ComboBox Grid.Column="1" Width="130" ItemsSource="{Binding TypeItems}" SelectedItem="{Binding TypeFilter}" VerticalAlignment="Center">
+					<ComboBox.ItemTemplate>
+						<DataTemplate>
+							<TextBlock Text="{Binding Converter={x:Static local:DisplayConverter.Instance}}"/>
+						</DataTemplate>
+					</ComboBox.ItemTemplate>
+				</ComboBox>
+				<TextBlock Grid.Column="2" Text="{local:Loc '关键字'}" Classes="field" Margin="10,0,4,0"/>
+				<TextBox Grid.Column="3" Text="{Binding TextFilter}" PlaceholderText="{local:Loc '日志内容关键字，回车查询'}" KeyDown="Filter_KeyDown" VerticalAlignment="Center"/>
+				<Button Grid.Column="4" Content="{local:Loc '查询'}" Width="76" Margin="8,0,0,0" Classes="primary" Click="Query_Click" VerticalAlignment="Center"/>
+				<Button Grid.Column="6" Content="{local:Loc '打开日志目录'}" Padding="12,4" Classes="soft" Command="{Binding OpenFolder}" VerticalAlignment="Center"/>
+			</Grid>
+		</Border>
+		<Grid Grid.Row="1">
+			<DataGrid ItemsSource="{Binding DataList}" IsReadOnly="True" CanUserResizeColumns="True">
+				<DataGrid.Columns>
+					<DataGridTextColumn Width="90" Binding="{Binding Type, Converter={x:Static local:DisplayConverter.Instance}}" Header="{local:Loc '类型'}"/>
+					<DataGridTemplateColumn Width="*" Header="{local:Loc '内容'}">
+						<DataGridTemplateColumn.CellTemplate>
+							<DataTemplate>
+								<TextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Text}" VerticalAlignment="Center"/>
+							</DataTemplate>
+						</DataGridTemplateColumn.CellTemplate>
+					</DataGridTemplateColumn>
+					<DataGridTextColumn Width="176" Binding="{Binding Time, StringFormat=yyyy-MM-dd HH:mm:ss}" Header="{local:Loc '时间'}"/>
+				</DataGrid.Columns>
+			</DataGrid>
+			<TextBlock Classes="empty" Text="{local:Loc '没有符合条件的日志记录'}" IsVisible="{Binding DataList, Converter={x:Static local:IsEmptyConverter.Instance}}"/>
+		</Grid>
+		<Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+			<ProgressBar IsVisible="{Binding IsLoad}" IsIndeterminate="True" Height="4" VerticalAlignment="Center"/>
+			<ex:Paginator Grid.Column="1" HorizontalAlignment="Right" PageIndex="{Binding PageIndex}" PageCount="{Binding PageCount}" PageSize="{Binding PageSize}" IsAutoHide="True"/>
+		</Grid>
+	</Grid>
+</UserControl>

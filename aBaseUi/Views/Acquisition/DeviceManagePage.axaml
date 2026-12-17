@@ -1,0 +1,236 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="650"
+			 xmlns:local="using:Ping9719.IoT.Demo"
+			 xmlns:ex="using:Ping9719.AvaloniaEx"
+			 x:DataType="local:DeviceManageViewModel"
+			 x:Class="Ping9719.IoT.Demo.Views.Acquisition.DeviceManagePage" Loaded="Page_Loaded">
+	<UserControl.Styles>
+		<Style Selector="TextBlock.lab">
+			<Setter Property="Foreground" Value="{DynamicResource AppMuted}"/>
+			<Setter Property="FontSize" Value="12"/>
+			<Setter Property="Margin" Value="0,9,0,3"/>
+		</Style>
+		<Style Selector="StackPanel.pair">
+			<Setter Property="Orientation" Value="Horizontal"/>
+			<Setter Property="Spacing" Value="10"/>
+		</Style>
+		<Style Selector="StackPanel.pair > StackPanel">
+			<Setter Property="Width" Value="200"/>
+		</Style>
+		<Style Selector="StackPanel.pair TextBox">
+			<Setter Property="HorizontalAlignment" Value="Stretch"/>
+		</Style>
+		<Style Selector="StackPanel.pair ComboBox">
+			<Setter Property="HorizontalAlignment" Value="Stretch"/>
+		</Style>
+		<Style Selector="StackPanel.pair NumericUpDown">
+			<Setter Property="HorizontalAlignment" Value="Stretch"/>
+		</Style>
+	</UserControl.Styles>
+
+	<ex:OverlayDialog IsOpen="{Binding IsOpen}" DialogHead="{Binding DialogHead}" Command="{Binding Save}">
+		<ex:OverlayDialog.DialogContent>
+			<ScrollViewer Width="450" MaxHeight="560" Margin="24,10">
+				<StackPanel Margin="0,0,8,8">
+					<TextBlock Classes="lab" Text="{local:Loc '设备名称'}" Margin="0,0,0,3"/>
+					<TextBox Text="{Binding Dialog.Name}" PlaceholderText="{local:Loc '如：1# 老化房采集'}"/>
+
+					<StackPanel Classes="pair">
+						<StackPanel>
+							<TextBlock Classes="lab" Text="{local:Loc '协议'}"/>
+							<ComboBox ItemsSource="{Binding ProtocolKeys}" SelectedItem="{Binding Dialog.ProtocolKey}" SelectionChanged="Protocol_SelectionChanged">
+								<ComboBox.ItemTemplate>
+									<DataTemplate>
+										<TextBlock Text="{Binding Converter={x:Static local:DisplayConverter.Instance}}"/>
+									</DataTemplate>
+								</ComboBox.ItemTemplate>
+							</ComboBox>
+						</StackPanel>
+						<StackPanel>
+							<TextBlock Classes="lab" Text="{local:Loc '传输方式'}"/>
+							<ComboBox ItemsSource="{Binding TransportKeys}" SelectedItem="{Binding Dialog.TransportKey}" SelectionChanged="Transport_SelectionChanged">
+								<ComboBox.ItemTemplate>
+									<DataTemplate>
+										<TextBlock Text="{Binding Converter={x:Static local:DisplayConverter.Instance}}"/>
+									</DataTemplate>
+								</ComboBox.ItemTemplate>
+							</ComboBox>
+						</StackPanel>
+					</StackPanel>
+
+					<!-- 网络参数 -->
+					<StackPanel IsVisible="{Binding ShowTcp}">
+						<StackPanel Classes="pair">
+							<StackPanel>
+								<TextBlock Classes="lab" Text="{local:Loc 'IP 地址'}"/>
+								<TextBox Text="{Binding Dialog.Ip}" PlaceholderText="127.0.0.1"/>
+							</StackPanel>
+							<StackPanel>
+								<TextBlock Classes="lab" Text="{local:Loc '端口'}"/>
+								<NumericUpDown Value="{Binding Dialog.Port}" Minimum="0" Maximum="65535" ShowButtonSpinner="False"/>
+							</StackPanel>
+						</StackPanel>
+					</StackPanel>
+
+					<!-- 串口参数 -->
+					<StackPanel IsVisible="{Binding ShowSerial}">
+						<StackPanel Classes="pair">
+							<StackPanel>
+								<TextBlock Classes="lab" Text="{local:Loc '串口号'}"/>
+								<TextBox Text="{Binding Dialog.SerialPort}" PlaceholderText="COM1"/>
+							</StackPanel>
+							<StackPanel>
+								<TextBlock Classes="lab" Text="{local:Loc '波特率'}"/>
+								<NumericUpDown Value="{Binding Dialog.BaudRate}" Minimum="1" ShowButtonSpinner="False"/>
+							</StackPanel>
+						</StackPanel>
+						<StackPanel Classes="pair">
+							<StackPanel>
+								<TextBlock Classes="lab" Text="{local:Loc '校验位'}"/>
+								<ComboBox ItemsSource="{Binding ParityItems}" SelectedItem="{Binding Dialog.Parity}">
+									<ComboBox.ItemTemplate>
+										<DataTemplate>
+											<TextBlock Text="{Binding Converter={x:Static local:DisplayConverter.Instance}}"/>
+										</DataTemplate>
+									</ComboBox.ItemTemplate>
+								</ComboBox>
+							</StackPanel>
+							<StackPanel>
+								<TextBlock Classes="lab" Text="{local:Loc '数据位'}"/>
+								<NumericUpDown Value="{Binding Dialog.DataBits}" Minimum="5" Maximum="8" ShowButtonSpinner="False"/>
+							</StackPanel>
+							<StackPanel>
+								<TextBlock Classes="lab" Text="{local:Loc '停止位'}"/>
+								<ComboBox ItemsSource="{Binding StopBitsItems}" SelectedItem="{Binding Dialog.StopBits}">
+									<ComboBox.ItemTemplate>
+										<DataTemplate>
+											<TextBlock Text="{Binding Converter={x:Static local:DisplayConverter.Instance}}"/>
+										</DataTemplate>
+									</ComboBox.ItemTemplate>
+								</ComboBox>
+							</StackPanel>
+						</StackPanel>
+					</StackPanel>
+
+					<!-- 协议相关参数 -->
+					<StackPanel Classes="pair" IsVisible="{Binding ShowStation}">
+						<StackPanel Width="120">
+							<TextBlock Classes="lab" Text="{local:Loc '站号'}"/>
+							<NumericUpDown Value="{Binding Dialog.Station}" Minimum="0" Maximum="255" ShowButtonSpinner="False" HorizontalAlignment="Stretch"/>
+						</StackPanel>
+					</StackPanel>
+
+					<StackPanel Classes="pair" IsVisible="{Binding ShowVersion}">
+						<StackPanel>
+							<TextBlock Classes="lab" Text="{local:Loc 'PLC 型号'}"/>
+							<ComboBox ItemsSource="{Binding DialogVersionItems}" SelectedItem="{Binding Dialog.PlcVersion}">
+								<ComboBox.ItemTemplate>
+									<DataTemplate>
+										<TextBlock Text="{Binding Converter={x:Static local:DisplayConverter.Instance}}"/>
+									</DataTemplate>
+								</ComboBox.ItemTemplate>
+							</ComboBox>
+						</StackPanel>
+					</StackPanel>
+
+					<StackPanel Classes="pair" IsVisible="{Binding ShowRackSlot}">
+						<StackPanel Width="120">
+							<TextBlock Classes="lab" Text="{local:Loc '机架号（Rack）'}"/>
+							<NumericUpDown Value="{Binding Dialog.Rack}" Minimum="0" Maximum="255" ShowButtonSpinner="False" HorizontalAlignment="Stretch"/>
+						</StackPanel>
+						<StackPanel Width="120">
+							<TextBlock Classes="lab" Text="{local:Loc '槽号（Slot）'}"/>
+							<NumericUpDown Value="{Binding Dialog.Slot}" Minimum="0" Maximum="255" ShowButtonSpinner="False" HorizontalAlignment="Stretch"/>
+						</StackPanel>
+					</StackPanel>
+
+					<StackPanel Classes="pair" IsVisible="{Binding ShowEndian}">
+						<StackPanel>
+							<TextBlock Classes="lab" Text="{local:Loc '字节序（32位数据的高低字/字节顺序）'}"/>
+							<ComboBox ItemsSource="{Binding EndianItems}" SelectedItem="{Binding Dialog.Endian}">
+								<ComboBox.ItemTemplate>
+									<DataTemplate>
+										<TextBlock Text="{Binding Converter={x:Static local:DisplayConverter.Instance}}"/>
+									</DataTemplate>
+								</ComboBox.ItemTemplate>
+							</ComboBox>
+						</StackPanel>
+					</StackPanel>
+
+					<StackPanel Classes="pair" Margin="0,9,0,0">
+						<StackPanel>
+							<TextBlock Classes="lab" Text="{local:Loc '超时（毫秒）'}" Margin="0"/>
+							<NumericUpDown Value="{Binding Dialog.TimeOut}" Minimum="100" ShowButtonSpinner="False"/>
+						</StackPanel>
+						<CheckBox Content="{local:Loc '断线自动重连'}" IsChecked="{Binding Dialog.AutoReconnect}" VerticalAlignment="Bottom" Margin="0,0,0,4"/>
+					</StackPanel>
+
+					<StackPanel Classes="pair">
+						<StackPanel>
+							<TextBlock Classes="lab" Text="{local:Loc '采集策略'}"/>
+							<ComboBox ItemsSource="{Binding StrategyList}" SelectedItem="{Binding DialogStrategy}">
+								<ComboBox.ItemTemplate>
+									<DataTemplate DataType="local:StrategyConfig">
+										<TextBlock Text="{Binding Name}"/>
+									</DataTemplate>
+								</ComboBox.ItemTemplate>
+							</ComboBox>
+						</StackPanel>
+						<CheckBox Content="{local:Loc '启用采集'}" IsChecked="{Binding Dialog.IsEnabled}" VerticalAlignment="Bottom" Margin="0,0,0,4"/>
+					</StackPanel>
+
+					<TextBlock Classes="lab" Text="{local:Loc '备注'}"/>
+					<TextBox Text="{Binding Dialog.Remark}" PlaceholderText="{local:Loc '可选'}"/>
+				</StackPanel>
+			</ScrollViewer>
+		</ex:OverlayDialog.DialogContent>
+
+		<Grid RowDefinitions="Auto,*">
+			<Grid ColumnDefinitions="Auto,240,*,Auto,Auto">
+				<TextBlock Text="{local:Loc '设备名称'}" Classes="field"/>
+				<TextBox Grid.Column="1" Text="{Binding FilterText}" PlaceholderText="{local:Loc '按名称筛选'}" VerticalAlignment="Center"/>
+				<Button Grid.Column="3" Content="{local:Loc '查询'}" Width="76" Classes="soft" Margin="10,0,0,0" Command="{Binding UpdateList}" VerticalAlignment="Center"/>
+				<Button Grid.Column="4" Content="{local:Loc '新增设备'}" Width="96" Classes="primary" Margin="6,0,0,0" Command="{Binding Add}" VerticalAlignment="Center"/>
+			</Grid>
+			<Grid Grid.Row="1" Margin="0,8,0,0">
+				<DataGrid ItemsSource="{Binding DataList}" IsReadOnly="True" CanUserResizeColumns="True">
+					<DataGrid.Columns>
+						<DataGridTextColumn Width="Auto" Binding="{Binding Name}" Header="{local:Loc '名称'}"/>
+						<DataGridTextColumn Width="Auto" Binding="{Binding ProtocolName}" Header="{local:Loc '协议'}"/>
+						<DataGridTextColumn Width="Auto" Binding="{Binding TransportName}" Header="{local:Loc '传输'}"/>
+						<DataGridTextColumn Width="*" Binding="{Binding EndpointText}" Header="{local:Loc '连接端点'}"/>
+						<DataGridTextColumn Width="Auto" Binding="{Binding StrategyName}" Header="{local:Loc '策略'}"/>
+						<DataGridTemplateColumn Width="Auto" Header="{local:Loc '状态'}">
+							<DataGridTemplateColumn.CellTemplate>
+								<DataTemplate DataType="local:DeviceConfig">
+									<Border CornerRadius="9" Padding="9,1" HorizontalAlignment="Left" VerticalAlignment="Center"
+											Background="{Binding IsEnabled, Converter={x:Static local:BoolToBrushConverter.Instance}}">
+										<TextBlock Text="{Binding IsEnabled, Converter={x:Static local:BoolTextConverter.Instance}, ConverterParameter=enable}" Foreground="White" FontSize="11"/>
+									</Border>
+								</DataTemplate>
+							</DataGridTemplateColumn.CellTemplate>
+						</DataGridTemplateColumn>
+						<DataGridTextColumn Width="Auto" Binding="{Binding Remark}" Header="{local:Loc '备注'}"/>
+						<DataGridTemplateColumn Width="Auto" Header="{local:Loc '操作'}" CanUserResize="False">
+							<DataGridTemplateColumn.CellTemplate>
+								<DataTemplate DataType="local:DeviceConfig">
+									<StackPanel Orientation="Horizontal" Spacing="4">
+										<Button Content="{local:Loc '测试'}" Classes="small soft" Command="{Binding $parent[DataGrid].DataContext.TestConnect}" CommandParameter="{Binding}"/>
+										<Button Content="{local:Loc '修改'}" Classes="small" Command="{Binding $parent[DataGrid].DataContext.Edit}" CommandParameter="{Binding}"/>
+										<Button Content="{local:Loc '删除'}" Classes="small danger" Command="{Binding $parent[DataGrid].DataContext.Delete}" CommandParameter="{Binding}"/>
+									</StackPanel>
+								</DataTemplate>
+							</DataGridTemplateColumn.CellTemplate>
+						</DataGridTemplateColumn>
+					</DataGrid.Columns>
+				</DataGrid>
+				<TextBlock Classes="empty" Text="{local:Loc '暂无采集设备，点击右上角「新增设备」开始配置'}"
+						   IsVisible="{Binding DataList, Converter={x:Static local:IsEmptyConverter.Instance}}"/>
+				<ProgressBar Margin="10,0" IsVisible="{Binding IsLoad}" IsIndeterminate="True" VerticalAlignment="Top"/>
+			</Grid>
+		</Grid>
+	</ex:OverlayDialog>
+</UserControl>

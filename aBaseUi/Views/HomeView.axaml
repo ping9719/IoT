@@ -1,127 +1,157 @@
-﻿<avaloniaex:UserControlBase xmlns="https://github.com/avaloniaui"
-							xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-							xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-							xmlns:local="using:Ping9719.IoT.Demo"
-							xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-							mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-							xmlns:avaloniaex="using:Ping9719.AvaloniaEx"
-							xmlns:controls="using:Ping9719.AvaloniaEx.Controls"
-							x:DataType="local:HomeViewModel"
-							x:Class="Ping9719.IoT.Demo.HomeView" LoadedOne="UserControl_Loaded">
-	<Border Margin="0" Background="AliceBlue" CornerRadius="3" Padding="0">
-		<Grid>
-			<Grid.RowDefinitions>
-				<RowDefinition Height="Auto" />
-				<RowDefinition Height="7.3*" />
-				<RowDefinition Height="{Binding MsgRowHeight}" />
-			</Grid.RowDefinitions>
-			<!--控制区-->
-			<Border Grid.Row="0" Margin="5,5,5,0" BorderThickness="1" Background="White" BorderBrush="DodgerBlue" CornerRadius="3">
-				<Grid Height="65">
-					<avaloniaex:RunButton RunState="{Binding RunState}" Command="{Binding RunButton}" CommandParameter="{Binding $self.LastClick}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16" Padding="18,6" IsPause="True" IsRset="True" IsAutoRset="True" />
-				</Grid>
-			</Border>
-			<!--内容区-->
-			<Grid Grid.Row="1" Margin="5,5,5,0">
-				<Grid.ColumnDefinitions>
-					<ColumnDefinition Width="6.5*"/>
-					<ColumnDefinition Width="3.5*"/>
-				</Grid.ColumnDefinitions>
-				<!--工作区-->
-				<Border Grid.Column="0" Margin="0,0,0,0" BorderThickness="1" Background="White" BorderBrush="DodgerBlue" CornerRadius="3">
-					<Grid RowDefinitions="*,*" ColumnDefinitions="*,*,*,*">
-						<!--
-						默认（灰） Gainsboro LightSlateGray
-						进行（淡蓝） DarkTurquoise SkyBlue
-						合格（绿） ForestGreen Green LimeGreen MediumSeaGreen SeaGreen
-						不合格（红） Crimson
-						-->
-						<HeaderedContentControl Grid.Row="0" Grid.Column="0" Margin="3" Padding="0" Header="工作区1">
-							<Label CornerRadius="4" BorderThickness="1" Background="Gainsboro" BorderBrush="LightGray" Content="等待" FontSize="32" Foreground="WhiteSmoke" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"></Label>
-						</HeaderedContentControl>
-						<HeaderedContentControl Grid.Row="0" Grid.Column="1" Margin="3" Padding="0" Header="工作区2">
-							<Label CornerRadius="4" BorderThickness="1" Background="DarkTurquoise" BorderBrush="LightGray" Content="进行中" FontSize="32" Foreground="WhiteSmoke" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"></Label>
-						</HeaderedContentControl>
-						<HeaderedContentControl Grid.Row="0" Grid.Column="2" Margin="3" Padding="0" Header="工作区3">
-							<Label CornerRadius="4" BorderThickness="1" Background="ForestGreen" BorderBrush="LightGray" Content="合格" FontSize="32" Foreground="WhiteSmoke" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"></Label>
-						</HeaderedContentControl>
-						<HeaderedContentControl Grid.Row="0" Grid.Column="3" Margin="3" Padding="0" Header="工作区4">
-							<Label CornerRadius="4" BorderThickness="1" Background="Crimson" BorderBrush="LightGray" Content="不合格" FontSize="32" Foreground="WhiteSmoke" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"></Label>
-						</HeaderedContentControl>
-						<HeaderedContentControl Grid.Row="1" Grid.Column="0" Margin="3" Padding="0" Header="工作区1">
-							<Label CornerRadius="4" BorderThickness="1" Background="Gainsboro" BorderBrush="LightGray" Content="等待" FontSize="32" Foreground="WhiteSmoke" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"></Label>
-						</HeaderedContentControl>
-						<HeaderedContentControl Grid.Row="1" Grid.Column="1" Margin="3" Padding="0" Header="工作区2">
-							<Label CornerRadius="4" BorderThickness="1" Background="DarkTurquoise" BorderBrush="LightGray" Content="进行中" FontSize="32" Foreground="WhiteSmoke" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"></Label>
-						</HeaderedContentControl>
-						<HeaderedContentControl Grid.Row="1" Grid.Column="2" Margin="3" Padding="0" Header="工作区3">
-							<Label CornerRadius="4" BorderThickness="1" Background="ForestGreen" BorderBrush="LightGray" Content="合格" FontSize="32" Foreground="WhiteSmoke" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"></Label>
-						</HeaderedContentControl>
-						<HeaderedContentControl Grid.Row="1" Grid.Column="3" Margin="3" Padding="0" Header="工作区4">
-							<Label CornerRadius="4" BorderThickness="1" Background="Crimson" BorderBrush="LightGray" Content="不合格" FontSize="32" Foreground="WhiteSmoke" VerticalContentAlignment="Center" HorizontalContentAlignment="Center"></Label>
-						</HeaderedContentControl>
-					</Grid>
-				</Border>
-				<!--视觉区-->
-				<Border Grid.Column="1" Margin="5,0,0,0" Padding="0" BorderThickness="1" Background="White" BorderBrush="DodgerBlue" CornerRadius="3">
-					<controls:LazyTabControl Margin="3" Padding="0" IsLazyLoad="False">
-						<TabItem Padding="8,2" MinHeight="0">
-							<TabItem.Header><TextBlock Text="总况" FontSize="20"/></TabItem.Header>
-							<local:CounterView/>
-						</TabItem>
-						<TabItem Padding="8,2" MinHeight="0">
-							<TabItem.Header><TextBlock Text="总况图" FontSize="20"/></TabItem.Header>
-							<local:CounterChartView/>
-						</TabItem>
-						<TabItem Padding="8,2" MinHeight="0">
-							<TabItem.Header><TextBlock Text="图像1" FontSize="20"/></TabItem.Header>
-							<avaloniaex:ImageWatcher Path="" Filter="*.png" IsAutoStart="True" IsLoadLast="True" IsAutoTabItem="True"/>
-						</TabItem>
-						<TabItem Padding="8,2" MinHeight="0">
-							<TabItem.Header><TextBlock Text="图像2" FontSize="20"/></TabItem.Header>
-							<avaloniaex:ImageWatcher Path="" Filter="*.png" IsAutoStart="True" IsLoadLast="True" IsAutoTabItem="True"/>
-						</TabItem>
-					</controls:LazyTabControl>
-				</Border>
-			</Grid>
+<UserControl xmlns="https://github.com/avaloniaui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="650"
+			 xmlns:local="using:Ping9719.IoT.Demo"
+			 x:DataType="local:HomeViewModel"
+			 x:Class="Ping9719.IoT.Demo.HomeView" Loaded="UserControl_Loaded">
+	<UserControl.Styles>
+		<Style Selector="Border.stat">
+			<Setter Property="Background" Value="{DynamicResource AppCard}"/>
+			<Setter Property="BorderBrush" Value="{DynamicResource AppBorder}"/>
+			<Setter Property="BorderThickness" Value="1"/>
+			<Setter Property="CornerRadius" Value="8"/>
+			<Setter Property="Padding" Value="12,8"/>
+			<Setter Property="Margin" Value="0,0,8,0"/>
+			<Setter Property="MinWidth" Value="94"/>
+		</Style>
+		<Style Selector="TextBlock.statTitle">
+			<Setter Property="Foreground" Value="{DynamicResource AppMuted}"/>
+			<Setter Property="FontSize" Value="12"/>
+		</Style>
+		<Style Selector="TextBlock.statValue">
+			<Setter Property="FontSize" Value="20"/>
+			<Setter Property="FontWeight" Value="Bold"/>
+			<Setter Property="Margin" Value="0,2,0,0"/>
+		</Style>
+		<Style Selector="TextBlock.section">
+			<Setter Property="FontWeight" Value="SemiBold"/>
+			<Setter Property="FontSize" Value="14"/>
+			<Setter Property="Foreground" Value="{DynamicResource AppText}"/>
+			<Setter Property="Margin" Value="2,0,0,6"/>
+		</Style>
+	</UserControl.Styles>
 
-			<!--消息区-->
-			<Grid Grid.Row="2" ColumnDefinitions="4*,6*" Margin="5,5,5,3">
-				<!--报警-->
-				<GroupBox Theme="{StaticResource GroupBoxMellowTheme}" HorizontalContentAlignment="Stretch" Padding="0">
-					<GroupBox.Header>
-						<Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="2">
-							<TextBlock Grid.Column="0" FontSize="12" Margin="2" VerticalAlignment="Center">报警</TextBlock>
-							<TextBlock Grid.Column="1" FontSize="12" Margin="2" VerticalAlignment="Center" Foreground="Gray" Text="{Binding LastErr}" TextTrimming="CharacterEllipsis" IsVisible="{Binding !IsOpenMsg}"/>
-							<Button Grid.Column="2" FontSize="14" HorizontalAlignment="Right" Padding="8,4" FontFamily="{StaticResource IconFont}" Background="Transparent" Command="{Binding ClearTextErr}">&#xeb45;</Button>
-							<Button Grid.Column="3" Padding="6,3" Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center" Command="{Binding SwitchMsg}">
-								<Panel>
-									<Path Data="{StaticResource DownGeometry}" Stroke="DimGray" StrokeThickness="1" IsVisible="{Binding IsOpenMsg}"/>
-									<Path Data="{StaticResource UpGeometry}" Stroke="DimGray" StrokeThickness="1" IsVisible="{Binding !IsOpenMsg}"/>
-								</Panel>
-							</Button>
-						</Grid>
-					</GroupBox.Header>
-					<TextBox Margin="-1" IsReadOnly="True" TextWrapping="Wrap" Background="Transparent" BorderThickness="0" Text="{Binding TextErr}" Foreground="Tomato" PlaceholderText="没有报警信息" IsVisible="{Binding IsOpenMsg}"/>
-				</GroupBox>
-				<!--日志-->
-				<GroupBox Theme="{StaticResource GroupBoxMellowTheme}" HorizontalContentAlignment="Stretch" Padding="0" Grid.Column="1" Margin="3,0,0,0">
-					<GroupBox.Header>
-						<Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="2">
-							<TextBlock Grid.Column="0" FontSize="12" Margin="2" VerticalAlignment="Center">日志</TextBlock>
-							<TextBlock Grid.Column="1" FontSize="12" Margin="2" VerticalAlignment="Center" Foreground="Gray" Text="{Binding LastLog}" TextTrimming="CharacterEllipsis" IsVisible="{Binding !IsOpenMsg}"/>
-							<Button Grid.Column="2" FontSize="14" HorizontalAlignment="Right" Padding="8,4" FontFamily="{StaticResource IconFont}" Background="Transparent" Command="{Binding ClearTextInfo}" >&#xe62c;</Button>
-							<Button Grid.Column="3" Padding="6,3" Background="Transparent" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center" Command="{Binding SwitchMsg}">
-								<Panel>
-									<Path Data="{StaticResource DownGeometry}" Stroke="DimGray" StrokeThickness="1" IsVisible="{Binding IsOpenMsg}"/>
-									<Path Data="{StaticResource UpGeometry}" Stroke="DimGray" StrokeThickness="1" IsVisible="{Binding !IsOpenMsg}"/>
-								</Panel>
-							</Button>
-						</Grid>
-					</GroupBox.Header>
-					<avaloniaex:TextBoxLog Margin="-1" Background="Transparent" BorderThickness="0" PlaceholderText="没有日志信息" Foreground="CornflowerBlue" IsVisible="{Binding IsOpenMsg}"/>
-				</GroupBox>
+	<Grid RowDefinitions="Auto,*,Auto">
+		<!--统计卡片 + 采集控制-->
+		<Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" Margin="0,0,0,4">
+			<Border Classes="stat" Grid.Column="0">
+				<StackPanel>
+					<TextBlock Classes="statTitle" Text="{local:Loc '采集状态'}"/>
+					<TextBlock Classes="statValue" Text="{Binding EngineStateText}" Foreground="{Binding EngineStateText, Converter={x:Static local:StateBrushConverter.Instance}}"/>
+				</StackPanel>
+			</Border>
+			<Border Classes="stat" Grid.Column="1">
+				<StackPanel>
+					<TextBlock Classes="statTitle" Text="{local:Loc '在线设备'}"/>
+					<TextBlock Classes="statValue" Text="{Binding OnlineText}" Foreground="{DynamicResource AppPrimary}"/>
+				</StackPanel>
+			</Border>
+			<Border Classes="stat" Grid.Column="2">
+				<StackPanel>
+					<TextBlock Classes="statTitle" Text="{local:Loc '今日采集'}"/>
+					<TextBlock Classes="statValue" Text="{Binding TodayCountText}" Foreground="{DynamicResource AppPrimary}"/>
+				</StackPanel>
+			</Border>
+			<Border Classes="stat" Grid.Column="3">
+				<StackPanel>
+					<TextBlock Classes="statTitle" Text="{local:Loc '活动告警'}"/>
+					<Panel>
+						<TextBlock Classes="statValue" Text="{Binding AlarmCountText}" Foreground="{DynamicResource AppText}" IsVisible="{Binding !HasAlarm}"/>
+						<TextBlock Classes="statValue" Text="{Binding AlarmCountText}" Foreground="{DynamicResource AppDanger}" IsVisible="{Binding HasAlarm}"/>
+					</Panel>
+				</StackPanel>
+			</Border>
+			<Border Classes="stat" Grid.Column="4">
+				<StackPanel>
+					<TextBlock Classes="statTitle" Text="{local:Loc '转发积压'}"/>
+					<TextBlock Classes="statValue" Text="{Binding OutboxText}" Foreground="{DynamicResource AppPrimary}"/>
+				</StackPanel>
+			</Border>
+			<StackPanel Grid.Column="5" VerticalAlignment="Center" Margin="6,0">
+				<TextBlock Classes="muted" Text="{local:Loc '采集统计'}"/>
+				<TextBlock Text="{Binding RoundText}" Foreground="{DynamicResource AppTextSecondary}" Margin="0,3,0,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding RoundText}"/>
+			</StackPanel>
+			<StackPanel Grid.Column="6" Orientation="Horizontal" VerticalAlignment="Center" Spacing="6">
+				<Button Content="{local:Loc '启动采集'}" Padding="18,6" Classes="primary" Command="{Binding Start}" IsVisible="{Binding !IsRunning}" ToolTip.Tip="{local:Loc '按已启用的设备与策略开始周期采集'}"/>
+				<Button Content="{local:Loc '暂停'}" Padding="16,6" Classes="soft" Command="{Binding Pause}" IsVisible="{Binding IsRunning}"/>
+				<Button Content="{local:Loc '继续'}" Padding="16,6" Classes="primary" Command="{Binding Resume}" IsVisible="{Binding IsPaused}"/>
+				<Button Content="{local:Loc '停止'}" Padding="16,6" Classes="danger" Command="{Binding Stop}" IsVisible="{Binding IsRunning}"/>
+				<Button Content="{local:Loc '停止'}" Padding="16,6" Classes="danger" Command="{Binding Stop}" IsVisible="{Binding IsPaused}"/>
+			</StackPanel>
+		</Grid>
+
+		<!--实时数据 + 设备统计-->
+		<Grid Grid.Row="1" RowDefinitions="*,*" ColumnDefinitions="*" Margin="0,6,0,0">
+			<Grid Grid.Column="0" RowDefinitions="Auto,*">
+				<TextBlock Classes="section" Text="{local:Loc '最新点位数据'}"/>
+				<Grid Grid.Row="1">
+					<DataGrid ItemsSource="{Binding LatestList}" IsReadOnly="True" CanUserResizeColumns="True" CanUserSortColumns="False">
+						<DataGrid.Columns>
+							<DataGridTextColumn Width="1*" MinWidth="90" Binding="{Binding DeviceName}" Header="{local:Loc '设备'}"/>
+							<DataGridTextColumn Width="1.2*" MinWidth="90" Binding="{Binding PointName}" Header="{local:Loc '点位'}"/>
+							<DataGridTextColumn Width="1*" MinWidth="64" Binding="{Binding ValueText}" Header="{local:Loc '值'}"/>
+							<DataGridTextColumn Width="90" MinWidth="90" Binding="{Binding Unit}" Header="{local:Loc '单位'}"/>
+							<DataGridTemplateColumn Width="100" Header="{local:Loc '质量'}">
+								<DataGridTemplateColumn.CellTemplate>
+									<DataTemplate DataType="local:PointRow">
+										<TextBlock Text="{Binding Quality}" Foreground="{Binding Quality, Converter={x:Static local:QualityBrushConverter.Instance}}" VerticalAlignment="Center"/>
+									</DataTemplate>
+								</DataGridTemplateColumn.CellTemplate>
+							</DataGridTemplateColumn>
+							<DataGridTextColumn Width="120" Binding="{Binding Time, StringFormat=HH:mm:ss.fff}" Header="{local:Loc '时间'}"/>
+						</DataGrid.Columns>
+					</DataGrid>
+					<TextBlock Classes="empty" Text="{local:Loc '暂无实时数据&#x0a;请先添加设备与点位，再点击右上角「启动采集」'}"
+							   IsVisible="{Binding HasLatest, Converter={x:Static local:InvertBoolConverter.Instance}}"/>
+				</Grid>
+			</Grid>
+			<Grid Grid.Row="1" RowDefinitions="Auto,*" Margin="0,6,0,0">
+				<TextBlock Classes="section" Text="{local:Loc '设备运行统计'}"/>
+				<Grid Grid.Row="1">
+					<DataGrid ItemsSource="{Binding RuntimeList}" IsReadOnly="True" CanUserResizeColumns="True" CanUserSortColumns="False">
+						<DataGrid.Columns>
+							<DataGridTextColumn Width="1.4*" MinWidth="110" Binding="{Binding Name}" Header="{local:Loc '设备'}"/>
+							<DataGridTemplateColumn Width="90" Header="{local:Loc '在线'}">
+								<DataGridTemplateColumn.CellTemplate>
+									<DataTemplate DataType="local:RuntimeRow">
+										<Ellipse Width="10" Height="10" Margin="4,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Fill="{Binding IsOnline, Converter={x:Static local:BoolToBrushConverter.Instance}}"/>
+									</DataTemplate>
+								</DataGridTemplateColumn.CellTemplate>
+							</DataGridTemplateColumn>
+							<DataGridTextColumn Width="100" Binding="{Binding LastRoundMs, StringFormat={}{0:F0} ms}" Header="{local:Loc '耗时'}"/>
+							<DataGridTextColumn Width="130" MinWidth="130" Binding="{Binding OkFailText}" Header="{local:Loc '成功/失败'}"/>
+							<DataGridTextColumn Width="1.6*" MinWidth="100" Binding="{Binding LastError}" Header="{local:Loc '最近错误'}"/>
+						</DataGrid.Columns>
+					</DataGrid>
+					<TextBlock Classes="empty" Text="{local:Loc '尚未启动采集，暂无设备运行统计'}"
+							   IsVisible="{Binding HasRuntime, Converter={x:Static local:InvertBoolConverter.Instance}}"/>
+				</Grid>
 			</Grid>
 		</Grid>
-	</Border>
-</avaloniaex:UserControlBase>
+
+		<!--活动告警-->
+		<Grid Grid.Row="2" RowDefinitions="Auto,170" Margin="0,8,0,0">
+			<TextBlock Classes="section" Text="{local:Loc '活动告警'}"/>
+			<Grid Grid.Row="1">
+				<DataGrid ItemsSource="{Binding AlarmList}" IsReadOnly="True">
+					<DataGrid.Columns>
+						<DataGridTemplateColumn Width="Auto" Header="{local:Loc '级别'}">
+							<DataGridTemplateColumn.CellTemplate>
+								<DataTemplate DataType="local:AlarmRecord">
+									<TextBlock Text="{Binding Level}" Foreground="{Binding Level, Converter={x:Static local:LevelBrushConverter.Instance}}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+								</DataTemplate>
+							</DataGridTemplateColumn.CellTemplate>
+						</DataGridTemplateColumn>
+						<DataGridTextColumn Width="1*" MinWidth="76" Binding="{Binding DeviceName}" Header="{local:Loc '设备'}"/>
+						<DataGridTextColumn Width="*" Binding="{Binding Text}" Header="{local:Loc '内容'}"/>
+						<DataGridTextColumn Width="Auto" Binding="{Binding TimeGo, StringFormat=HH:mm:ss}" Header="{local:Loc '触发时间'}"/>
+						<DataGridTextColumn Width="Auto" Binding="{Binding Solution}" Header="{local:Loc '处理建议'}"/>
+					</DataGrid.Columns>
+				</DataGrid>
+				<TextBlock Classes="empty" Text="{local:Loc '当前没有活动告警'}" IsVisible="{Binding HasAlarms, Converter={x:Static local:InvertBoolConverter.Instance}}"/>
+			</Grid>
+		</Grid>
+	</Grid>
+</UserControl>

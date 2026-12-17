@@ -1,0 +1,186 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+	<!-- 主题色板见 Styles/AppTheme.axaml，所有颜色均使用 DynamicResource 随主题切换 -->
+
+	<!-- ============ 基础控件 ============ -->
+	<!-- 所有窗口统一底色与前景色（含拖出的浮动文档窗口） -->
+	<Style Selector="Window">
+		<Setter Property="Background" Value="{DynamicResource AppPage}"/>
+		<Setter Property="Foreground" Value="{DynamicResource AppText}"/>
+	</Style>
+
+	<Style Selector="Button">
+		<Setter Property="FontSize" Value="13"/>
+		<Setter Property="MinHeight" Value="30"/>
+		<Setter Property="Padding" Value="12,4"/>
+		<Setter Property="CornerRadius" Value="5"/>
+		<Setter Property="VerticalContentAlignment" Value="Center"/>
+		<Setter Property="HorizontalContentAlignment" Value="Center"/>
+	</Style>
+
+	<!-- 主按钮 -->
+	<Style Selector="Button.primary">
+		<Setter Property="Background" Value="{DynamicResource AppPrimary}"/>
+		<Setter Property="Foreground" Value="White"/>
+		<Setter Property="BorderThickness" Value="0"/>
+		<Setter Property="FontWeight" Value="SemiBold"/>
+	</Style>
+	<Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource AppPrimaryHover}"/>
+		<Setter Property="Foreground" Value="White"/>
+	</Style>
+	<Style Selector="Button.primary:pressed /template/ ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource AppPrimaryPressed}"/>
+		<Setter Property="Foreground" Value="White"/>
+	</Style>
+	<Style Selector="Button.primary:disabled /template/ ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource AppPrimaryDisabled}"/>
+		<Setter Property="Foreground" Value="White"/>
+	</Style>
+
+	<!-- 危险按钮 -->
+	<Style Selector="Button.danger">
+		<Setter Property="Background" Value="{DynamicResource AppDanger}"/>
+		<Setter Property="Foreground" Value="White"/>
+		<Setter Property="BorderThickness" Value="0"/>
+	</Style>
+	<Style Selector="Button.danger:pointerover /template/ ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource AppDangerHover}"/>
+		<Setter Property="Foreground" Value="White"/>
+	</Style>
+	<Style Selector="Button.danger:pressed /template/ ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource AppDangerPressed}"/>
+		<Setter Property="Foreground" Value="White"/>
+	</Style>
+	<Style Selector="Button.danger:disabled /template/ ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource AppDangerDisabled}"/>
+		<Setter Property="Foreground" Value="White"/>
+	</Style>
+
+	<!-- 次按钮（浅底） -->
+	<Style Selector="Button.soft">
+		<Setter Property="Background" Value="{DynamicResource AppChip}"/>
+		<Setter Property="Foreground" Value="{DynamicResource AppText}"/>
+		<Setter Property="BorderThickness" Value="0"/>
+	</Style>
+	<Style Selector="Button.soft:pointerover /template/ ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource AppChipHover}"/>
+		<Setter Property="Foreground" Value="{DynamicResource AppText}"/>
+	</Style>
+	<Style Selector="Button.soft:pressed /template/ ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource AppChipHover}"/>
+		<Setter Property="Foreground" Value="{DynamicResource AppText}"/>
+	</Style>
+
+	<!-- 小号按钮（表格行内操作） -->
+	<Style Selector="Button.small">
+		<Setter Property="Padding" Value="9,2"/>
+		<Setter Property="MinHeight" Value="26"/>
+		<Setter Property="FontSize" Value="12"/>
+		<Setter Property="CornerRadius" Value="4"/>
+	</Style>
+
+	<!-- 文字链接按钮 -->
+	<Style Selector="Button.link">
+		<Setter Property="Background" Value="Transparent"/>
+		<Setter Property="Foreground" Value="{DynamicResource AppPrimary}"/>
+		<Setter Property="BorderThickness" Value="0"/>
+		<Setter Property="Padding" Value="6,3"/>
+		<Setter Property="MinHeight" Value="24"/>
+	</Style>
+	<Style Selector="Button.link:pointerover /template/ ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource AppPrimarySoft}"/>
+		<Setter Property="Foreground" Value="{DynamicResource AppPrimary}"/>
+	</Style>
+	<Style Selector="Button.link:disabled /template/ ContentPresenter">
+		<Setter Property="Background" Value="Transparent"/>
+		<Setter Property="Foreground" Value="{DynamicResource AppDisabledText}"/>
+	</Style>
+
+	<!-- ============ 文本 ============ -->
+	<Style Selector="TextBlock.muted">
+		<Setter Property="Foreground" Value="{DynamicResource AppMuted}"/>
+		<Setter Property="FontSize" Value="12"/>
+	</Style>
+	<Style Selector="TextBlock.section">
+		<Setter Property="FontWeight" Value="SemiBold"/>
+		<Setter Property="FontSize" Value="14"/>
+		<Setter Property="Foreground" Value="{DynamicResource AppText}"/>
+		<Setter Property="Margin" Value="2,0,0,6"/>
+	</Style>
+	<Style Selector="TextBlock.field">
+		<Setter Property="Foreground" Value="{DynamicResource AppMuted}"/>
+		<Setter Property="VerticalAlignment" Value="Center"/>
+		<Setter Property="Margin" Value="0,4,6,4"/>
+	</Style>
+	<Style Selector="TextBlock.empty">
+		<Setter Property="Foreground" Value="{DynamicResource AppFaint}"/>
+		<Setter Property="FontSize" Value="13"/>
+		<Setter Property="HorizontalAlignment" Value="Center"/>
+		<Setter Property="VerticalAlignment" Value="Center"/>
+		<Setter Property="TextAlignment" Value="Center"/>
+		<Setter Property="IsHitTestVisible" Value="False"/>
+	</Style>
+
+	<!-- ============ 容器 ============ -->
+	<Style Selector="Border.panel">
+		<Setter Property="Background" Value="{DynamicResource AppPanel}"/>
+		<Setter Property="BorderBrush" Value="{DynamicResource AppBorder}"/>
+		<Setter Property="BorderThickness" Value="1"/>
+		<Setter Property="CornerRadius" Value="6"/>
+		<Setter Property="Padding" Value="8"/>
+	</Style>
+	<Style Selector="Border.card">
+		<Setter Property="Background" Value="{DynamicResource AppCard}"/>
+		<Setter Property="BorderBrush" Value="{DynamicResource AppBorder}"/>
+		<Setter Property="BorderThickness" Value="1"/>
+		<Setter Property="CornerRadius" Value="8"/>
+		<Setter Property="Padding" Value="14,10"/>
+	</Style>
+	<Style Selector="Border.toolbar">
+		<Setter Property="Background" Value="{DynamicResource AppCard}"/>
+		<Setter Property="BorderBrush" Value="{DynamicResource AppBorderSoft}"/>
+		<Setter Property="BorderThickness" Value="0,0,0,1"/>
+		<Setter Property="Padding" Value="10,6"/>
+	</Style>
+
+	<!-- ============ 表格 ============ -->
+	<Style Selector="DataGrid">
+		<Setter Property="RowHeight" Value="34"/>
+		<Setter Property="ColumnHeaderHeight" Value="36"/>
+		<Setter Property="GridLinesVisibility" Value="Horizontal"/>
+		<Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource AppGridLine}"/>
+		<Setter Property="BorderThickness" Value="0"/>
+		<Setter Property="Background" Value="{DynamicResource AppCard}"/>
+		<Setter Property="Foreground" Value="{DynamicResource AppText}"/>
+		<Setter Property="FontSize" Value="13"/>
+	</Style>
+	<Style Selector="DataGridColumnHeader">
+		<Setter Property="Background" Value="{DynamicResource AppTableHeaderBg}"/>
+		<Setter Property="Foreground" Value="{DynamicResource AppTableHeaderText}"/>
+		<Setter Property="FontWeight" Value="SemiBold"/>
+		<Setter Property="FontSize" Value="12"/>
+		<Setter Property="Padding" Value="10,0"/>
+		<Setter Property="BorderBrush" Value="{DynamicResource AppBorderSoft}"/>
+		<Setter Property="BorderThickness" Value="0,0,0,1"/>
+	</Style>
+
+	<!-- ============ 输入控件 ============ -->
+	<Style Selector="TextBox">
+		<Setter Property="FontSize" Value="13"/>
+	</Style>
+	<Style Selector="ComboBox">
+		<Setter Property="FontSize" Value="13"/>
+	</Style>
+	<Style Selector="NumericUpDown">
+		<Setter Property="FontSize" Value="13"/>
+	</Style>
+
+	<!-- ============ 页签 ============ -->
+	<Style Selector="TabItem">
+		<Setter Property="FontSize" Value="13"/>
+		<Setter Property="MinHeight" Value="34"/>
+		<Setter Property="Padding" Value="10,4"/>
+		<Setter Property="VerticalContentAlignment" Value="Center"/>
+	</Style>
+</Styles>

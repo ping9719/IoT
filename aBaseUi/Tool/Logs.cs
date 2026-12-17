@@ -25,7 +25,12 @@ namespace Ping9719.IoT.Demo
         Config,
         Api, 
         Dialog, 
-        Notification
+        Notification,
+        //采集、转发
+        Acquisition,
+        AcquisitionError,
+        Forward,
+        ForwardError,
     }
 
     /// <summary>
@@ -78,12 +83,24 @@ namespace Ping9719.IoT.Demo
                     Directory.CreateDirectory(Path.GetDirectoryName(path));
                     File.AppendAllLines(path, lines, Encoding.UTF8);
                 }
+
+                //写入数据库（审计）。排除数据库自身的日志，避免递归。
+                if (DbSink != null && type != LogsType.DbInfo && type != LogsType.DbError)
+                {
+                    try { DbSink.Invoke(string.Join(Environment.NewLine, content), type.ToString(), dt.Value); }
+                    catch { }
+                }
             }
             catch (Exception ex)
             {
                 OnWriteErr?.Invoke(content, dt.Value, type, ex);
             }
         }
+
+        /// <summary>
+        /// 数据库日志写入委托（内容，类型，时间）。在数据库初始化后挂接。
+        /// </summary>
+        public static Action<string, string, DateTime> DbSink;
 
         public static void Write(string content, LogsType type = LogsType.Info, DateTime? dt = null) => Write(new string[] { content }, type, dt);
         public static void Write(object content, LogsType type = LogsType.Info, DateTime? dt = null) => Write(ToJson(content), type, dt);

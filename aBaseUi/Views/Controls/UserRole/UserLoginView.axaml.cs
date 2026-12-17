@@ -14,6 +14,7 @@ public partial class UserLoginView : Window
     public UserLoginView()
     {
         InitializeComponent();
+        WindowTheme.Attach(this);
         this.DataContext = LocalStatic.UserInfo;
     }
 

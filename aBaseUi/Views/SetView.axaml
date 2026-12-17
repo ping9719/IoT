@@ -1,159 +1,156 @@
-﻿<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
 			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-			 xmlns:local="using:Ping9719.IoT.Demo"
 			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-			 mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+			 mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="620"
+			 xmlns:local="using:Ping9719.IoT.Demo"
 			 x:DataType="local:SetViewModel"
 			 x:Class="Ping9719.IoT.Demo.SetView" Loaded="UserControl_Loaded">
 	<UserControl.Styles>
-		<Style Selector="GroupBox">
-			<Setter Property="Margin" Value="5"></Setter>
-			<Setter Property="Padding" Value="8"></Setter>
-			<Setter Property="Background" Value="{x:Null}"></Setter>
-			<Setter Property="Theme" Value="{StaticResource GroupBoxMellowTheme}"></Setter>
-			<Setter Property="HorizontalAlignment" Value="Stretch"></Setter>
+		<Style Selector="TextBlock.itemTitle">
+			<Setter Property="FontWeight" Value="SemiBold"/>
+			<Setter Property="FontSize" Value="13"/>
+			<Setter Property="Foreground" Value="{DynamicResource AppText}"/>
 		</Style>
-		<Style Selector="CheckBox">
-			<Setter Property="HorizontalAlignment" Value="Stretch"></Setter>
+		<Style Selector="TextBlock.itemDesc">
+			<Setter Property="FontSize" Value="12"/>
+			<Setter Property="Foreground" Value="{DynamicResource AppMuted}"/>
+			<Setter Property="Margin" Value="0,2,0,6"/>
+			<Setter Property="TextWrapping" Value="Wrap"/>
 		</Style>
-		<Style Selector="StackPanel.In">
-			<Setter Property="Margin" Value="5"></Setter>
+		<Style Selector="StackPanel.item">
+			<Setter Property="Margin" Value="0,0,0,14"/>
 		</Style>
-		<Style Selector="StackPanel.Title">
-			<Setter Property="Margin" Value="0 5 0 0"></Setter>
-			<Setter Property="Orientation" Value="Horizontal"></Setter>
+		<Style Selector="StackPanel.cardHead">
+			<Setter Property="Orientation" Value="Horizontal"/>
+			<Setter Property="Spacing" Value="8"/>
+			<Setter Property="Margin" Value="0,0,0,12"/>
 		</Style>
-		<Style Selector="TextBlock.Title1">
-			<Setter Property="VerticalAlignment" Value="Bottom"></Setter>
-			<Setter Property="FontWeight" Value="Bold"></Setter>
-		</Style>
-		<Style Selector="TextBlock.Title2">
-			<Setter Property="VerticalAlignment" Value="Bottom"></Setter>
-			<Setter Property="Foreground" Value="Gray"></Setter>
-			<Setter Property="FontSize" Value="10"></Setter>
-			<Setter Property="Margin" Value="5 0 0 0"></Setter>
-		</Style>
-
-		<Style Selector="TextBlock">
-			<Setter Property="HorizontalAlignment" Value="Left"></Setter>
-			<Setter Property="VerticalAlignment" Value="Center"></Setter>
-		</Style>
-		<Style Selector="TextBox">
-			<Setter Property="Margin" Value="0,5"></Setter>
-			<Setter Property="PlaceholderText" Value="请输入信息"></Setter>
-		</Style>
-		<Style Selector="ComboBox">
-			<Setter Property="Margin" Value="0,5"></Setter>
-			<Setter Property="HorizontalAlignment" Value="Stretch"></Setter>
+		<Style Selector="Border.cardTitleBar">
+			<Setter Property="Width" Value="3"/>
+			<Setter Property="Height" Value="14"/>
+			<Setter Property="CornerRadius" Value="1.5"/>
+			<Setter Property="Background" Value="{DynamicResource AppPrimary}"/>
+			<Setter Property="VerticalAlignment" Value="Center"/>
 		</Style>
 	</UserControl.Styles>
-	<Grid RowDefinitions="*,auto">
-		<!--滚动条-->
-		<ScrollViewer Grid.Row="0">
-			<!--2列-->
-			<UniformGrid Columns="2" HorizontalAlignment="Stretch" VerticalAlignment="Top">
-				<!--左边-->
-				<StackPanel>
-					<GroupBox Header="软件">
-						<StackPanel Classes="In">
-							<StackPanel Classes="Title">
-								<TextBlock Classes="Title1">开机启动</TextBlock>
-								<TextBlock Classes="Title2">程序需管理员运行设置才生效</TextBlock>
-							</StackPanel>
-							<CheckBox IsChecked="{Binding Powerboot}"/>
 
-							<StackPanel Classes="Title">
-								<TextBlock Classes="Title1">延迟启动</TextBlock>
-								<TextBlock Classes="Title2">开机后延迟多少秒后在启动软件（0-5000）</TextBlock>
-							</StackPanel>
-							<TextBox Text="{Binding PowerbootDelay}" IsEnabled="{Binding Powerboot}"/>
+	<Grid RowDefinitions="Auto,*">
+		<!--页头操作-->
+		<Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="2,0,2,10">
+			<StackPanel>
+				<TextBlock Text="{local:Loc '系统设置'}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource AppText}"/>
+				<TextBlock Classes="muted" Margin="0,3,0,0" Text="{local:Loc '修改后点击右侧“保存设置”生效，配置保存在 data/config/jsconfig.json'}"/>
+			</StackPanel>
+			<Button Grid.Column="1" Content="{local:Loc '保存设置'}" Padding="22,6" Classes="primary" Command="{Binding Save}" VerticalAlignment="Center"/>
+		</Grid>
 
-							<StackPanel Classes="Title">
-								<TextBlock Classes="Title1">启动全屏</TextBlock>
-								<TextBlock Classes="Title2">启动软件全屏展示</TextBlock>
+		<ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+			<Grid ColumnDefinitions="*,*" Margin="0,0,4,8">
+				<!--左列-->
+				<StackPanel Grid.Column="0" Margin="0,0,6,0">
+					<Border Classes="card" Margin="0,0,0,10">
+						<StackPanel>
+							<StackPanel Classes="cardHead">
+								<Border Classes="cardTitleBar"/>
+								<TextBlock Text="{local:Loc '软件'}" FontWeight="SemiBold" FontSize="14"/>
 							</StackPanel>
-							<CheckBox IsChecked="{Binding StartupFull}"/>
-
-							<StackPanel Classes="Title">
-								<TextBlock Classes="Title1">使用触摸屏</TextBlock>
-								<TextBlock Classes="Title2">TextBox 获得焦点时自动弹出虚拟键盘（仅 Windows）</TextBlock>
+							<StackPanel Classes="item">
+								<TextBlock Classes="itemTitle" Text="{local:Loc '开机自启动'}"/>
+								<TextBlock Classes="itemDesc" Text="{local:Loc '程序需以管理员身份运行，设置才会写入系统启动项'}"/>
+								<CheckBox Content="{local:Loc '启用开机自启动'}" IsChecked="{Binding Powerboot}"/>
 							</StackPanel>
-							<CheckBox IsChecked="{Binding IsTouch}"/>
+							<StackPanel Classes="item">
+								<TextBlock Classes="itemTitle" Text="{local:Loc '延迟启动'}"/>
+								<TextBlock Classes="itemDesc" Text="{local:Loc '开机后延迟指定秒数再启动软件（0 - 5000 秒），需先启用开机自启动'}"/>
+								<NumericUpDown Width="180" HorizontalAlignment="Left" Value="{Binding PowerbootDelay}" Minimum="0" Maximum="5000" ShowButtonSpinner="False" IsEnabled="{Binding Powerboot}"/>
+							</StackPanel>
+							<StackPanel Classes="item">
+								<TextBlock Classes="itemTitle" Text="{local:Loc '启动全屏'}"/>
+								<TextBlock Classes="itemDesc" Text="{local:Loc '软件启动后以最大化窗口显示'}"/>
+								<CheckBox Content="{local:Loc '启动时最大化窗口'}" IsChecked="{Binding StartupFull}"/>
+							</StackPanel>
+							<StackPanel Classes="item" Margin="0">
+								<TextBlock Classes="itemTitle" Text="{local:Loc '触摸屏键盘'}"/>
+								<TextBlock Classes="itemDesc" Text="{local:Loc '输入框获得焦点时自动弹出虚拟键盘（仅 Windows 触摸设备）'}"/>
+								<CheckBox Content="{local:Loc '启用虚拟键盘'}" IsChecked="{Binding IsTouch}"/>
+							</StackPanel>
 						</StackPanel>
-					</GroupBox>
-					<GroupBox Header="缓存">
-						<StackPanel Classes="In">
+					</Border>
 
-							<StackPanel Classes="Title">
-								<TextBlock Classes="Title1">日志缓存时间</TextBlock>
-								<TextBlock Classes="Title2">在软件每次打开的时候会执行清理缓存</TextBlock>
+					<Border Classes="card">
+						<StackPanel>
+							<StackPanel Classes="cardHead">
+								<Border Classes="cardTitleBar"/>
+								<TextBlock Text="{local:Loc '数据缓存'}" FontWeight="SemiBold" FontSize="14"/>
 							</StackPanel>
-							<ComboBox ItemsSource="{Binding LogTimeData}" SelectedValue="{Binding SaveLogDay}">
-								<ComboBox.ItemTemplate>
-									<DataTemplate>
-										<TextBlock Text="{Binding Value}"/>
-									</DataTemplate>
-								</ComboBox.ItemTemplate>
-							</ComboBox>
-
-							<StackPanel Classes="Title">
-								<TextBlock Classes="Title1">记录保留时间</TextBlock>
-								<TextBlock Classes="Title2">在软件每次打开的时候会执行清理缓存</TextBlock>
+							<StackPanel Classes="item">
+								<TextBlock Classes="itemTitle" Text="{local:Loc '日志保留时间'}"/>
+								<TextBlock Classes="itemDesc" Text="{local:Loc '每次启动软件时自动清理超过保存期限的日志'}"/>
+								<ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding LogTimeData}" SelectedItem="{Binding SaveLogDay}">
+									<ComboBox.ItemTemplate>
+										<DataTemplate>
+											<TextBlock Text="{Binding Converter={x:Static local:RetentionConverter.Instance}}"/>
+										</DataTemplate>
+									</ComboBox.ItemTemplate>
+								</ComboBox>
 							</StackPanel>
-							<ComboBox ItemsSource="{Binding LogTimeData}" SelectedValue="{Binding SaveDataDay}">
-								<ComboBox.ItemTemplate>
-									<DataTemplate>
-										<TextBlock Text="{Binding Value}"/>
-									</DataTemplate>
-								</ComboBox.ItemTemplate>
-							</ComboBox>
-
+							<StackPanel Classes="item" Margin="0">
+								<TextBlock Classes="itemTitle" Text="{local:Loc '历史数据保留时间'}"/>
+								<TextBlock Classes="itemDesc" Text="{local:Loc '每次启动软件时自动清理超过保存期限的历史记录与告警记录'}"/>
+								<ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding LogTimeData}" SelectedItem="{Binding SaveDataDay}">
+									<ComboBox.ItemTemplate>
+										<DataTemplate>
+											<TextBlock Text="{Binding Converter={x:Static local:RetentionConverter.Instance}}"/>
+										</DataTemplate>
+									</ComboBox.ItemTemplate>
+								</ComboBox>
+							</StackPanel>
 						</StackPanel>
-					</GroupBox>
+					</Border>
 				</StackPanel>
-				<!--右边-->
-				<StackPanel>
-					<GroupBox Header="登录">
-						<StackPanel Classes="In">
-							<StackPanel Classes="Title">
-								<TextBlock Classes="Title1">登录记忆</TextBlock>
-								<TextBlock Classes="Title2">在登录成功后会记住账号</TextBlock>
-							</StackPanel>
-							<CheckBox IsChecked="{Binding IsSaveLogin}"/>
 
-							<StackPanel Classes="Title">
-								<TextBlock Classes="Title1">记忆数量</TextBlock>
-								<TextBlock Classes="Title2">在登录成功后记住的账号数量</TextBlock>
+				<!--右列-->
+				<StackPanel Grid.Column="1" Margin="6,0,0,0">
+					<Border Classes="card" Margin="0,0,0,10">
+						<StackPanel>
+							<StackPanel Classes="cardHead">
+								<Border Classes="cardTitleBar"/>
+								<TextBlock Text="{local:Loc '登录'}" FontWeight="SemiBold" FontSize="14"/>
 							</StackPanel>
-							<ComboBox IsEnabled="{Binding IsSaveLogin}" ItemsSource="{Binding SaveLoginCountData}" SelectedItem="{Binding SaveLoginCount}"></ComboBox>
-
+							<StackPanel Classes="item">
+								<TextBlock Classes="itemTitle" Text="{local:Loc '登录记忆'}"/>
+								<TextBlock Classes="itemDesc" Text="{local:Loc '登录成功后记住账号，下次登录可直接选择'}"/>
+								<CheckBox Content="{local:Loc '记住登录过的账号'}" IsChecked="{Binding IsSaveLogin}"/>
+							</StackPanel>
+							<StackPanel Classes="item" Margin="0">
+								<TextBlock Classes="itemTitle" Text="{local:Loc '记忆数量'}"/>
+								<TextBlock Classes="itemDesc" Text="{local:Loc '最多保存的账号数量，超出后自动移除最早的记录'}"/>
+								<ComboBox Width="180" HorizontalAlignment="Left" IsEnabled="{Binding IsSaveLogin}" ItemsSource="{Binding SaveLoginCountData}" SelectedItem="{Binding SaveLoginCount}"/>
+							</StackPanel>
 						</StackPanel>
-					</GroupBox>
+					</Border>
 
-					<GroupBox Header="其他列子">
-						<StackPanel Classes="In">
-							<StackPanel Classes="Title">
-								<TextBlock Classes="Title1">文本框</TextBlock>
-								<TextBlock Classes="Title2">我是描述</TextBlock>
+					<Border Classes="card">
+						<StackPanel>
+							<StackPanel Classes="cardHead">
+								<Border Classes="cardTitleBar"/>
+								<TextBlock Text="{local:Loc '数据采集'}" FontWeight="SemiBold" FontSize="14"/>
 							</StackPanel>
-							<TextBox />
-
-							<StackPanel Classes="Title">
-								<TextBlock Classes="Title1">范围文本框</TextBlock>
-								<TextBlock Classes="Title2">我是描述</TextBlock>
+							<StackPanel Classes="item">
+								<TextBlock Classes="itemTitle" Text="{local:Loc '历史数据写入间隔'}"/>
+								<TextBlock Classes="itemDesc" Text="{local:Loc '采集到的数据先缓存在内存中，按该间隔批量写入数据库（毫秒，200 - 10000）'}"/>
+								<NumericUpDown Width="180" HorizontalAlignment="Left" Value="{Binding HistoryFlushMs}" Minimum="200" Maximum="10000" ShowButtonSpinner="False"/>
 							</StackPanel>
-							<Grid ColumnDefinitions="*,auto,*">
-								<TextBox Grid.Column="0"/>
-								<TextBlock Grid.Column="1" Margin="3,0" Text="-"/>
-								<TextBox Grid.Column="2"/>
-							</Grid>
-
+							<StackPanel Classes="item" Margin="0">
+								<TextBlock Classes="itemTitle" Text="{local:Loc '界面刷新间隔'}"/>
+								<TextBlock Classes="itemDesc" Text="{local:Loc '主页与实时监视页面的数据刷新周期（毫秒，200 - 5000），越小越实时但占用略高'}"/>
+								<NumericUpDown Width="180" HorizontalAlignment="Left" Value="{Binding UiRefreshMs}" Minimum="200" Maximum="5000" ShowButtonSpinner="False"/>
+							</StackPanel>
 						</StackPanel>
-					</GroupBox>
+					</Border>
 				</StackPanel>
-			</UniformGrid>
+			</Grid>
 		</ScrollViewer>
-		<Button Grid.Row="1" Margin="3" Content="保存" Command="{Binding Save}" Background="BlueViolet" Foreground="WhiteSmoke" FontSize="16" Height="36" Padding="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/>
 	</Grid>
 </UserControl>

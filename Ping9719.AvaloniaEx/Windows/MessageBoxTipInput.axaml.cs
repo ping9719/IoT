@@ -14,6 +14,7 @@ public partial class MessageBoxTipInput : Window
     public MessageBoxTipInput()
     {
         InitializeComponent();
+        WindowTheme.Attach(this);
 
         base.Closed += (_, _) =>
         {

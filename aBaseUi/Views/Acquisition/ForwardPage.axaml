@@ -1,0 +1,168 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 mc:Ignorable="d" d:DesignWidth="1050" d:DesignHeight="700"
+			 xmlns:local="using:Ping9719.IoT.Demo"
+			 xmlns:ex="using:Ping9719.AvaloniaEx"
+			 x:DataType="local:ForwardViewModel"
+			 x:Class="Ping9719.IoT.Demo.Views.Acquisition.ForwardPage" Loaded="Page_Loaded">
+	<ex:OverlayDialog IsOpen="{Binding IsOpenChannel}" DialogHead="{Binding ChannelDialogHead}" Command="{Binding SaveChannel}">
+		<ex:OverlayDialog.DialogContent>
+			<ScrollViewer Width="580" MaxHeight="600" Margin="24,10">
+				<StackPanel Margin="0,0,8,8">
+					<Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto">
+						<TextBlock Classes="field" Text="{local:Loc '通道名称'}" Margin="0,4,8,4"/>
+						<TextBox Grid.Column="1" Text="{Binding ChannelDialog.Name}" PlaceholderText="{local:Loc '如：MES 上报'}"/>
+						<TextBlock Classes="field" Grid.Column="2" Text="{local:Loc '转发方式'}" Margin="10,4,8,4"/>
+						<ComboBox Grid.Column="3" ItemsSource="{Binding KindItems}" SelectedItem="{Binding ChannelDialog.Kind}" HorizontalAlignment="Stretch">
+							<ComboBox.ItemTemplate>
+								<DataTemplate>
+									<TextBlock Text="{Binding Converter={x:Static local:DisplayConverter.Instance}}"/>
+								</DataTemplate>
+							</ComboBox.ItemTemplate>
+						</ComboBox>
+						<TextBlock Classes="field" Grid.Row="1" Text="{local:Loc '目标地址'}" Margin="0,4,8,4"/>
+						<TextBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding ChannelDialog.Target}" PlaceholderText="{local:Loc 'HTTP: http://ip:port/path   TCP/UDP: ip:port   串口: COM1-9600-N-8-1'}" FontFamily="Consolas"/>
+						<TextBlock Classes="field" Grid.Row="2" Text="{local:Loc '设备范围'}" Margin="0,4,8,4"/>
+						<ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding DeviceList}" SelectedItem="{Binding DialogDevice}" HorizontalAlignment="Stretch" PlaceholderText="{local:Loc '全部设备'}">
+							<ComboBox.ItemTemplate>
+								<DataTemplate DataType="local:DeviceConfig">
+									<TextBlock Text="{Binding Name}"/>
+								</DataTemplate>
+							</ComboBox.ItemTemplate>
+						</ComboBox>
+						<TextBlock Classes="field" Grid.Row="2" Grid.Column="2" Text="{local:Loc 'HTTP 方法'}" Margin="10,4,8,4"/>
+						<ComboBox Grid.Row="2" Grid.Column="3" ItemsSource="{Binding HttpMethodItems}" SelectedItem="{Binding ChannelDialog.HttpMethod}" HorizontalAlignment="Stretch"/>
+						<TextBlock Classes="field" Grid.Row="3" Text="{local:Loc '发送周期'}" Margin="0,4,8,4"/>
+						<NumericUpDown Grid.Row="3" Grid.Column="1" Value="{Binding ChannelDialog.PeriodMs}" Minimum="0" ShowButtonSpinner="False" HorizontalAlignment="Stretch" ToolTip.Tip="{local:Loc '毫秒；0 表示每轮采集都发送'}"/>
+						<TextBlock Classes="field" Grid.Row="3" Grid.Column="2" Text="{local:Loc '超时ms'}" Margin="10,4,8,4"/>
+						<NumericUpDown Grid.Row="3" Grid.Column="3" Value="{Binding ChannelDialog.TimeOutMs}" Minimum="100" ShowButtonSpinner="False" HorizontalAlignment="Stretch"/>
+					</Grid>
+					<StackPanel Orientation="Horizontal" Margin="0,8,0,4" Spacing="6">
+						<TextBlock Classes="field" Text="{local:Loc '失败重试次数'}" Margin="0,0,4,0"/>
+						<NumericUpDown Width="96" Value="{Binding ChannelDialog.RetryCount}" Minimum="0" Maximum="10" ShowButtonSpinner="False"/>
+						<CheckBox Content="{local:Loc '启用该通道'}" IsChecked="{Binding ChannelDialog.IsEnabled}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+					</StackPanel>
+
+					<Border Classes="panel" Padding="8,6" Margin="0,6,0,0">
+						<StackPanel>
+							<Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+								<TextBlock Text="{local:Loc '点位绑定（同一轮的多个点位聚合为一条报文）'}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+								<Button Grid.Column="1" Content="{local:Loc '添加绑定'}" Classes="small" Command="{Binding AddBinding}"/>
+							</Grid>
+							<ItemsControl ItemsSource="{Binding BindingRows}">
+								<ItemsControl.ItemTemplate>
+									<DataTemplate DataType="local:BindingRow">
+										<Grid ColumnDefinitions="*,140,Auto" Margin="0,2">
+											<ComboBox ItemsSource="{Binding $parent[ItemsControl].((local:ForwardViewModel)DataContext).AvailablePoints}" SelectedItem="{Binding SelectedPoint}" HorizontalAlignment="Stretch">
+												<ComboBox.ItemTemplate>
+													<DataTemplate DataType="local:PointConfig">
+														<TextBlock Text="{Binding Name}"/>
+													</DataTemplate>
+												</ComboBox.ItemTemplate>
+											</ComboBox>
+											<TextBox Grid.Column="1" Margin="4,0" Text="{Binding Alias}" PlaceholderText="{local:Loc '报文别名'}"/>
+											<Button Grid.Column="2" Content="✕" Classes="small soft" Command="{Binding $parent[ItemsControl].((local:ForwardViewModel)DataContext).RemoveBinding}" CommandParameter="{Binding}"/>
+										</Grid>
+									</DataTemplate>
+								</ItemsControl.ItemTemplate>
+							</ItemsControl>
+							<TextBlock Classes="muted" Text="{local:Loc '未设置别名时使用点位名称；至少添加一个点位绑定'}" Margin="0,4,0,0"/>
+						</StackPanel>
+					</Border>
+
+					<TextBlock Classes="field" Text="{local:Loc '报文模板（占位符：{Device} {Time} {别名}）'}" Margin="0,10,0,3"/>
+					<TextBox Height="76" Text="{Binding ChannelDialog.Template}" AcceptsReturn="True" TextWrapping="Wrap" FontFamily="Consolas" FontSize="12"/>
+					<StackPanel Orientation="Horizontal" Margin="0,8,0,4" Spacing="6">
+						<Button Content="{local:Loc '预览报文'}" Padding="12,4" Classes="soft" Command="{Binding Preview}"/>
+						<Button Content="{local:Loc '测试发送'}" Padding="12,4" Command="{Binding TestSend}"/>
+					</StackPanel>
+					<TextBox Height="66" IsReadOnly="True" Text="{Binding PreviewText}" TextWrapping="Wrap" FontFamily="Consolas" FontSize="12" PlaceholderText="{local:Loc '预览 / 测试发送结果'}"/>
+				</StackPanel>
+			</ScrollViewer>
+		</ex:OverlayDialog.DialogContent>
+
+		<TabControl>
+			<TabItem Header="{local:Loc '转发通道'}">
+				<Grid RowDefinitions="Auto,*" Margin="0,8,0,0">
+					<Grid ColumnDefinitions="*,Auto">
+						<TextBlock Classes="muted" VerticalAlignment="Center" Text="{local:Loc '在采集运行时，按周期将绑定点位的值聚合渲染为报文并转发到 HTTP / TCP / UDP / 串口'}"/>
+						<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+							<Button Content="{local:Loc '刷新'}" Width="76" Classes="soft" Command="{Binding UpdateChannels}"/>
+							<Button Content="{local:Loc '新增通道'}" Width="96" Classes="primary" Command="{Binding AddChannel}"/>
+						</StackPanel>
+					</Grid>
+					<Grid Grid.Row="1" Margin="0,8,0,0">
+						<DataGrid ItemsSource="{Binding ChannelList}" IsReadOnly="True" CanUserResizeColumns="True">
+							<DataGrid.Columns>
+								<DataGridTextColumn Width="Auto" Binding="{Binding Name}" Header="{local:Loc '名称'}"/>
+								<DataGridTextColumn Width="Auto" Binding="{Binding Kind, Converter={x:Static local:DisplayConverter.Instance}}" Header="{local:Loc '方式'}"/>
+								<DataGridTextColumn Width="*" Binding="{Binding Target}" Header="{local:Loc '目标地址'}"/>
+								<DataGridTextColumn Width="Auto" Binding="{Binding PeriodMs}" Header="{local:Loc '周期(ms)'}"/>
+								<DataGridTextColumn Width="Auto" Binding="{Binding RetryCount}" Header="{local:Loc '重试'}"/>
+								<DataGridTextColumn Width="Auto" Binding="{Binding IsEnabled, Converter={x:Static local:BoolTextConverter.Instance}, ConverterParameter=enable}" Header="{local:Loc '状态'}"/>
+								<DataGridTemplateColumn Width="Auto" Header="{local:Loc '操作'}" CanUserResize="False">
+									<DataGridTemplateColumn.CellTemplate>
+										<DataTemplate DataType="local:ForwardChannel">
+											<StackPanel Orientation="Horizontal" Spacing="4">
+												<Button Content="{local:Loc '修改'}" Classes="small" Command="{Binding $parent[DataGrid].DataContext.EditChannel}" CommandParameter="{Binding}"/>
+												<Button Content="{local:Loc '删除'}" Classes="small danger" Command="{Binding $parent[DataGrid].DataContext.DeleteChannel}" CommandParameter="{Binding}"/>
+											</StackPanel>
+										</DataTemplate>
+									</DataGridTemplateColumn.CellTemplate>
+								</DataGridTemplateColumn>
+							</DataGrid.Columns>
+						</DataGrid>
+						<TextBlock Classes="empty" Text="{local:Loc '暂无转发通道，点击右上角「新增通道」创建'}" IsVisible="{Binding ChannelList, Converter={x:Static local:IsEmptyConverter.Instance}}"/>
+					</Grid>
+				</Grid>
+			</TabItem>
+			<TabItem Header="{local:Loc '发送日志'}">
+				<Grid RowDefinitions="Auto,*,Auto" Margin="0,8,0,0">
+					<Grid ColumnDefinitions="*,Auto">
+						<TextBlock Classes="muted" VerticalAlignment="Center" Text="{local:Loc '每次转发的成功/失败结果记录，最多保留最近若干条'}"/>
+						<Button Grid.Column="1" Content="{local:Loc '刷新'}" Width="76" Classes="soft" Command="{Binding QueryLogs}"/>
+					</Grid>
+					<Grid Grid.Row="1" Margin="0,8,0,0">
+						<DataGrid ItemsSource="{Binding LogList}" IsReadOnly="True" CanUserResizeColumns="True">
+							<DataGrid.Columns>
+								<DataGridTextColumn Width="Auto" Binding="{Binding ChannelName}" Header="{local:Loc '通道'}"/>
+								<DataGridTextColumn Width="Auto" Binding="{Binding IsSucceed, Converter={x:Static local:BoolTextConverter.Instance}}" Header="{local:Loc '成功'}"/>
+								<DataGridTextColumn Width="Auto" Binding="{Binding ElapsedMs}" Header="{local:Loc '耗时(ms)'}"/>
+								<DataGridTextColumn Width="*" Binding="{Binding Text}" Header="{local:Loc '报文 / 错误'}"/>
+								<DataGridTextColumn Width="Auto" Binding="{Binding Time, StringFormat=MM-dd HH:mm:ss}" Header="{local:Loc '时间'}"/>
+							</DataGrid.Columns>
+						</DataGrid>
+						<TextBlock Classes="empty" Text="{local:Loc '暂无发送记录'}" IsVisible="{Binding LogList, Converter={x:Static local:IsEmptyConverter.Instance}}"/>
+					</Grid>
+					<ex:Paginator Grid.Row="2" Margin="0,8,0,0" HorizontalAlignment="Center" PageIndex="{Binding LogPageIndex}" PageCount="{Binding LogPageCount}" PageSize="{Binding LogPageSize}" IsAutoHide="True"/>
+				</Grid>
+			</TabItem>
+			<TabItem Header="{local:Loc '待发送队列'}">
+				<Grid RowDefinitions="Auto,*" Margin="0,8,0,0">
+					<Grid ColumnDefinitions="*,Auto">
+						<TextBlock Text="{Binding OutboxCountText}" VerticalAlignment="Center" FontWeight="SemiBold"/>
+						<StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+							<Button Content="{local:Loc '刷新'}" Width="76" Classes="soft" Command="{Binding QueryOutbox}"/>
+							<Button Content="{local:Loc '清理放弃记录'}" Width="110" Command="{Binding ClearFailed}"/>
+						</StackPanel>
+					</Grid>
+					<Grid Grid.Row="1" Margin="0,8,0,0">
+						<DataGrid ItemsSource="{Binding OutboxList}" IsReadOnly="True" CanUserResizeColumns="True">
+							<DataGrid.Columns>
+								<DataGridTextColumn Width="Auto" Binding="{Binding ChannelId}" Header="{local:Loc '通道Id'}"/>
+								<DataGridTextColumn Width="*" Binding="{Binding Payload}" Header="{local:Loc '报文'}"/>
+								<DataGridTextColumn Width="Auto" Binding="{Binding RetryCount}" Header="{local:Loc '已重试'}"/>
+								<DataGridTextColumn Width="Auto" Binding="{Binding Status}" Header="{local:Loc '状态'}"/>
+								<DataGridTextColumn Width="Auto" Binding="{Binding NextTime, StringFormat=HH:mm:ss}" Header="{local:Loc '下次发送'}"/>
+								<DataGridTextColumn Width="Auto" Binding="{Binding Time, StringFormat=MM-dd HH:mm:ss}" Header="{local:Loc '入队时间'}"/>
+							</DataGrid.Columns>
+						</DataGrid>
+						<TextBlock Classes="empty" Text="{local:Loc '待发送队列为空'}" IsVisible="{Binding OutboxList, Converter={x:Static local:IsEmptyConverter.Instance}}"/>
+					</Grid>
+				</Grid>
+			</TabItem>
+		</TabControl>
+	</ex:OverlayDialog>
+</UserControl>

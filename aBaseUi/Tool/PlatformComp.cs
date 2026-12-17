@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -120,6 +121,7 @@ namespace Ping9719.IoT.Demo
             StartProcess(cmd, arg);
         }
 
+        [SupportedOSPlatform("windows")]
         private static void SetWindowsStartup(bool enable, string name, string path)
         {
             using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", true);

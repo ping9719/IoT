@@ -4,7 +4,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" Width="420" Height="240"
         x:Class="Ping9719.AvaloniaEx.MessageBoxTipInput"
-        Title="MessageBoxTipInput" WindowState="Normal" Opacity="0.9">
+        Title="MessageBoxTipInput" WindowState="Normal" Opacity="0.94" Background="{DynamicResource AppDialogBg}">
 
 	<Grid RowDefinitions="*,auto">
 		<Grid RowDefinitions="auto,auto,auto" ColumnDefinitions="*,auto" Margin="5" VerticalAlignment="Center" HorizontalAlignment="Stretch">

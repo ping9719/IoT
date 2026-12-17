@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="220"
+			 xmlns:local="using:Ping9719.IoT.Demo"
+			 x:DataType="local:ReadWriteViewModel"
+			 x:Class="Ping9719.IoT.Demo.Views.Controls.ReadWritePanel">
+	<UserControl.Styles>
+		<Style Selector="TextBlock.lb">
+			<Setter Property="VerticalAlignment" Value="Center"/>
+			<Setter Property="Margin" Value="8,0,4,0"/>
+			<Setter Property="Foreground" Value="{DynamicResource AppMuted}"/>
+			<Setter Property="FontSize" Value="12"/>
+		</Style>
+		<Style Selector="TextBox">
+			<Setter Property="VerticalAlignment" Value="Center"/>
+			<Setter Property="MinHeight" Value="28"/>
+			<Setter Property="Padding" Value="6,3"/>
+		</Style>
+		<Style Selector="ComboBox">
+			<Setter Property="VerticalAlignment" Value="Center"/>
+			<Setter Property="MinHeight" Value="28"/>
+			<Setter Property="Padding" Value="6,2"/>
+		</Style>
+		<Style Selector="NumericUpDown">
+			<Setter Property="VerticalAlignment" Value="Center"/>
+			<Setter Property="MinHeight" Value="28"/>
+		</Style>
+	</UserControl.Styles>
+
+	<Border Classes="panel" Padding="8,6">
+		<Grid RowDefinitions="Auto,Auto,Auto,Auto">
+			<TextBlock Grid.Row="0" Foreground="{DynamicResource AppMuted}" FontSize="12" Text="{Binding AddressHelp}" TextWrapping="Wrap" IsVisible="{Binding AddressHelp, Converter={x:Static local:StringNotEmptyConverter.Instance}}"/>
+			<WrapPanel Grid.Row="1" Margin="0,4,0,0">
+				<TextBlock Classes="lb" Text="{local:Loc '地址'}" Margin="0,0,4,0"/>
+				<TextBox Width="180" Text="{Binding Address}" PlaceholderText="{local:Loc '输入读取/写入地址'}"/>
+				<TextBlock Classes="lb" Text="{local:Loc '类型'}"/>
+				<ComboBox Width="100" ItemsSource="{Binding DataTypeItems}" SelectedItem="{Binding DataType}"/>
+				<TextBlock Classes="lb" Text="{local:Loc '数量/长度'}"/>
+				<NumericUpDown Width="92" Value="{Binding Count}" Minimum="1" ShowButtonSpinner="False"/>
+				<TextBlock Classes="lb" Text="{local:Loc '写入值'}"/>
+				<TextBox Width="220" Text="{Binding ValueText}" PlaceholderText="{local:Loc '多个值用逗号分隔'}"/>
+			</WrapPanel>
+			<WrapPanel Grid.Row="2" Margin="0,6,0,0">
+				<Button Padding="18,4" Content="{local:Loc '读取'}" Classes="primary" Click="Read_Click"/>
+				<Button Padding="18,4" Margin="6,0,0,0" Content="{local:Loc '写入'}" Classes="soft" Click="Write_Click"/>
+				<TextBlock Classes="lb" Text="{local:Loc '周期ms'}"/>
+				<NumericUpDown Width="92" Value="{Binding PeriodMs}" Minimum="50" ShowButtonSpinner="False"/>
+				<ToggleButton Margin="6,0,0,0" Padding="14,4" Content="{local:Loc '定时读取'}" IsChecked="{Binding IsPeriodic}" Click="Periodic_Click" VerticalAlignment="Center"/>
+				<TextBlock Classes="lb" Text="{local:Loc '耗时'}"/>
+				<TextBlock VerticalAlignment="Center" Text="{Binding ElapsedText}" MinWidth="60" Foreground="{DynamicResource AppTextSecondary}"/>
+			</WrapPanel>
+			<Grid Grid.Row="3" Margin="0,6,0,0" ColumnDefinitions="*,2*,2*">
+				<TextBox Grid.Column="0" IsReadOnly="True" Text="{Binding ResultText}" PlaceholderText="{local:Loc '结果'}" TextWrapping="Wrap" MaxHeight="64"/>
+				<TextBox Grid.Column="1" Margin="6,0,0,0" IsReadOnly="True" FontFamily="Consolas" FontSize="12" Text="{Binding RequestHex}" PlaceholderText="{local:Loc '请求报文（Hex）'}" MaxHeight="64"/>
+				<TextBox Grid.Column="2" Margin="6,0,0,0" IsReadOnly="True" FontFamily="Consolas" FontSize="12" Text="{Binding ResponseHex}" PlaceholderText="{local:Loc '响应报文（Hex）'}" MaxHeight="64"/>
+			</Grid>
+		</Grid>
+	</Border>
+</UserControl>

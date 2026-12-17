@@ -1,4 +1,4 @@
-﻿using FreeSql.DataAnnotations;
+using FreeSql.DataAnnotations;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -43,7 +43,7 @@ namespace Ping9719.IoT.Demo
         /// 显示名称
         /// </summary>
         [Column(IsIgnore = true)]
-        public string ShowName => string.IsNullOrWhiteSpace(NickName) ? UserName : NickName;
+        public string ShowName => Loc.T(string.IsNullOrWhiteSpace(NickName) ? UserName : NickName);
 
         [Column(IsIgnore = true)]
         public List<Role> Roles { get; set; }

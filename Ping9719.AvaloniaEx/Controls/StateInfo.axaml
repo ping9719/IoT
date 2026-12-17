@@ -1,4 +1,4 @@
-﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
 					xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 					xmlns:controls="using:Ping9719.AvaloniaEx">
 
@@ -8,17 +8,17 @@
 
 	<ControlTheme x:Key="{x:Type controls:StateInfo}" TargetType="controls:StateInfo">
 		<Setter Property="TrueBrush" Value="ForestGreen"/>
-		<Setter Property="FalseBrush" Value="Gainsboro"/>
+		<Setter Property="FalseBrush" Value="{DynamicResource AppBorder}"/>
 		<Setter Property="BoolHeight" Value="NaN"/>
 		<Setter Property="BorderThickness" Value="1" />
-		<Setter Property="BorderBrush" Value="Gainsboro" />
+		<Setter Property="BorderBrush" Value="{DynamicResource AppBorder}" />
 		<Setter Property="CornerRadius" Value="4" />
 		<Setter Property="VerticalContentAlignment" Value="Center"/>
 		<Setter Property="HorizontalContentAlignment" Value="Left"/>
 		<Setter Property="Padding" Value="2"/>
 		<Setter Property="Height" Value="30"/>
 		<Setter Property="Width" Value="145"/>
-		<Setter Property="Background" Value="White"/>
+		<Setter Property="Background" Value="{DynamicResource AppCard}"/>
 		<Setter Property="Template">
 			<ControlTemplate>
 				<Border Background="{TemplateBinding Background}"
@@ -74,12 +74,12 @@
 		</Setter>
 		<!--鼠标进入-->
 		<Style Selector="^:pointerover">
-			<Setter Property="Background" Value="#F5F7FB"/>
+			<Setter Property="Background" Value="{DynamicResource AppPanel}"/>
 			<Setter Property="Opacity" Value="0.98"/>
 		</Style>
 		<!--鼠标按下-->
 		<Style Selector="^:pressed">
-			<Setter Property="Background" Value="#E9EEF7"/>
+			<Setter Property="Background" Value="{DynamicResource AppChip}"/>
 			<Setter Property="RenderTransform">
 				<TranslateTransform X="0" Y="1"/>
 			</Setter>

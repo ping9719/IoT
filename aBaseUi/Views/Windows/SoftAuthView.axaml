@@ -1,22 +1,22 @@
-﻿<Window xmlns="https://github.com/avaloniaui"
+<Window xmlns:local="using:Ping9719.IoT.Demo" xmlns="https://github.com/avaloniaui"
 		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 		xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 		xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 		mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="270"
 		x:Class="Ping9719.IoT.Demo.SoftAuthView" WindowStartupLocation="CenterScreen" CanResize="False"
-		Title="激活/授权" Height="270" Width="400">
+		Title="{local:Loc '激活/授权'}" Height="270" Width="400">
 
 	<StackPanel Margin="5,5">
-		<TextBlock>使用者</TextBlock>
-		<TextBox Grid.Row="0" Name="text1"  PlaceholderText="软件名/使用者" IsReadOnly="True"  Foreground="DimGray"></TextBox>
-		<TextBlock>ID码</TextBlock>
-		<TextBox Grid.Row="1" Name="text2"  PlaceholderText="ID码" IsReadOnly="True"></TextBox>
-		<TextBlock>授权码</TextBlock>
-		<TextBox Grid.Row="2" Name="text3"  PlaceholderText="授权码（请联系我司获取）"></TextBox>
-		<TextBlock Grid.Row="3" Name="text4" HorizontalAlignment="Center">软件使用时间还剩余5天。</TextBlock>
+		<TextBlock Text="{local:Loc '软件名/使用者'}"></TextBlock>
+		<TextBox Grid.Row="0" Name="text1"  PlaceholderText="{local:Loc '软件名/使用者'}" IsReadOnly="True"  Foreground="{DynamicResource AppMuted}"></TextBox>
+		<TextBlock Text="{local:Loc 'ID码'}"></TextBlock>
+		<TextBox Grid.Row="1" Name="text2"  PlaceholderText="{local:Loc 'ID码'}" IsReadOnly="True"></TextBox>
+		<TextBlock Text="{local:Loc '授权码'}"></TextBlock>
+		<TextBox Grid.Row="2" Name="text3"  PlaceholderText="{local:Loc '授权码（请联系 ping9719 获取）'}"></TextBox>
+		<TextBlock Grid.Row="3" Name="text4" HorizontalAlignment="Center" Text="{local:Loc '软件使用时间还剩余5天。'}"></TextBlock>
 		<StackPanel Grid.Row="4" VerticalAlignment="Center">
-			<Button x:Name="but1" Margin="3" Width="200" Click="jh" HorizontalAlignment="Center" HorizontalContentAlignment="Center" Background="BlueViolet">立即激活/授权</Button>
-			<Button x:Name="but2" Margin="3" Width="200" Click="jh2" HorizontalAlignment="Center" HorizontalContentAlignment="Center" Background="GreenYellow">下次激活/授权</Button>
+			<Button x:Name="but1" Margin="3" Width="200" Click="jh" HorizontalAlignment="Center" HorizontalContentAlignment="Center" Background="{DynamicResource AppPrimary}" Content="{local:Loc '立即激活/授权'}"/>
+			<Button x:Name="but2" Margin="3" Width="200" Click="jh2" HorizontalAlignment="Center" HorizontalContentAlignment="Center" Background="{DynamicResource AppChip}" Foreground="{DynamicResource AppText}" Content="{local:Loc '下次激活/授权'}"/>
 		</StackPanel>
 	</StackPanel>
 </Window>

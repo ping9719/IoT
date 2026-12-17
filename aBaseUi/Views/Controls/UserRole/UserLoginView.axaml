@@ -1,4 +1,4 @@
-﻿<Window xmlns="https://github.com/avaloniaui"
+<Window xmlns="https://github.com/avaloniaui"
 		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 		xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 		xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -6,18 +6,19 @@
 		x:Class="Ping9719.IoT.Demo.UserLoginView"
 		xmlns:local="using:Ping9719.IoT.Demo"
 		x:DataType="local:UserInfo"
-		Title="登录" Height="440" Width="400" FontSize="18" CanResize="False" WindowStartupLocation="CenterScreen" Loaded="load" KeyDown="Window_KeyDown">
+		Title="{local:Loc '登录'}" Height="440" Width="400" FontSize="18" CanResize="False" WindowStartupLocation="CenterScreen" Loaded="load" KeyDown="Window_KeyDown"
+		Background="{DynamicResource AppPage}" Foreground="{DynamicResource AppText}">
 
 	<Grid RowDefinitions="130,80,80,80">
         <StackPanel x:Name="StackPanelInfo" Orientation="Horizontal">
             <Image Margin="60,15,10,15" HorizontalAlignment="Left" Width="80" Height="80" Source="/Resources/Logo.png"></Image>
-            <TextBlock Margin="0,30" Text="{StaticResource AboutInfo1}" FontSize="28" FontFamily="YouYuan" Foreground="SteelBlue" FontWeight="UltraBold"/>
-            <TextBlock Margin="-58,30" Text="{StaticResource AboutInfo2}" FontSize="28" FontFamily="YouYuan" VerticalAlignment="Bottom" Foreground="SteelBlue" FontWeight="UltraBold"/>
+            <TextBlock Margin="0,30" Text="{StaticResource AboutInfo1}" FontSize="28" FontFamily="YouYuan" Foreground="{DynamicResource AppPrimary}" FontWeight="UltraBold"/>
+            <TextBlock Margin="-58,30" Text="{StaticResource AboutInfo2}" FontSize="28" FontFamily="YouYuan" VerticalAlignment="Bottom" Foreground="{DynamicResource AppPrimary}" FontWeight="UltraBold"/>
         </StackPanel>
 
         <ComboBox x:Name="ComboBoxId" Grid.Row="1" Margin="0,10" Height="50" Width="220" Text="admin" IsEditable="True" HorizontalAlignment="Center" VerticalContentAlignment="Center"/>
-		<TextBox x:Name="PasswordBoxPass" Grid.Row="2" PasswordChar="●" Height="50" Width="220" Margin="20,10" PlaceholderText="密码" VerticalContentAlignment="Center"></TextBox>
-        <Button Background="SteelBlue" Content="登录" Width="220" Foreground="WhiteSmoke" FontSize="22" Height="55" Grid.Row="3" HorizontalAlignment="Center" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="Button_Click" ></Button>
+		<TextBox x:Name="PasswordBoxPass" Grid.Row="2" PasswordChar="●" Height="50" Width="220" Margin="20,10" PlaceholderText="{local:Loc '密码'}" VerticalContentAlignment="Center"></TextBox>
+        <Button Background="{DynamicResource AppPrimary}" Content="{local:Loc '登录'}" Width="220" Foreground="White" FontSize="22" Height="55" Grid.Row="3" HorizontalAlignment="Center" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="Button_Click" ></Button>
     </Grid>
 </Window>
 

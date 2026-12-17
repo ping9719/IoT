@@ -1,4 +1,4 @@
-﻿using Avalonia.Controls;
+using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using BaseUi;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -26,7 +26,7 @@ namespace Ping9719.IoT.Demo
         public partial bool IsOpen { get; set; } = true;
 
         [ObservableProperty]
-        public partial string DialogHead { get; set; } = "角色信息";
+        public partial string DialogHead { get; set; } = Loc.T("角色信息");
 
 
         [ObservableProperty]
@@ -73,7 +73,7 @@ namespace Ping9719.IoT.Demo
         {
             if (IsLoad)
             {
-                WindowNotification.Info("有任务正在进行，请稍等片刻。");
+                WindowNotification.Info(Loc.T("有任务正在进行，请稍等片刻。"));
                 return;
             }
 
@@ -83,18 +83,18 @@ namespace Ping9719.IoT.Demo
                 var topLevel = TopLevel.GetTopLevel(WindowHelper.GetActiveOrMainWindow());
                 if (topLevel == null)
                 {
-                    WindowNotification.Info("没有发现窗体。");
+                    WindowNotification.Info(Loc.T("没有发现窗体。"));
                     return;
                 }
 
                 var file = await topLevel.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
                 {
-                    Title = "保存文件",
+                    Title = Loc.T("保存文件"),
                     SuggestedFileName = $"信息记录{DateTime.Now.ToString("yyMMddHHmm")}",
                     FileTypeChoices = new FilePickerFileType[]
                     {
-                    new FilePickerFileType("Excel文档"){ Patterns=new string[]{"*.xlsx" } },
-                    new FilePickerFileType("CSV文档"){ Patterns=new string[]{ "*.csv" } },
+                    new FilePickerFileType(Loc.T("Excel文档")){ Patterns=new string[]{"*.xlsx" } },
+                    new FilePickerFileType(Loc.T("CSV文档")){ Patterns=new string[]{ "*.csv" } },
                     },
                     DefaultExtension = "xlsx",
                     ShowOverwritePrompt = true,
@@ -124,11 +124,11 @@ namespace Ping9719.IoT.Demo
                     return MiniExcel.SaveAsAsync(path, a.Object, overwriteFile: true);
                 }, dbData);
 
-                WindowNotification.Success("导出成功。");
+                WindowNotification.Success(Loc.T("导出成功。"));
             }
             catch (Exception ex)
             {
-                WindowNotification.Error("导出失败：" + ex.Message);
+                WindowNotification.Error(Loc.T("导出失败：") + ex.Message);
             }
             finally
             {
@@ -144,7 +144,7 @@ namespace Ping9719.IoT.Demo
         {
             if (IsLoad)
             {
-                WindowNotification.Info("有任务正在进行，请稍等片刻。");
+                WindowNotification.Info(Loc.T("有任务正在进行，请稍等片刻。"));
                 return;
             }
             IsLoad = true;
@@ -192,7 +192,7 @@ namespace Ping9719.IoT.Demo
             }
             catch (Exception ex)
             {
-                WindowNotification.Error("加载数据失败：" + ex.Message);
+                WindowNotification.Error(Loc.T("加载数据失败：") + ex.Message);
             }
             finally
             {
@@ -206,7 +206,7 @@ namespace Ping9719.IoT.Demo
             {
                 if (IsLoad)
                 {
-                    WindowNotification.Info("有任务正在进行，请稍等片刻。");
+                    WindowNotification.Info(Loc.T("有任务正在进行，请稍等片刻。"));
                     return;
                 }
 
@@ -215,7 +215,7 @@ namespace Ping9719.IoT.Demo
                     Time = DateTime.Now,
                 };
                 AuthTree = RoleTreeViewModel.GetTreeViewModel();
-                DialogHead = "角色信息-新增";
+                DialogHead = Loc.T("角色信息-新增");
                 IsOpen = true;
             }
             catch (Exception ex)
@@ -230,13 +230,13 @@ namespace Ping9719.IoT.Demo
             {
                 if (IsLoad)
                 {
-                    WindowNotification.Info("有任务正在进行，请稍等片刻。");
+                    WindowNotification.Info(Loc.T("有任务正在进行，请稍等片刻。"));
                     return;
                 }
 
                 AuthTree = RoleTreeViewModel.GetTreeViewModel(obj.Auths.Select(o => o.AuthId));
                 Dialog = obj;
-                DialogHead = "角色信息-编辑";
+                DialogHead = Loc.T("角色信息-编辑");
                 IsOpen = true;
             }
             catch (Exception ex)
@@ -251,16 +251,16 @@ namespace Ping9719.IoT.Demo
             {
                 if (IsLoad)
                 {
-                    WindowNotification.Info("有任务正在进行，请稍等片刻。");
+                    WindowNotification.Info(Loc.T("有任务正在进行，请稍等片刻。"));
                     return;
                 }
 
-                var aa = await MessageBoxTip.Show($"确认删除角色[{obj.Name}]吗？", "删除", new string[] { "确认", "取消" });
-                if (aa == "确认")
+                var aa = await MessageBoxTip.Show($"确认删除角色[{obj.Name}]吗？", Loc.T("删除"), new string[] { Loc.T("确认"), Loc.T("取消") });
+                if (aa == Loc.T("确认"))
                 {
                     UserDb.db.Delete<RoleAuth>().Where(o => o.RoleId == obj.Id).ExecuteAffrows();
                     UserDb.db.Delete<Role>(obj).ExecuteAffrows();
-                    WindowNotification.Success("删除成功。");
+                    WindowNotification.Success(Loc.T("删除成功。"));
                     UpdateList();
                 }
             }
@@ -277,7 +277,7 @@ namespace Ping9719.IoT.Demo
             {
                 if (IsLoad)
                 {
-                    WindowNotification.Info("有任务正在进行，请稍等片刻。");
+                    WindowNotification.Info(Loc.T("有任务正在进行，请稍等片刻。"));
                     return;
                 }
 
@@ -288,14 +288,14 @@ namespace Ping9719.IoT.Demo
                 }
                 else if (string.IsNullOrWhiteSpace(Dialog.Name))
                 {
-                    WindowNotification.Info("角色名不能为空。");
+                    WindowNotification.Info(Loc.T("角色名不能为空。"));
                     return;
                 }
                 else if (Dialog.Id == 0)
                 {
                     if (UserDb.db.Select<Role>().Any(o => o.Name == Dialog.Name))
                     {
-                        WindowNotification.Info("此名称已存在。");
+                        WindowNotification.Info(Loc.T("此名称已存在。"));
                         return;
                     }
                     UserDb.db.Delete<RoleAuth>().Where(o => o.RoleId == Dialog.Id).ExecuteAffrows();
@@ -311,7 +311,7 @@ namespace Ping9719.IoT.Demo
                 {
                     if (UserDb.db.Select<Role>().Any(o => o.Id != Dialog.Id && o.Name == Dialog.Name))
                     {
-                        WindowNotification.Info("此名称已存在。");
+                        WindowNotification.Info(Loc.T("此名称已存在。"));
                         return;
                     }
                     UserDb.db.Delete<RoleAuth>().Where(o => o.RoleId == Dialog.Id).ExecuteAffrows();
@@ -325,7 +325,7 @@ namespace Ping9719.IoT.Demo
                 }
 
                 IsOpen = false;
-                WindowNotification.Success("成功。");
+                WindowNotification.Success(Loc.T("成功。"));
                 UpdateList();
             }
             catch (Exception ex)

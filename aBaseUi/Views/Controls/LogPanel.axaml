@@ -1,0 +1,15 @@
+<UserControl xmlns:local="using:Ping9719.IoT.Demo" xmlns="https://github.com/avaloniaui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="220"
+			 xmlns:ex="using:Ping9719.AvaloniaEx"
+			 x:Class="Ping9719.IoT.Demo.Views.Controls.LogPanel">
+	<Grid RowDefinitions="Auto,*">
+		<Grid ColumnDefinitions="*,Auto">
+			<TextBlock Text="{local:Loc '通信日志'}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="2,0"/>
+			<Button Grid.Column="1" Content="{local:Loc '清空'}" Classes="link" Click="Clear_Click"/>
+		</Grid>
+		<ex:TextBoxLog x:Name="log" Grid.Row="1" Margin="0,4,0,0"/>
+	</Grid>
+</UserControl>

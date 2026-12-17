@@ -1,9 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Ping9719.IoT.Demo
 {
@@ -87,10 +83,6 @@ namespace Ping9719.IoT.Demo
         /// </summary>
         public static readonly string ConfigPath = Path.Combine(ConfigDir, "jsconfig.json");
         /// <summary>
-        /// 设备手动点位文档路径
-        /// </summary>
-        public static readonly string PlcDotPath = Path.Combine(DataDir, "设备手动点位.xlsx");
-        /// <summary>
         /// 帮助文档路径
         /// </summary>
         public static readonly string DocPath = Path.Combine(DataDir, "操作说明书.docx");
@@ -102,7 +94,5 @@ namespace Ping9719.IoT.Demo
         /// </summary>
         public static JsConfig Config => JsConfig.Ini(ConfigPath);
         #endregion
-
-        public static dynamic Plc;//请将类型改为“IClientData”
     }
 }

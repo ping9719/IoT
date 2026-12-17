@@ -1,4 +1,4 @@
-﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
 					xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 					x:ClassModifier="internal"
 					xmlns:local="using:Ping9719.IoT.Demo">
@@ -46,8 +46,8 @@
 
 	<!--项目需要-->
 	<FontFamily x:Key="IconFont">../Resources/Fonts/#iconfont</FontFamily>
-	<x:String x:Key="AboutInfo1">智能制造</x:String>
-	<x:String x:Key="AboutInfo2">智造未来</x:String>
+	<x:String x:Key="AboutInfo1">Ping9719</x:String>
+	<x:String x:Key="AboutInfo2">IoT</x:String>
 	<!--转换器-->
 	<local:AuthConverter x:Key="AuthConverter"/>
 </ResourceDictionary>
