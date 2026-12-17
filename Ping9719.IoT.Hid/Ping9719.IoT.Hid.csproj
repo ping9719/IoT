@@ -12,9 +12,17 @@ https://github.com/ping9719/IoT
 https://gitee.com/ping9719/IoT</Description>
 		<PackageProjectUrl>https://github.com/ping9719/IoT</PackageProjectUrl>
 		<RepositoryUrl>https://github.com/ping9719/IoT</RepositoryUrl>
-		<Version>0.13.0</Version>
+		<Version>0.14.0</Version>
 		<GenerateDocumentationFile>True</GenerateDocumentationFile>
+		<PackageIcon>Logo.png</PackageIcon>
 	</PropertyGroup>
+
+	<ItemGroup>
+	  <None Include="..\img\Logo.png">
+	    <Pack>True</Pack>
+	    <PackagePath>\</PackagePath>
+	  </None>
+	</ItemGroup>
 
 	<ItemGroup>
 		<PackageReference Include="HidSharp" Version="2.6.4" />
