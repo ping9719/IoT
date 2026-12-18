@@ -61,12 +61,13 @@ namespace Ping9719.IoT.Demo
             new ToolDescriptor { Key="comm-http", Title="HTTP 客户端", Group="调试助手", SubGroup="通信", Icon="\ue618", Keywords="http https get post 接口 请求 api", Auth=AuthEnum.调试, Create=() => new Views.Assistant.CommHttpPage() },
 
             //调试助手-协议
-            new ToolDescriptor { Key="proto-modbus", Title="Modbus", Group="调试助手", SubGroup="协议", Icon="\ue678", Keywords="modbus tcp rtu ascii 汇川 inovance 寄存器 线圈 plc", Auth=AuthEnum.调试, Create=() => new Views.Assistant.ModbusPage() },
+            new ToolDescriptor { Key="proto-modbus", Title="Modbus", Group="调试助手", SubGroup="协议", Icon="\ue678", Keywords="modbus tcp rtu ascii 寄存器 线圈 plc", Auth=AuthEnum.调试, Create=() => new Views.Assistant.ModbusPage() },
             new ToolDescriptor { Key="proto-s7", Title="西门子 S7", Group="调试助手", SubGroup="协议", Icon="\ue678", Keywords="s7 siemens 西门子 plc 1200 1500 300 400 db", Auth=AuthEnum.调试, Create=() => new Views.Assistant.PlcPage("s7") },
             new ToolDescriptor { Key="proto-mc", Title="三菱 MC", Group="调试助手", SubGroup="协议", Icon="\ue678", Keywords="mc mitsubishi 三菱 plc fx qna", Auth=AuthEnum.调试, Create=() => new Views.Assistant.PlcPage("mc") },
             new ToolDescriptor { Key="proto-fins", Title="欧姆龙 FINS", Group="调试助手", SubGroup="协议", Icon="\ue678", Keywords="fins omron 欧姆龙 plc", Auth=AuthEnum.调试, Create=() => new Views.Assistant.PlcPage("fins") },
             new ToolDescriptor { Key="proto-omroncip", Title="欧姆龙 CIP", Group="调试助手", SubGroup="协议", Icon="\ue678", Keywords="cip omron 欧姆龙 plc ethernet", Auth=AuthEnum.调试, Create=() => new Views.Assistant.PlcPage("omron-cip") },
             new ToolDescriptor { Key="proto-abcip", Title="罗克韦尔 CIP", Group="调试助手", SubGroup="协议", Icon="\ue678", Keywords="ab cip allen bradley 罗克韦尔 plc", Auth=AuthEnum.调试, Create=() => new Views.Assistant.PlcPage("ab-cip") },
+            new ToolDescriptor { Key="proto-modbus-inovance", Title="汇川 ModbusTCP", Group="调试助手", SubGroup="协议", Icon="\ue678", Keywords="汇川 inovance modbus tcp plc", Auth=AuthEnum.调试, Create=() => new Views.Assistant.PlcPage("modbus-inovance") },
             new ToolDescriptor { Key="proto-keyence", Title="基恩士 HostLink", Group="调试助手", SubGroup="协议", Icon="\ue678", Keywords="keyence 基恩士 hostlink plc", Auth=AuthEnum.调试, Create=() => new Views.Assistant.PlcPage("keyence") },
 
             //调试助手-设备（不含快克系列）

@@ -42,7 +42,7 @@ public partial class UserLoginView : Window
 
             if (string.IsNullOrEmpty(loginName))
             {
-                MessageBoxTip.Show("请输入账号！", "提示");
+                MessageBoxTip.Show(Loc.T("请输入账号！"), Loc.T("提示"));
                 return;
             }
             if (string.IsNullOrEmpty(pass))
@@ -54,12 +54,12 @@ public partial class UserLoginView : Window
             var user = UserDb.db.Select<User>().Where(o => o.UserName == loginName).First();
             if (user == null)
             {
-                MessageBoxTip.Show("账号不存在！", "提示");
+                MessageBoxTip.Show(Loc.T("账号不存在！"), Loc.T("提示"));
                 return;
             }
             if (!string.IsNullOrEmpty(user.Password) && user.Password != pass)
             {
-                MessageBoxTip.Show("密码错误！", "提示");
+                MessageBoxTip.Show(Loc.T("密码错误！"), Loc.T("提示"));
                 return;
             }
 
@@ -85,7 +85,7 @@ public partial class UserLoginView : Window
         }
         catch (Exception ex)
         {
-            MessageBoxTip.Show(ex.Message, "错误");
+            MessageBoxTip.Show(ex.Message, Loc.T("错误"));
             return;
         }
     }

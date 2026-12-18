@@ -78,6 +78,25 @@
 						</StackPanel>
 					</Border>
 
+					<Border Classes="card" Margin="0,0,0,10">
+						<StackPanel>
+							<StackPanel Classes="cardHead">
+								<Border Classes="cardTitleBar"/>
+								<TextBlock Text="{local:Loc '界面与交互'}" FontWeight="SemiBold" FontSize="14"/>
+							</StackPanel>
+							<StackPanel Classes="item">
+								<TextBlock Classes="itemTitle" Text="{local:Loc '允许工具多开'}"/>
+								<TextBlock Classes="itemDesc" Text="{local:Loc '开启后，同一工具可同时在右侧打开多个标签页；关闭时再次打开会激活已有标签'}"/>
+								<CheckBox Content="{local:Loc '允许同一工具打开多个标签'}" IsChecked="{Binding AllowMultiOpen}"/>
+							</StackPanel>
+							<StackPanel Classes="item" Margin="0">
+								<TextBlock Classes="itemTitle" Text="{local:Loc '记住分组展开状态'}"/>
+								<TextBlock Classes="itemDesc" Text="{local:Loc '记住左侧工具树一级分组的展开或折叠状态，下次启动自动恢复'}"/>
+								<CheckBox Content="{local:Loc '记住左侧分组展开/折叠'}" IsChecked="{Binding RememberGroupExpand}"/>
+							</StackPanel>
+						</StackPanel>
+					</Border>
+
 					<Border Classes="card">
 						<StackPanel>
 							<StackPanel Classes="cardHead">

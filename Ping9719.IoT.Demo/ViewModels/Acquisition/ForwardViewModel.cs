@@ -31,6 +31,7 @@ namespace Ping9719.IoT.Demo
     public partial class ForwardViewModel : ViewModelBase
     {
         public List<DeviceConfig> DeviceList { get; private set; } = new();
+        private DeviceConfig allDeviceOption = new() { Id = 0, Name = Loc.T("全部设备") };
         public List<PointConfig> AvailablePoints { get; private set; } = new();
         public List<string> KindItems { get; } = new() { "Http", "Tcp", "Udp", "Serial" };
         public List<string> HttpMethodItems { get; } = new() { "POST", "GET" };
@@ -80,9 +81,12 @@ namespace Ping9719.IoT.Demo
         {
             if (!DataDb.IsEnabled)
                 return;
-            DeviceList = DataDb.db.Select<DeviceConfig>().OrderBy(o => o.Id).ToList();
+            allDeviceOption = new DeviceConfig { Id = 0, Name = Loc.T("全部设备") };
+            DeviceList = new List<DeviceConfig> { allDeviceOption };
+            DeviceList.AddRange(DataDb.db.Select<DeviceConfig>().OrderBy(o => o.Id).ToList());
             OnPropertyChanged(nameof(DeviceList));
-            LoadAvailablePoints(null);
+            DialogDevice = allDeviceOption;
+            LoadAvailablePoints(allDeviceOption);
             UpdateChannels();
             QueryLogs();
             QueryOutbox();
@@ -90,7 +94,7 @@ namespace Ping9719.IoT.Demo
 
         private void LoadAvailablePoints(DeviceConfig value)
         {
-            AvailablePoints = value == null
+            AvailablePoints = value == null || value.Id <= 0
                 ? DataDb.db.Select<PointConfig>().OrderBy(o => o.DeviceId).OrderBy(o => o.Id).ToList()
                 : DataDb.db.Select<PointConfig>().Where(o => o.DeviceId == value.Id).OrderBy(o => o.Id).ToList();
             OnPropertyChanged(nameof(AvailablePoints));
@@ -113,8 +117,8 @@ namespace Ping9719.IoT.Demo
         public void AddChannel()
         {
             ChannelDialog = new ForwardChannel();
-            DialogDevice = null;
-            LoadAvailablePoints(null);
+            DialogDevice = allDeviceOption;
+            LoadAvailablePoints(allDeviceOption);
             BindingRows.Clear();
             PreviewText = string.Empty;
             ChannelDialogHead = Loc.T("转发通道-新增");
@@ -124,7 +128,8 @@ namespace Ping9719.IoT.Demo
         public void EditChannel(ForwardChannel ch)
         {
             ChannelDialog = ch;
-            DialogDevice = DeviceList.FirstOrDefault(o => o.Id == ch.DeviceId);
+            DialogDevice = DeviceList.FirstOrDefault(o => o.Id == ch.DeviceId) ?? allDeviceOption;
+            LoadAvailablePoints(DialogDevice);
             BindingRows.Clear();
             foreach (var b in ForwardService.ParseBindings(ch.Bindings))
             {

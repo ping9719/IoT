@@ -80,11 +80,17 @@ namespace Ping9719.IoT.Demo
         [ObservableProperty]
         public partial int TimeOut { get; set; } = 3000;
 
+        /// <summary>
+        /// 连接方式：manual（手动）/ reconnect（自动重连）/ autoopen（自动打开）
+        /// </summary>
         [ObservableProperty]
-        public partial bool AutoReconnect { get; set; } = true;
+        public partial string ConnectionModeKey { get; set; } = "manual";
 
         [ObservableProperty]
         public partial bool IsBusy { get; set; }
+
+        [ObservableProperty]
+        public partial bool CanConnect { get; set; } = true;
 
         [ObservableProperty]
         public partial bool CanDisconnect { get; set; }
@@ -94,24 +100,29 @@ namespace Ping9719.IoT.Demo
         {
             Session.PropertyChanged += (s, e) =>
             {
-                if (e.PropertyName == nameof(DeviceSession.IsOpen) || e.PropertyName == nameof(DeviceSession.StatusText))
+                if (e.PropertyName == nameof(DeviceSession.State) || e.PropertyName == nameof(DeviceSession.IsOpen))
                     Avalonia.Threading.Dispatcher.UIThread.Post(RefreshState);
             };
+            RefreshState();
         }
 
+        partial void OnIsBusyChanged(bool value) => RefreshState();
+
         /// <summary>
-        /// 同步“断开”按钮可用状态
+        /// 同步连接/断开按钮可用状态
         /// </summary>
         private void RefreshState()
         {
-            CanDisconnect = Session.IsOpen || Session.StatusText == "重连中..";
+            CanConnect = !IsBusy && Session.State == ConnectionState.Disconnected;
+            CanDisconnect = !IsBusy && Session.State != ConnectionState.Disconnected;
         }
 
         #region 列表
-        public List<string> TransportItems { get; private set; } = new List<string> { "tcp", "serial" };
-        public List<string> ParityItems { get; } = new List<string> { "None", "Odd", "Even", "Mark", "Space" };
-        public List<string> StopBitsItems { get; } = new List<string> { "One", "Two", "OnePointFive" };
-        public List<string> EndianItems { get; } = new List<string> { "ABCD", "BADC", "CDAB", "DCBA" };
+        public List<string> TransportItems { get; private set; } = new List<string> { "tcp", "udp", "serial", "serial2", "hid", "ble" };
+        public List<string> ConnectionModeItems { get; private set; } = new List<string> { "manual", "reconnect", "autoopen" };
+        public List<string> ParityItems { get; private set; } = new List<string> { "None", "Odd", "Even", "Mark", "Space" };
+        public List<string> StopBitsItems { get; private set; } = new List<string> { "One", "Two", "OnePointFive" };
+        public List<string> EndianItems { get; private set; } = new List<string> { "ABCD", "BADC", "CDAB", "DCBA" };
         public List<string> VersionItems { get; private set; } = new List<string>();
 
         [ObservableProperty]
@@ -135,6 +146,9 @@ namespace Ping9719.IoT.Demo
         public partial bool ShowVersion { get; set; }
         [ObservableProperty]
         public partial bool ShowEndian { get; set; }
+
+        [ObservableProperty]
+        public partial string DeviceLabel { get; set; } = Loc.T("设备");
         #endregion
 
         /// <summary>
@@ -151,12 +165,15 @@ namespace Ping9719.IoT.Demo
             if (VersionItems.Any() && !VersionItems.Contains(PlcVersion))
                 PlcVersion = VersionItems[0];
             TransportKey = TransportItems.Contains(TransportKey) ? TransportKey : TransportItems[0];
+            ConnectionModeKey = "manual";
             Port = protocol.DefaultPort;
             if (protocol.Key == "modbus-inovance")
                 Endian = "CDAB";
             OnPropertyChanged(nameof(TransportItems));
             OnPropertyChanged(nameof(VersionItems));
             UpdateFlags();
+            RefreshNames();
+            RefreshState();
         }
 
         /// <summary>
@@ -170,6 +187,7 @@ namespace Ping9719.IoT.Demo
             Session.LogToken = logToken;
             TransportItems = device.Transports.ToList();
             TransportKey = device.DefaultTransport;
+            ConnectionModeKey = "manual";
             if (device.DefaultPort > 0)
                 Port = device.DefaultPort;
             if (device.Key == "mile")
@@ -189,10 +207,11 @@ namespace Ping9719.IoT.Demo
             OnPropertyChanged(nameof(TransportItems));
             UpdateFlags();
             RefreshNames();
+            RefreshState();
         }
 
         /// <summary>
-        /// 初始化为纯传输模式（通用通信页）
+        /// 初始化为纯传输模式（通用客户端页）
         /// </summary>
         public void InitTransport(string[] transports, string logToken)
         {
@@ -200,9 +219,12 @@ namespace Ping9719.IoT.Demo
             Session.LogToken = logToken;
             TransportItems = transports.ToList();
             TransportKey = TransportItems[0];
+            ConnectionModeKey = "manual";
             Port = 8080;
             OnPropertyChanged(nameof(TransportItems));
             UpdateFlags();
+            RefreshNames();
+            RefreshState();
         }
 
         partial void OnTransportKeyChanged(string value)
@@ -218,7 +240,8 @@ namespace Ping9719.IoT.Demo
             ShowIp = TransportKey == "tcp" || TransportKey == "udp";
             ShowLocalPort = TransportKey == "udp";
             ShowSerial = TransportKey == "serial";
-            ShowDevicePath = TransportKey == "hid" || TransportKey == "ble";
+            ShowDevicePath = TransportKey == "serial2" || TransportKey == "hid" || TransportKey == "ble";
+            DeviceLabel = TransportKey == "serial2" ? Loc.T("端口") : Loc.T("设备");
 
             if (Protocol != null)
             {
@@ -244,6 +267,61 @@ namespace Ping9719.IoT.Demo
         }
 
         /// <summary>
+        /// 刷新下拉框选中项绑定（用于外部扩展控件首次加载时）
+        /// </summary>
+        public void NotifySelections()
+        {
+            OnPropertyChanged(nameof(PlcVersion));
+            OnPropertyChanged(nameof(Endian));
+        }
+
+        /// <summary>
+        /// 语言切换后刷新下拉列表与选中项显示（转换器按当前语言重新求值）
+        /// </summary>
+        public void NotifyLanguageChanged()
+        {
+            var t = TransportKey;
+            var m = ConnectionModeKey;
+            var p = Parity;
+            var s = StopBits;
+            var e = Endian;
+            var v = PlcVersion;
+
+            TransportItems = TransportItems.ToList();
+            ConnectionModeItems = ConnectionModeItems.ToList();
+            ParityItems = ParityItems.ToList();
+            StopBitsItems = StopBitsItems.ToList();
+            EndianItems = EndianItems.ToList();
+            VersionItems = VersionItems.ToList();
+
+            OnPropertyChanged(nameof(TransportItems));
+            OnPropertyChanged(nameof(ConnectionModeItems));
+            OnPropertyChanged(nameof(ParityItems));
+            OnPropertyChanged(nameof(StopBitsItems));
+            OnPropertyChanged(nameof(EndianItems));
+            OnPropertyChanged(nameof(VersionItems));
+
+            DeviceLabel = TransportKey == "serial2" ? Loc.T("端口") : Loc.T("设备");
+            OnPropertyChanged(nameof(DeviceLabel));
+
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                if (TransportKey != t) TransportKey = t;
+                if (ConnectionModeKey != m) ConnectionModeKey = m;
+                if (Parity != p) Parity = p;
+                if (StopBits != s) StopBits = s;
+                if (Endian != e) Endian = e;
+                if (PlcVersion != v) PlcVersion = v;
+                OnPropertyChanged(nameof(TransportKey));
+                OnPropertyChanged(nameof(ConnectionModeKey));
+                OnPropertyChanged(nameof(Parity));
+                OnPropertyChanged(nameof(StopBits));
+                OnPropertyChanged(nameof(Endian));
+                OnPropertyChanged(nameof(PlcVersion));
+            }, Avalonia.Threading.DispatcherPriority.Background);
+        }
+
+        /// <summary>
         /// 刷新串口/HID/蓝牙设备列表
         /// </summary>
         public void RefreshNames()
@@ -251,7 +329,7 @@ namespace Ping9719.IoT.Demo
             DeviceNames = DeviceFactory.GetDeviceNames(TransportKey).ToList();
             if (ShowSerial && DeviceNames.Any() && !DeviceNames.Contains(SerialPort))
                 SerialPort = DeviceNames[0];
-            if (ShowDevicePath && DeviceNames.Any() && string.IsNullOrEmpty(DevicePath))
+            if (ShowDevicePath && DeviceNames.Any() && !DeviceNames.Contains(DevicePath))
                 DevicePath = DeviceNames[0];
         }
 
@@ -280,7 +358,8 @@ namespace Ping9719.IoT.Demo
                 PlcVersion = PlcVersion,
                 Endian = Endian,
                 TimeOut = TimeOut,
-                AutoReconnect = AutoReconnect,
+                ConnectionModeKey = ConnectionModeKey,
+                AutoReconnect = ConnectionModeKey == "reconnect",
             };
         }
 
@@ -309,7 +388,7 @@ namespace Ping9719.IoT.Demo
                 PlcVersion = c.PlcVersion;
             Endian = c.Endian;
             TimeOut = c.TimeOut;
-            AutoReconnect = c.AutoReconnect;
+            ConnectionModeKey = ConnectionModeItems.Contains(c.ConnectionModeKey) ? c.ConnectionModeKey : "manual";
             UpdateFlags();
         }
 
@@ -323,6 +402,8 @@ namespace Ping9719.IoT.Demo
             IsBusy = true;
             try
             {
+                if (TimeOut < 100)
+                    TimeOut = 100;
                 Session.Config = ToConfig();
                 Session.Reset();
                 var r = await Session.OpenAsync();

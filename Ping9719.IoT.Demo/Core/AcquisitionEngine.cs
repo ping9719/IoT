@@ -335,9 +335,13 @@ namespace Ping9719.IoT.Demo
                 }
 
                 if (point.DataType == "string")
+                    return await Task.Run(() => session.Data.Write<string>(point.Address, valueText ?? ""));
+                if (point.DataType == "string2")
                     return await Task.Run(() => session.Data.WriteString(point.Address, valueText ?? "", Math.Max(0, point.Count), Encoding.UTF8));
 
                 var obj = ReadWriteViewModel.ParseValue(point.DataType, (valueText ?? "").Trim());
+                if (point.DataType == "datetime" && obj is DateTime dt)
+                    return await Task.Run(() => session.Data.Write<DateTime>(point.Address, dt));
                 return await Task.Run(() => session.Data.Write(point.DataType, point.Address, obj));
             }
             catch (Exception ex)
@@ -427,12 +431,26 @@ namespace Ping9719.IoT.Demo
                 {
                     try
                     {
-                        if (point.DataType == "string")
+                        if (point.DataType == "string2")
                         {
                             var r = session.Data.ReadString(point.Address, Math.Max(1, point.Count), Encoding.UTF8);
                             result = r;
                             if (r.IsSucceed)
                                 pv.ValueText = r.Value ?? string.Empty;
+                        }
+                        else if (point.DataType == "string")
+                        {
+                            var r = session.Data.Read<string>(point.Address);
+                            result = r;
+                            if (r.IsSucceed)
+                                pv.ValueText = r.Value ?? string.Empty;
+                        }
+                        else if (point.DataType == "datetime")
+                        {
+                            var r = session.Data.Read<DateTime>(point.Address);
+                            result = r;
+                            if (r.IsSucceed)
+                                pv.ValueText = r.Value == default ? string.Empty : r.Value.ToString("yyyy-MM-dd HH:mm:ss");
                         }
                         else if (point.Count > 1)
                         {

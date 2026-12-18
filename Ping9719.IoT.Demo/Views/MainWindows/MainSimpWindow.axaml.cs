@@ -59,4 +59,9 @@ public partial class MainSimpWindow : Window
     private void LanguageZh_Click(object? sender, RoutedEventArgs e) => viewModel.SetLanguage("zh");
 
     private void LanguageEn_Click(object? sender, RoutedEventArgs e) => viewModel.SetLanguage("en");
+
+    private void ShowToolTree_Click(object? sender, RoutedEventArgs e)
+    {
+        viewModel.ShowToolTree = !viewModel.ShowToolTree;
+    }
 }

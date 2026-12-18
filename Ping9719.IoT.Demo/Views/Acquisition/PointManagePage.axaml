@@ -12,7 +12,7 @@
 			<ScrollViewer Width="460" MaxHeight="500" Margin="24,10">
 				<Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
 					<TextBlock Classes="field" Text="{local:Loc '所属设备'}" Margin="0,4,8,4"/>
-					<ComboBox Grid.Column="1" Grid.ColumnSpan="3" ItemsSource="{Binding DeviceList}" SelectedItem="{Binding DialogDevice}" HorizontalAlignment="Stretch">
+					<ComboBox Grid.Column="1" Grid.ColumnSpan="3" ItemsSource="{Binding DeviceOptions}" SelectedItem="{Binding DialogDevice}" HorizontalAlignment="Stretch">
 						<ComboBox.ItemTemplate>
 							<DataTemplate DataType="local:DeviceConfig">
 								<TextBlock Text="{Binding Name}"/>
@@ -31,10 +31,10 @@
 					<NumericUpDown Grid.Row="3" Grid.Column="1" Value="{Binding Dialog.Count}" Minimum="1" ShowButtonSpinner="False" HorizontalAlignment="Stretch"/>
 					<TextBlock Classes="field" Grid.Row="3" Grid.Column="2" Text="{local:Loc '单位'}" Margin="10,4,8,4"/>
 					<TextBox Grid.Row="3" Grid.Column="3" Text="{Binding Dialog.Unit}" PlaceholderText="{local:Loc '如 ℃ / %'}"/>
-					<TextBlock Classes="field" Grid.Row="4" Text="{local:Loc '系数'}" Margin="0,4,8,4"/>
-					<NumericUpDown Grid.Row="4" Grid.Column="1" Value="{Binding Dialog.Scale}" FormatString="0.####" ShowButtonSpinner="False" HorizontalAlignment="Stretch" ToolTip.Tip="{local:Loc '最终值 = 原始值 × 系数 + 偏移'}"/>
-					<TextBlock Classes="field" Grid.Row="4" Grid.Column="2" Text="{local:Loc '偏移'}" Margin="10,4,8,4"/>
-					<NumericUpDown Grid.Row="4" Grid.Column="3" Value="{Binding Dialog.Offset}" FormatString="0.####" ShowButtonSpinner="False" HorizontalAlignment="Stretch"/>
+					<TextBlock Classes="field" Grid.Row="4" Text="{local:Loc '系数'}" Margin="0,4,8,4" ToolTip.Tip="{local:Loc '最终值 = 原始值 × 系数 + 偏移。原样显示请填 1'}"/>
+					<NumericUpDown Grid.Row="4" Grid.Column="1" Value="{Binding Dialog.Scale}" FormatString="0.####" ShowButtonSpinner="False" HorizontalAlignment="Stretch" ToolTip.Tip="{local:Loc '最终值 = 原始值 × 系数 + 偏移。原样显示请填 1'}"/>
+					<TextBlock Classes="field" Grid.Row="4" Grid.Column="2" Text="{local:Loc '偏移'}" Margin="10,4,8,4" ToolTip.Tip="{local:Loc '最终值 = 原始值 × 系数 + 偏移。不做偏移请填 0'}"/>
+					<NumericUpDown Grid.Row="4" Grid.Column="3" Value="{Binding Dialog.Offset}" FormatString="0.####" ShowButtonSpinner="False" HorizontalAlignment="Stretch" ToolTip.Tip="{local:Loc '最终值 = 原始值 × 系数 + 偏移。不做偏移请填 0'}"/>
 					<CheckBox Grid.Row="5" Grid.Column="1" Content="{local:Loc '启用该点位'}" IsChecked="{Binding Dialog.IsEnabled}" Margin="0,6,0,0"/>
 					<TextBlock Classes="field" Grid.Row="6" Text="{local:Loc '备注'}" Margin="0,4,8,4"/>
 					<TextBox Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding Dialog.Remark}" PlaceholderText="{local:Loc '可选'}"/>

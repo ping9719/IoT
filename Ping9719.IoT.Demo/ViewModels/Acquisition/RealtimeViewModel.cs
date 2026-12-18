@@ -30,6 +30,12 @@ namespace Ping9719.IoT.Demo
         [ObservableProperty]
         public partial bool HasData { get; set; }
 
+        /// <summary>无数据占位提示是否显示（采集/读取过程中隐藏，避免界面闪烁）</summary>
+        [ObservableProperty]
+        public partial bool ShowEmpty { get; set; } = true;
+
+        private bool isManualReading;
+
         public ObservableCollection<PointRow> LatestList { get; } = new();
 
         #region 写值弹框
@@ -48,17 +54,21 @@ namespace Ping9719.IoT.Demo
 
         public void Init()
         {
-            if (DataDb.IsEnabled)
-            {
-                DeviceList = DataDb.db.Select<DeviceConfig>().OrderBy(o => o.Id).ToList();
-                OnPropertyChanged(nameof(DeviceList));
-            }
-
-            if (timer != null)
+            if (!DataDb.IsEnabled)
                 return;
-            timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(Math.Max(200, LocalStatic.Config.Sys.UiRefreshMs)) };
-            timer.Tick += (s, e) => Refresh();
-            timer.Start();
+
+            if (timer == null)
+            {
+                var allOption = new DeviceConfig { Id = 0, Name = Loc.T("全部设备") };
+                DeviceList = new List<DeviceConfig> { allOption };
+                DeviceList.AddRange(DataDb.db.Select<DeviceConfig>().OrderBy(o => o.Id).ToList());
+                OnPropertyChanged(nameof(DeviceList));
+                FilterDevice = allOption;
+
+                timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(Math.Max(200, LocalStatic.Config.Sys.UiRefreshMs)) };
+                timer.Tick += (s, e) => Refresh();
+                timer.Start();
+            }
             Refresh();
         }
 
@@ -89,15 +99,19 @@ namespace Ping9719.IoT.Demo
                 {
                     if (!rowMap.TryGetValue(pv.PointId, out var row))
                     {
-                        row = new PointRow();
+                        row = new PointRow { PointId = pv.PointId };
                         rowMap[pv.PointId] = row;
                         LatestList.Add(row);
                     }
                     row.UpdateFrom(pv);
                 }
                 HasData = LatestList.Count > 0;
+                ShowEmpty = !HasData && !IsRunning && !isManualReading;
             }
-            catch { }
+            catch (Exception ex)
+            {
+                Logs.Write(ex, "实时监视刷新异常", LogsType.Error);
+            }
         }
 
         public async void Start() { await AcquisitionEngine.StartAsync(); Refresh(); }
@@ -117,22 +131,32 @@ namespace Ping9719.IoT.Demo
             }
             if (!DataDb.IsEnabled)
                 return;
-            if (FilterDevice != null)
+
+            isManualReading = true;
+            ShowEmpty = false;
+            try
             {
-                await AcquisitionEngine.ManualRoundAsync(FilterDevice.Id);
-            }
-            else
-            {
-                var devices = DataDb.db.Select<DeviceConfig>().Where(o => o.IsEnabled).ToList();
-                if (!devices.Any())
+                if (FilterDevice != null && FilterDevice.Id > 0)
                 {
-                    WindowNotification.Info(Loc.T("没有启用的采集设备，请先在“设备管理”中添加。"));
-                    return;
+                    await AcquisitionEngine.ManualRoundAsync(FilterDevice.Id);
                 }
-                foreach (var d in devices)
-                    await AcquisitionEngine.ManualRoundAsync(d.Id);
+                else
+                {
+                    var devices = DataDb.db.Select<DeviceConfig>().Where(o => o.IsEnabled).ToList();
+                    if (!devices.Any())
+                    {
+                        WindowNotification.Info(Loc.T("没有启用的采集设备，请先在“设备管理”中添加。"));
+                        return;
+                    }
+                    foreach (var d in devices)
+                        await AcquisitionEngine.ManualRoundAsync(d.Id);
+                }
             }
-            Refresh();
+            finally
+            {
+                isManualReading = false;
+                Refresh();
+            }
         }
 
         /// <summary>

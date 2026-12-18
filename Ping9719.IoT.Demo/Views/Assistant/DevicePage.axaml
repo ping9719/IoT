@@ -22,7 +22,11 @@
 					   TextTrimming="CharacterEllipsis" MaxWidth="600" ToolTip.Tip="{Binding HelpText}"/>
 		</StackPanel>
 
-		<ctrl:ConnectionPanel Grid.Row="1" DataContext="{Binding Conn}"/>
+		<ctrl:ConnectionPanel Grid.Row="1" DataContext="{Binding Conn}">
+			<ctrl:ConnectionPanel.ExtraContent>
+				<ctrl:ConnectionExtraFields/>
+			</ctrl:ConnectionPanel.ExtraContent>
+		</ctrl:ConnectionPanel>
 
 		<!--方法控制台 + 推送接收-->
 		<Grid Grid.Row="2" Margin="0,6,0,0" ColumnDefinitions="3*,2*">

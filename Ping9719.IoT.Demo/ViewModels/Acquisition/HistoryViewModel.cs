@@ -162,15 +162,18 @@ namespace Ping9719.IoT.Demo
         {
             if (!DataDb.IsEnabled)
                 return;
-            DeviceList = DataDb.db.Select<DeviceConfig>().OrderBy(o => o.Id).ToList();
+            var allOption = new DeviceConfig { Id = 0, Name = Loc.T("全部设备") };
+            DeviceList = new List<DeviceConfig> { allOption };
+            DeviceList.AddRange(DataDb.db.Select<DeviceConfig>().OrderBy(o => o.Id).ToList());
             OnPropertyChanged(nameof(DeviceList));
+            FilterDevice = allOption;
             Query();
         }
 
         partial void OnFilterDeviceChanged(DeviceConfig value)
         {
-            PointList = value == null
-                ? new List<PointConfig>()
+            PointList = value == null || value.Id <= 0
+                ? DataDb.db.Select<PointConfig>().OrderBy(o => o.DeviceId).OrderBy(o => o.Id).ToList()
                 : DataDb.db.Select<PointConfig>().Where(o => o.DeviceId == value.Id).OrderBy(o => o.Id).ToList();
             OnPropertyChanged(nameof(PointList));
             FilterPoint = null;
@@ -230,17 +233,64 @@ namespace Ping9719.IoT.Demo
                     var records = await BuildQuery().Where(o => o.ValueNum != null)
                         .OrderByDescending(o => o.Time).Take(500).ToListAsync();
                     records.Reverse();
-                    var values = records.Select(o => new DateTimePoint(o.Time, o.ValueNum ?? 0)).ToList();
-                    chartValues = values.Count > 0 ? values : null;
-                    chartUnit = FilterPoint.Unit ?? string.Empty;
-                    chartName = FilterPoint.Name;
-                    BuildChart();
+                    ApplyChart(records, FilterPoint.Name, FilterPoint.Unit ?? string.Empty);
                 }
                 else
                 {
                     chartValues = null;
                     ClearChart();
                 }
+            }
+            catch (Exception ex)
+            {
+                WindowNotification.Error(Loc.T("查询失败：") + ex.Message);
+            }
+            finally
+            {
+                IsLoad = false;
+            }
+        }
+
+        private void ApplyChart(List<HistoryRecord> records, string name, string unit)
+        {
+            var values = records.Select(o => new DateTimePoint(o.Time, o.ValueNum ?? 0)).ToList();
+            chartValues = values.Count > 0 ? values : null;
+            chartUnit = unit ?? string.Empty;
+            chartName = name ?? string.Empty;
+            BuildChart();
+        }
+
+        /// <summary>显示当前点位全部数值点的趋势图</summary>
+        public async void ShowChart() => await LoadChartAsync(false);
+
+        /// <summary>仅显示当前点位 Good 数据的趋势图</summary>
+        public async void ShowChartGood() => await LoadChartAsync(true);
+
+        private async Task LoadChartAsync(bool goodOnly)
+        {
+            if (!DataDb.IsEnabled || IsLoad)
+                return;
+            if (FilterPoint == null)
+            {
+                WindowNotification.Info(Loc.T("请选择具体点位。"));
+                return;
+            }
+            IsLoad = true;
+            try
+            {
+                var deviceId = FilterDevice?.Id ?? 0;
+                var pointId = FilterPoint.Id;
+                var start = StartDate?.DateTime ?? DateTime.MinValue;
+                var end = EndDate?.DateTime ?? DateTime.MaxValue;
+                var records = await DataDb.db.Select<HistoryRecord>()
+                    .WhereIf(deviceId > 0, o => o.DeviceId == deviceId)
+                    .Where(o => o.PointId == pointId && o.ValueNum != null && o.Time >= start && o.Time <= end)
+                    .WhereIf(goodOnly, o => o.Quality == "Good")
+                    .OrderByDescending(o => o.Time).Take(500).ToListAsync();
+                records.Reverse();
+                ApplyChart(records, goodOnly ? FilterPoint.Name + " (Good)" : FilterPoint.Name, FilterPoint.Unit ?? string.Empty);
+                if (!HasChart)
+                    WindowNotification.Info(Loc.T("没有可绘制的数值数据。"));
             }
             catch (Exception ex)
             {

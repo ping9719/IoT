@@ -64,7 +64,7 @@ namespace Ping9719.IoT.Demo
 
         public List<string> DataTypeItems { get; } = new List<string>
         {
-            "bool","byte","int16","uint16","int32","uint32","int64","uint64","float","double","string"
+            "bool","byte","int16","uint16","int32","uint32","int64","uint64","float","double","string","string2","datetime"
         };
 
         private CancellationTokenSource periodCts;
@@ -101,7 +101,7 @@ namespace Ping9719.IoT.Demo
                 IoTResult result;
                 string text;
 
-                if (type == "string")
+                if (type == "string2")
                 {
                     var r = await Task.Run(() => Session.Data.ReadString(addr, count, Encoding.UTF8));
                     result = r;
@@ -155,7 +155,7 @@ namespace Ping9719.IoT.Demo
                 var val = ValueText ?? "";
                 IoTResult result;
 
-                if (type == "string")
+                if (type == "string2")
                 {
                     result = await Task.Run(() => Session.Data.WriteString(addr, val, Math.Max(0, Count), Encoding.UTF8));
                 }
@@ -252,7 +252,15 @@ namespace Ping9719.IoT.Demo
                 case "uint64": return ulong.Parse(text, CultureInfo.InvariantCulture);
                 case "float": return float.Parse(text, CultureInfo.InvariantCulture);
                 case "double": return double.Parse(text, CultureInfo.InvariantCulture);
-                case "string": return text;
+                case "string":
+                case "string2":
+                    return text;
+                case "datetime":
+                    if (DateTime.TryParse(text, CultureInfo.CurrentCulture, DateTimeStyles.AllowWhiteSpaces, out var dt))
+                        return dt;
+                    if (DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AllowWhiteSpaces, out dt))
+                        return dt;
+                    throw new FormatException($"无法解析DateTime值[{text}]，可用 yyyy-MM-dd HH:mm:ss");
                 default: throw new NotSupportedException($"不支持的类型[{type}]");
             }
         }

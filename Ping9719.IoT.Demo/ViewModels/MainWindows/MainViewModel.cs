@@ -71,7 +71,7 @@ namespace Ping9719.IoT.Demo
                 WindowNotification.Warning(Loc.F("没有[{0}]的权限，请联系管理员。", tool.Title));
                 return;
             }
-            Workspace.Instance.Open(tool, true);
+            Workspace.Instance.Open(tool, LocalStatic.Config.Sys.AllowMultiOpen);
         }
         #endregion
 

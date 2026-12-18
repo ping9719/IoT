@@ -14,10 +14,13 @@ namespace Ping9719.IoT.Demo
     {
         public List<string> DataTypeItems { get; } = new()
         {
-            "bool","byte","int16","uint16","int32","uint32","int64","uint64","float","double","string"
+            "bool","byte","int16","uint16","int32","uint32","int64","uint64","float","double","string","string2","datetime"
         };
 
         public List<DeviceConfig> DeviceList { get; private set; } = new();
+
+        /// <summary>真实设备列表（不包含“全部设备”占位项，供新增/修改点位选择）</summary>
+        public List<DeviceConfig> DeviceOptions { get; private set; } = new();
 
         [ObservableProperty]
         public partial DeviceConfig FilterDevice { get; set; }
@@ -35,8 +38,14 @@ namespace Ping9719.IoT.Demo
             IsLoad = true;
             try
             {
-                DeviceList = await Task.Run(() => DataDb.db.Select<DeviceConfig>().OrderBy(o => o.Id).ToList());
+                DeviceOptions = await Task.Run(() => DataDb.db.Select<DeviceConfig>().OrderBy(o => o.Id).ToList());
+                var currentDeviceId = FilterDevice?.Id ?? 0;
+                var allOption = new DeviceConfig { Id = 0, Name = Loc.T("全部设备") };
+                DeviceList = new List<DeviceConfig> { allOption };
+                DeviceList.AddRange(DeviceOptions);
                 OnPropertyChanged(nameof(DeviceList));
+                OnPropertyChanged(nameof(DeviceOptions));
+                FilterDevice = DeviceList.FirstOrDefault(o => o.Id == currentDeviceId) ?? allOption;
 
                 var deviceId = FilterDevice?.Id ?? 0;
                 var filter = FilterText?.Trim() ?? "";
@@ -46,7 +55,7 @@ namespace Ping9719.IoT.Demo
                     .OrderBy(o => o.DeviceId).OrderBy(o => o.Id).ToList());
 
                 foreach (var p in list)
-                    p.DeviceName = DeviceList.FirstOrDefault(o => o.Id == p.DeviceId)?.Name ?? "";
+                    p.DeviceName = DeviceOptions.FirstOrDefault(o => o.Id == p.DeviceId)?.Name ?? "";
                 DataList = list;
             }
             catch (Exception ex)
@@ -61,19 +70,21 @@ namespace Ping9719.IoT.Demo
 
         public override void Add()
         {
-            if (!DeviceList.Any())
+            if (!DeviceOptions.Any())
             {
                 WindowNotification.Info(Loc.T("请先在“设备管理”中添加设备。"));
                 return;
             }
             base.Add();
-            DialogDevice = FilterDevice ?? DeviceList.First();
+            DialogDevice = FilterDevice is { Id: > 0 }
+                ? DeviceOptions.FirstOrDefault(o => o.Id == FilterDevice.Id) ?? DeviceOptions.First()
+                : DeviceOptions.First();
         }
 
         public override void Edit(PointConfig obj)
         {
             base.Edit(obj);
-            DialogDevice = DeviceList.FirstOrDefault(o => o.Id == obj.DeviceId) ?? DeviceList.FirstOrDefault();
+            DialogDevice = DeviceOptions.FirstOrDefault(o => o.Id == obj.DeviceId) ?? DeviceOptions.FirstOrDefault();
         }
 
         public override void Save()
@@ -92,7 +103,7 @@ namespace Ping9719.IoT.Demo
                     WindowNotification.Info(Loc.T("点位名称和地址不能为空。"));
                     return;
                 }
-                if (DialogDevice == null)
+                if (DialogDevice == null || DialogDevice.Id <= 0)
                 {
                     WindowNotification.Info(Loc.T("请选择所属设备。"));
                     return;

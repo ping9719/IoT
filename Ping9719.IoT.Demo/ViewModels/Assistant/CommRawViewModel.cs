@@ -45,7 +45,7 @@ namespace Ping9719.IoT.Demo
 
         public void Init()
         {
-            Conn.InitTransport(new[] { "tcp", "udp", "serial", "hid", "ble" }, ToolKey);
+            Conn.InitTransport(DeviceFactory.AllTransports, ToolKey);
 
             try
             {

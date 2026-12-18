@@ -43,7 +43,7 @@
 				<TextBox Width="220" Text="{Binding ValueText}" PlaceholderText="{local:Loc '多个值用逗号分隔'}"/>
 			</WrapPanel>
 			<WrapPanel Grid.Row="2" Margin="0,6,0,0">
-				<Button Padding="18,4" Content="{local:Loc '读取'}" Classes="primary" Click="Read_Click"/>
+				<Button Padding="18,4" Content="{local:Loc '读取'}" Classes="soft" Click="Read_Click"/>
 				<Button Padding="18,4" Margin="6,0,0,0" Content="{local:Loc '写入'}" Classes="soft" Click="Write_Click"/>
 				<TextBlock Classes="lb" Text="{local:Loc '周期ms'}"/>
 				<NumericUpDown Width="92" Value="{Binding PeriodMs}" Minimum="50" ShowButtonSpinner="False"/>

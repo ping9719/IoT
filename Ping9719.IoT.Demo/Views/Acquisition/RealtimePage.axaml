@@ -75,7 +75,7 @@
 					</DataGrid.Columns>
 				</DataGrid>
 				<TextBlock Classes="empty" Text="{local:Loc '暂无实时数据&#x0a;点击左上角「启动」开始周期采集，或点击「手动采集一轮」立即读取'}"
-						   IsVisible="{Binding HasData, Converter={x:Static local:InvertBoolConverter.Instance}}"/>
+						   IsVisible="{Binding ShowEmpty}"/>
 			</Grid>
 		</Grid>
 	</ex:OverlayDialog>

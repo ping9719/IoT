@@ -32,6 +32,7 @@ namespace Ping9719.IoT.Demo
         /// </summary>
         public void UpdateFrom(PointValue pv)
         {
+            PointId = pv.PointId;
             if (DeviceId != pv.DeviceId) DeviceId = pv.DeviceId;
             if (DeviceName != pv.DeviceName) { DeviceName = pv.DeviceName; OnPropertyChanged(nameof(DeviceName)); }
             if (PointName != pv.PointName) { PointName = pv.PointName; OnPropertyChanged(nameof(PointName)); }

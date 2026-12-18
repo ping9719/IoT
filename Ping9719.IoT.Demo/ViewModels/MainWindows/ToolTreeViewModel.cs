@@ -45,10 +45,17 @@ namespace Ping9719.IoT.Demo
     /// </summary>
     public partial class ToolGroup : ObservableObject
     {
+        /// <summary>分组键（不随语言变化）</summary>
+        public string Key { get; set; } = string.Empty;
         public string Name { get; set; } = string.Empty;
+
+        /// <summary>展开状态变化回调（用于写入配置）</summary>
+        public Action<ToolGroup> ExpandChanged { get; set; }
 
         [ObservableProperty]
         public partial bool IsExpanded { get; set; } = true;
+
+        partial void OnIsExpandedChanged(bool value) => ExpandChanged?.Invoke(this);
 
         public List<ToolSubGroup> Subs { get; set; } = new List<ToolSubGroup>();
     }
@@ -98,7 +105,9 @@ namespace Ping9719.IoT.Demo
 
         private void Rebuild()
         {
-            var collapsed = Groups.Where(o => !o.IsExpanded).Select(o => o.Name).ToHashSet();
+            var collapsed = LocalStatic.Config.Sys.RememberGroupExpand
+                ? (LocalStatic.Config.Ui.CollapsedToolGroups ?? new List<string>()).ToHashSet()
+                : new HashSet<string>();
             Groups.Clear();
             var search = SearchText?.Trim() ?? string.Empty;
             var hasSearch = search.Length > 0;
@@ -114,7 +123,8 @@ namespace Ping9719.IoT.Demo
                     continue;
 
                 var groupName = Loc.T(groupKey);
-                var group = new ToolGroup { Name = groupName, IsExpanded = !collapsed.Contains(groupName) };
+                var group = new ToolGroup { Key = groupKey, Name = groupName, IsExpanded = !collapsed.Contains(groupKey) };
+                group.ExpandChanged = OnGroupExpandedChanged;
                 foreach (var subKey in ToolCatalog.SubGroupOrder)
                 {
                     var subTools = tools.Where(o => o.SubGroupSource == subKey).Select(o => new ToolNode { Tool = o }).ToList();
@@ -131,6 +141,23 @@ namespace Ping9719.IoT.Demo
             HasNoResult = hasSearch && Groups.Count == 0;
             Home.Title = Loc.T(Home.Tool.TitleSource);
             UpdateState();
+        }
+
+        private void OnGroupExpandedChanged(ToolGroup group)
+        {
+            if (!LocalStatic.Config.Sys.RememberGroupExpand)
+                return;
+            try
+            {
+                var visibleKeys = Groups.Select(o => o.Key).ToHashSet();
+                var collapsed = (LocalStatic.Config.Ui.CollapsedToolGroups ?? new List<string>())
+                    .Where(o => !visibleKeys.Contains(o))
+                    .ToList();
+                collapsed.AddRange(Groups.Where(o => !o.IsExpanded).Select(o => o.Key));
+                LocalStatic.Config.Ui.CollapsedToolGroups = collapsed.Distinct().ToList();
+                LocalStatic.Config.Save();
+            }
+            catch { }
         }
 
         private static bool Match(ToolDescriptor tool, string search)
@@ -187,7 +214,7 @@ namespace Ping9719.IoT.Demo
                 WindowNotification.Warning(Loc.F(Loc.T("没有[{0}]的权限，请联系管理员。"), tool.Title));
                 return;
             }
-            Workspace.Instance.Open(tool, true);
+            Workspace.Instance.Open(tool, LocalStatic.Config.Sys.AllowMultiOpen);
         }
     }
 }

@@ -10,7 +10,7 @@ public partial class ModbusPage : UserControl
         var vm = new ProtocolDebugViewModel();
         DataContext = vm;
         vm.Init("proto-modbus",
-            new[] { "modbus-tcp", "modbus-rtu", "modbus-ascii", "modbus-inovance" },
+            new[] { "modbus-tcp", "modbus-rtu", "modbus-ascii" },
             "modbus-tcp");
     }
 }

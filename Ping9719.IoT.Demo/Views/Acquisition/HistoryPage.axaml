@@ -41,6 +41,10 @@
 					<TextBlock Text="{local:Loc '结束'}" Classes="field" Margin="8,0,0,0"/>
 					<DatePicker SelectedDate="{Binding EndDate}" VerticalAlignment="Center" FontSize="12"/>
 				</StackPanel>
+				<StackPanel Orientation="Horizontal" Spacing="6">
+					<Button Content="{local:Loc '显示趋势图'}" Padding="12,4" Classes="soft" Command="{Binding ShowChart}" VerticalAlignment="Center"/>
+					<Button Content="{local:Loc '显示趋势图Good的'}" Padding="12,4" Classes="soft" Command="{Binding ShowChartGood}" VerticalAlignment="Center"/>
+				</StackPanel>
 			</StackPanel>
 		</Border>
 
@@ -70,7 +74,7 @@
 					<TextBlock Text="{local:Loc '趋势图'}" FontWeight="SemiBold" FontSize="13" Margin="2,0,0,2"/>
 					<Grid Grid.Row="1">
 						<lvc:CartesianChart IsVisible="{Binding HasChart}" Series="{Binding Series}" XAxes="{Binding XAxes}" YAxes="{Binding YAxes}" TooltipPosition="Top" LegendPosition="Bottom"/>
-						<TextBlock Classes="empty" Text="{local:Loc '选择具体点位并查询后&#x0a;显示最近 500 个数值点的变化趋势'}" IsVisible="{Binding HasChart, Converter={x:Static local:InvertBoolConverter.Instance}}"/>
+						<TextBlock Classes="empty" Text="{local:Loc '选择具体点位后点击「显示趋势图」&#x0a;显示最近 500 个数值点的变化趋势'}" IsVisible="{Binding HasChart, Converter={x:Static local:InvertBoolConverter.Instance}}"/>
 					</Grid>
 				</Grid>
 			</Border>

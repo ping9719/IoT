@@ -3,30 +3,42 @@
 		xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 		xmlns:local="using:Ping9719.IoT.Demo"
 		xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-		mc:Ignorable="d" d:DesignWidth="420" d:DesignHeight="400"
+		mc:Ignorable="d" d:DesignWidth="380" d:DesignHeight="400"
 		x:Class="Ping9719.IoT.Demo.UserInfoView"
 		x:DataType="local:UserInfo"
-		Title="{local:Loc '用户信息'}" Height="400" Width="420" FontSize="18" CanResize="False" WindowStartupLocation="CenterScreen"
+		Title="{local:Loc '用户信息'}" Height="390" Width="380" CanResize="False" WindowStartupLocation="CenterScreen"
 		Background="{DynamicResource AppPage}" Foreground="{DynamicResource AppText}">
+	<Window.Styles>
+		<Style Selector="Button.signout">
+			<Setter Property="Background" Value="{DynamicResource AppDangerSoft}"/>
+			<Setter Property="Foreground" Value="{DynamicResource AppDanger}"/>
+			<Setter Property="BorderThickness" Value="0"/>
+			<Setter Property="FontWeight" Value="SemiBold"/>
+		</Style>
+		<Style Selector="Button.signout:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="{DynamicResource AppDangerSoft}"/>
+			<Setter Property="Foreground" Value="{DynamicResource AppDanger}"/>
+		</Style>
+	</Window.Styles>
 
-	<Grid RowDefinitions="auto,*">
-
-		<StackPanel x:Name="StackPanelInfo" Orientation="Horizontal">
-			<Image Margin="60,15,10,15" HorizontalAlignment="Left" Width="80" Height="80" Source="/Resources/Logo.png"></Image>
-		</StackPanel>
-
-		<StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center">
-
-			<Grid Margin="0,0,0,10" Grid.Row="1">
-				<TextBlock Text="&#xe649;" TextAlignment="Center" FontSize="65" Foreground="{DynamicResource AppMuted}" FontFamily="{StaticResource IconFont}"/>
-				<Ellipse Margin="0,0,0,10" Grid.Row="1" Width="70" Height="70" Stroke="{DynamicResource AppBorder}" StrokeThickness="4">
-				</Ellipse>
-			</Grid>
-
-			<TextBlock Margin="0,0,0,5" HorizontalAlignment="Center" FontWeight="Bold" Text="{Binding User.NickName,FallbackValue =超级管理员}"/>
-			<TextBlock Margin="0,0,0,10" HorizontalAlignment="Center" Text="{Binding User.UserName,FallbackValue=admin}"/>
-			<Button Margin="0,0,0,10" Background="{DynamicResource AppPrimary}" Content="{local:Loc '退出登录'}" Width="220" Height="55" Foreground="White" FontSize="22" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Click="tcdl"/>
-		</StackPanel>
-
+	<Grid Margin="26,22">
+		<Border Classes="card" CornerRadius="14" Padding="24,22" VerticalAlignment="Center">
+			<StackPanel>
+				<Border Width="74" Height="74" CornerRadius="37" Background="{DynamicResource AppPrimarySoft}" HorizontalAlignment="Center">
+					<TextBlock Text="&#xe649;" FontFamily="{StaticResource IconFont}" FontSize="34"
+							   Foreground="{DynamicResource AppPrimary}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+				</Border>
+				<TextBlock Margin="0,12,0,0" Text="{Binding User.NickName,FallbackValue = 超级管理员}" FontSize="18" FontWeight="SemiBold"
+						   HorizontalAlignment="Center" TextAlignment="Center"/>
+				<TextBlock Margin="0,4,0,0" Text="{Binding User.UserName,FallbackValue=admin}" FontSize="12"
+						   Foreground="{DynamicResource AppMuted}" HorizontalAlignment="Center"/>
+				<Border Margin="0,12,0,0" Padding="10,3" CornerRadius="10" Background="{DynamicResource AppChip}" HorizontalAlignment="Center">
+					<TextBlock Text="{local:Loc '当前用户'}" FontSize="11" Foreground="{DynamicResource AppTextSecondary}"/>
+				</Border>
+				<Border Margin="0,18,0,0" Height="1" Background="{DynamicResource AppBorderSoft}" HorizontalAlignment="Stretch"/>
+				<Button Margin="0,16,0,0" Height="36" MinHeight="36" HorizontalAlignment="Stretch" Classes="signout"
+						Content="{local:Loc '退出登录'}" Click="tcdl"/>
+			</StackPanel>
+		</Border>
 	</Grid>
 </Window>

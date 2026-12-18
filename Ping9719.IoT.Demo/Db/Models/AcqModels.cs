@@ -89,6 +89,11 @@ namespace Ping9719.IoT.Demo
         /// </summary>
         public bool AutoReconnect { get; set; } = true;
         /// <summary>
+        /// 连接方式（manual/reconnect/autoopen；仅调试页临时保存，不入库）
+        /// </summary>
+        [Column(IsIgnore = true)]
+        public string ConnectionModeKey { get; set; } = string.Empty;
+        /// <summary>
         /// 采集策略Id
         /// </summary>
         public long StrategyId { get; set; } = 1;

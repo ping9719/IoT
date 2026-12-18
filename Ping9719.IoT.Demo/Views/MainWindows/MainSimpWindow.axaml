@@ -156,14 +156,16 @@
 						<MenuItem Header="{local:Loc '退出'}" Command="{Binding Exit}"/>
 					</MenuItem>
 					<MenuItem Header="{local:Loc '视图'}">
-						<MenuItem Header="{local:Loc '显示工具树'}" ToggleType="CheckBox" IsChecked="{Binding ShowToolTree}"/>
+						<MenuItem Header="{local:Loc '显示工具树'}" ToggleType="CheckBox" IsChecked="{Binding ShowToolTree, Mode=OneWay}" Click="ShowToolTree_Click"
+								  ToolTip.Tip="{local:Loc '显示或隐藏左侧工具树（不影响已打开的标签页）'}"/>
 						<Separator/>
 						<MenuItem Header="{local:Loc '关闭全部标签'}" Command="{Binding CloseAllTabs}"/>
-						<MenuItem Header="{local:Loc '重置布局'}" Command="{Binding ResetLayout}"/>
+						<MenuItem Header="{local:Loc '重置布局'}" Command="{Binding ResetLayout}"
+								  ToolTip.Tip="{local:Loc '关闭全部已打开的标签页，并恢复为仅打开主页的默认布局'}"/>
 					</MenuItem>
 					<MenuItem Header="{local:Loc '语言'}">
 						<MenuItem Header="{local:Loc '简体中文'}" ToggleType="Radio" GroupName="Lang" IsChecked="{Binding IsChinese, Mode=OneWay}" Click="LanguageZh_Click"/>
-						<MenuItem Header="{local:Loc '英文'}" ToggleType="Radio" GroupName="Lang" IsChecked="{Binding IsEnglish, Mode=OneWay}" Click="LanguageEn_Click"/>
+						<MenuItem Header="English" ToggleType="Radio" GroupName="Lang" IsChecked="{Binding IsEnglish, Mode=OneWay}" Click="LanguageEn_Click"/>
 					</MenuItem>
 					<MenuItem Header="{local:Loc '权限'}">
 						<MenuItem Header="{local:Loc '登录 / 切换用户'}" Command="{Binding OpenUser}"/>
@@ -183,9 +185,9 @@
 		</Border>
 
 		<!--内容：左工具树 + 右工作区-->
-		<Grid Grid.Row="1" ColumnDefinitions="190,Auto,*">
+		<Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,*">
 			<!--左侧工具树-->
-			<Border Grid.Column="0" Background="{DynamicResource AppSidebar}" BorderBrush="{DynamicResource AppBorder}" BorderThickness="0,0,1,0" IsVisible="{Binding ShowToolTree}">
+			<Border Grid.Column="0" Width="190" Background="{DynamicResource AppSidebar}" BorderBrush="{DynamicResource AppBorder}" BorderThickness="0,0,1,0" IsVisible="{Binding ShowToolTree}">
 				<Grid x:Name="leftPanel" RowDefinitions="Auto,Auto,*" x:DataType="local:ToolTreeViewModel">
 					<!--搜索-->
 					<Grid Grid.Row="0" Margin="8,8,8,4">

@@ -73,31 +73,37 @@ namespace Ping9719.IoT.Demo
     public static class DeviceFactory
     {
         /// <summary>
-        /// 全部协议
+        /// 所有协议/设备统一支持的 6 种传输方式
+        /// TCP / UDP / 串口 / 串口2（HID 串口）/ USB-HID / 蓝牙 BLE
+        /// </summary>
+        public static readonly string[] AllTransports = new[] { "tcp", "udp", "serial", "serial2", "hid", "ble" };
+
+        /// <summary>
+        /// 全部协议（不含快克系列）
         /// </summary>
         public static readonly ProtocolInfo[] Protocols = new ProtocolInfo[]
         {
-            new ProtocolInfo { Key="modbus-tcp", Name="Modbus TCP", DefaultPort=502, Transports=new[]{"tcp","serial"}, NeedStation=true, NeedEndian=true,
+            new ProtocolInfo { Key="modbus-tcp", Name="Modbus TCP", DefaultPort=502, Transports=AllTransports, NeedStation=true, NeedEndian=true,
                 AddressHelp="寄存器：100；寄存器位：100.1；线圈：bool 100；指定站号功能码：s=2;x=3;100" },
-            new ProtocolInfo { Key="modbus-rtu", Name="Modbus RTU", DefaultPort=502, Transports=new[]{"serial","tcp"}, NeedStation=true, NeedEndian=true,
+            new ProtocolInfo { Key="modbus-rtu", Name="Modbus RTU", DefaultPort=502, Transports=AllTransports, NeedStation=true, NeedEndian=true,
                 AddressHelp="同 Modbus TCP。默认串口，也可走 TCP（RTU over TCP）" },
-            new ProtocolInfo { Key="modbus-ascii", Name="Modbus ASCII", DefaultPort=502, Transports=new[]{"serial","tcp"}, NeedStation=true, NeedEndian=true,
+            new ProtocolInfo { Key="modbus-ascii", Name="Modbus ASCII", DefaultPort=502, Transports=AllTransports, NeedStation=true, NeedEndian=true,
                 AddressHelp="同 Modbus TCP。默认串口，也可走 TCP（ASCII over TCP）" },
-            new ProtocolInfo { Key="modbus-inovance", Name="汇川 Modbus TCP", DefaultPort=502, Transports=new[]{"tcp","serial"}, NeedStation=true, NeedEndian=true,
-                AddressHelp="线圈：M1；寄存器：D1；默认字节序 CDAB" },
-            new ProtocolInfo { Key="s7", Name="西门子 S7", DefaultPort=102, Transports=new[]{"tcp"}, NeedRackSlot=true,
+            new ProtocolInfo { Key="s7", Name="西门子 S7", DefaultPort=102, Transports=AllTransports, NeedRackSlot=true,
                 Versions=new[]{"S7_200","S7_200Smart","S7_300","S7_400","S7_1200","S7_1500"},
                 AddressHelp="DB块：BD100.0.0（块号.字节偏移.位）；输入：I0.0；输出：Q0.0；中间：M0.0；string 用 ReadString" },
-            new ProtocolInfo { Key="mc", Name="三菱 MC", DefaultPort=1500, Transports=new[]{"tcp","serial"},
+            new ProtocolInfo { Key="mc", Name="三菱 MC", DefaultPort=1500, Transports=AllTransports,
                 Versions=new[]{"A_1E","Qna_3E"},
                 AddressHelp="D100、W0、M100、X0、Y0；PLC需开启二进制通信与RUN中写入" },
-            new ProtocolInfo { Key="fins", Name="欧姆龙 FINS", DefaultPort=9600, Transports=new[]{"tcp","udp"},
+            new ProtocolInfo { Key="fins", Name="欧姆龙 FINS", DefaultPort=9600, Transports=AllTransports,
                 AddressHelp="D100、W0、H0、A0；位：D100.1" },
-            new ProtocolInfo { Key="omron-cip", Name="欧姆龙 CIP", DefaultPort=44818, Transports=new[]{"tcp"},
+            new ProtocolInfo { Key="omron-cip", Name="欧姆龙 CIP", DefaultPort=44818, Transports=AllTransports,
                 AddressHelp="变量名：abc；数组类型需与PLC定义长度一致" },
-            new ProtocolInfo { Key="ab-cip", Name="罗克韦尔 AB CIP", DefaultPort=44818, Transports=new[]{"tcp"}, NeedRackSlot=true,
+            new ProtocolInfo { Key="ab-cip", Name="罗克韦尔 AB CIP", DefaultPort=44818, Transports=AllTransports, NeedRackSlot=true,
                 AddressHelp="标签名：abc；数组：abc[0]" },
-            new ProtocolInfo { Key="keyence", Name="基恩士 HostLink", DefaultPort=8501, Transports=new[]{"tcp","serial"},
+            new ProtocolInfo { Key="modbus-inovance", Name="汇川 ModbusTCP", DefaultPort=502, Transports=AllTransports, NeedStation=true, NeedEndian=true,
+                AddressHelp="线圈：M1；寄存器：D1；默认字节序 CDAB" },
+            new ProtocolInfo { Key="keyence", Name="基恩士 HostLink", DefaultPort=8501, Transports=AllTransports,
                 AddressHelp="DM100、B0、MR0、LR0" },
         };
 
@@ -106,18 +112,18 @@ namespace Ping9719.IoT.Demo
         /// </summary>
         public static readonly DeviceInfo[] Devices = new DeviceInfo[]
         {
-            new DeviceInfo { Key="cosmo", Name="科斯莫气密", Category="气密", DefaultPort=0, Transports=new[]{"serial","tcp"}, DefaultTransport="serial", Help="默认串口 9600，流控 RequestToSend" },
-            new DeviceInfo { Key="dazu", Name="大族打标", Category="打标", DefaultPort=9001, Transports=new[]{"tcp","serial"}, Help="加载卡/模板、替换数据、开始刻印、红光预览、查询状态" },
-            new DeviceInfo { Key="huapu", Name="华普打标", Category="打标", DefaultPort=2000, Transports=new[]{"tcp","serial"} },
-            new DeviceInfo { Key="beijiafu", Name="倍加福 RFID", Category="RFID", DefaultPort=10000, Transports=new[]{"tcp","serial"} },
-            new DeviceInfo { Key="dongji", Name="东集 RFID", Category="RFID", DefaultPort=10000, Transports=new[]{"tcp","serial"} },
-            new DeviceInfo { Key="taihesen", Name="泰和森 RFID", Category="RFID", DefaultPort=4000, Transports=new[]{"tcp","serial"} },
-            new DeviceInfo { Key="wanquan", Name="万全 RFID", Category="RFID", DefaultPort=502, Transports=new[]{"tcp","serial"}, Help="地址用 RfidAddress.GetRfidAddressStr 生成，如 ISO15693 区" },
-            new DeviceInfo { Key="epson", Name="爱普生机器人", Category="机器人", DefaultPort=5000, Transports=new[]{"tcp","serial"} },
-            new DeviceInfo { Key="honeywell", Name="霍尼韦尔扫码枪", Category="扫码枪", DefaultPort=55256, Transports=new[]{"tcp","serial"} },
-            new DeviceInfo { Key="mindeo", Name="民德扫码枪", Category="扫码枪", DefaultPort=8899, Transports=new[]{"tcp","serial"} },
-            new DeviceInfo { Key="mile", Name="米乐拧紧", Category="拧紧", DefaultPort=0, Transports=new[]{"serial"}, DefaultTransport="serial", Help="默认串口 9600，字节序 BADC" },
-            new DeviceInfo { Key="jbc", Name="JBC 焊接", Category="焊接", DefaultPort=0, Transports=new[]{"serial"}, DefaultTransport="serial", Help="默认串口 500000 Even" },
+            new DeviceInfo { Key="cosmo", Name="科斯莫气密", Category="气密", DefaultPort=0, Transports=AllTransports, DefaultTransport="serial", Help="默认串口 9600，流控 RequestToSend" },
+            new DeviceInfo { Key="dazu", Name="大族打标", Category="打标", DefaultPort=9001, Transports=AllTransports, Help="加载卡/模板、替换数据、开始刻印、红光预览、查询状态" },
+            new DeviceInfo { Key="huapu", Name="华普打标", Category="打标", DefaultPort=2000, Transports=AllTransports },
+            new DeviceInfo { Key="beijiafu", Name="倍加福 RFID", Category="RFID", DefaultPort=10000, Transports=AllTransports },
+            new DeviceInfo { Key="dongji", Name="东集 RFID", Category="RFID", DefaultPort=10000, Transports=AllTransports },
+            new DeviceInfo { Key="taihesen", Name="泰和森 RFID", Category="RFID", DefaultPort=4000, Transports=AllTransports },
+            new DeviceInfo { Key="wanquan", Name="万全 RFID", Category="RFID", DefaultPort=502, Transports=AllTransports, Help="地址用 RfidAddress.GetRfidAddressStr 生成，如 ISO15693 区" },
+            new DeviceInfo { Key="epson", Name="爱普生机器人", Category="机器人", DefaultPort=5000, Transports=AllTransports },
+            new DeviceInfo { Key="honeywell", Name="霍尼韦尔扫码枪", Category="扫码枪", DefaultPort=55256, Transports=AllTransports },
+            new DeviceInfo { Key="mindeo", Name="民德扫码枪", Category="扫码枪", DefaultPort=8899, Transports=AllTransports },
+            new DeviceInfo { Key="mile", Name="米乐拧紧", Category="拧紧", DefaultPort=0, Transports=AllTransports, DefaultTransport="serial", Help="默认串口 9600，字节序 BADC" },
+            new DeviceInfo { Key="jbc", Name="JBC 焊接", Category="焊接", DefaultPort=0, Transports=AllTransports, DefaultTransport="serial", Help="默认串口 500000 Even" },
         };
 
         public static ProtocolInfo GetProtocol(string key) => Protocols.FirstOrDefault(o => o.Key == key);
@@ -136,6 +142,8 @@ namespace Ping9719.IoT.Demo
                     return new UdpClient(c.Ip, c.Port, c.LocalPort);
                 case "serial":
                     return new SerialPortClient(c.SerialPort, c.BaudRate, ParseParity(c.Parity), c.DataBits, ParseStopBits(c.StopBits));
+                case "serial2":
+                    return new SerialClient(c.DevicePath);
                 case "hid":
                     return new UsbHidClient(c.DevicePath);
                 case "ble":
@@ -210,9 +218,9 @@ namespace Ping9719.IoT.Demo
                 case "mindeo":
                     return new MindeoScanner(transport);
                 case "mile":
-                    return new MiLeScrew(c.SerialPort, c.BaudRate <= 0 ? 9600 : c.BaudRate, ParseParity(c.Parity), c.DataBits, ParseStopBits(c.StopBits), ParseEndian(c.Endian) == EndianFormat.ABCD ? EndianFormat.BADC : ParseEndian(c.Endian), c.Station);
+                    return new MiLeScrew(transport, ParseEndian(c.Endian) == EndianFormat.ABCD ? EndianFormat.BADC : ParseEndian(c.Endian), c.Station);
                 case "jbc":
-                    return new JBCWeld(c.SerialPort, c.BaudRate <= 0 ? 500000 : c.BaudRate, string.IsNullOrEmpty(c.Parity) || c.Parity == "None" ? Parity.Even : ParseParity(c.Parity), c.DataBits, ParseStopBits(c.StopBits));
+                    return new JBCWeld(transport);
                 default:
                     throw new NotSupportedException($"不支持的设备[{deviceKey}]");
             }
@@ -237,6 +245,7 @@ namespace Ping9719.IoT.Demo
                 switch (transportKey)
                 {
                     case "serial": return SerialPortClient.GetNames.OrderBy(o => o).ToArray();
+                    case "serial2": return SerialClient.GetNames.OrderBy(o => o).ToArray();
                     case "hid": return UsbHidClient.GetNames;
                     case "ble": return BleClient.GetNames;
                     default: return Array.Empty<string>();

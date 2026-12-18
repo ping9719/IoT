@@ -46,6 +46,14 @@ namespace Ping9719.IoT.Device.Screw
         }
 
         /// <summary>
+        /// 通过外部客户端初始化（支持 TCP / UDP / HID / BLE 等传输方式）
+        /// </summary>
+        public MiLeScrew(Communication.ClientBase client, EndianFormat format = EndianFormat.BADC, byte stationNumber = 1)
+            : base(client, format, stationNumber)
+        {
+        }
+
+        /// <summary>
         /// 扭矩
         /// </summary>
         public IoTResult<double> ReadTorque(int sleep = 0)

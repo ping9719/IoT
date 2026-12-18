@@ -46,6 +46,12 @@ namespace Ping9719.IoT.Demo
 
         [ObservableProperty]
         public partial int UiRefreshMs { get; set; } = 500;
+
+        [ObservableProperty]
+        public partial bool AllowMultiOpen { get; set; }
+
+        [ObservableProperty]
+        public partial bool RememberGroupExpand { get; set; } = true;
         #endregion
 
         /// <summary>
@@ -66,6 +72,8 @@ namespace Ping9719.IoT.Demo
                 SaveDataDay = LogTimeData.FirstOrDefault(o => o.Key == LocalStatic.Config.Sys.SaveDataDay);
                 HistoryFlushMs = LocalStatic.Config.Sys.HistoryFlushMs;
                 UiRefreshMs = LocalStatic.Config.Sys.UiRefreshMs;
+                AllowMultiOpen = LocalStatic.Config.Sys.AllowMultiOpen;
+                RememberGroupExpand = LocalStatic.Config.Sys.RememberGroupExpand;
             }
             catch (Exception ex)
             {
@@ -90,6 +98,10 @@ namespace Ping9719.IoT.Demo
                 LocalStatic.Config.Sys.SaveDataDay = SaveDataDay.Key;
                 LocalStatic.Config.Sys.HistoryFlushMs = HistoryFlushMs;
                 LocalStatic.Config.Sys.UiRefreshMs = UiRefreshMs;
+                LocalStatic.Config.Sys.AllowMultiOpen = AllowMultiOpen;
+                LocalStatic.Config.Sys.RememberGroupExpand = RememberGroupExpand;
+                if (!RememberGroupExpand)
+                    LocalStatic.Config.Ui.CollapsedToolGroups = new List<string>();
                 LocalStatic.Config.Save();
                 WindowNotification.Success(Loc.T("保存成功。"));
 

@@ -114,9 +114,9 @@ namespace Ping9719.IoT.Demo
                     }
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                //刷新失败不影响界面
+                Logs.Write(ex, "主页刷新异常", LogsType.Error);
             }
         }
 
@@ -135,7 +135,7 @@ namespace Ping9719.IoT.Demo
             {
                 if (!rowMap.TryGetValue(pv.PointId, out var row))
                 {
-                    row = new PointRow();
+                    row = new PointRow { PointId = pv.PointId };
                     rowMap[pv.PointId] = row;
                     LatestList.Add(row);
                 }

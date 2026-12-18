@@ -2,8 +2,9 @@
 			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-			 mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="220"
+			 mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="180"
 			 xmlns:local="using:Ping9719.IoT.Demo"
+			 x:Name="Root"
 			 x:DataType="local:ConnectionViewModel"
 			 x:Class="Ping9719.IoT.Demo.Views.Controls.ConnectionPanel">
 	<UserControl.Styles>
@@ -14,112 +15,137 @@
 			<Setter Property="FontSize" Value="12"/>
 		</Style>
 		<Style Selector="TextBox">
-			<Setter Property="MinWidth" Value="90"/>
+			<Setter Property="MinWidth" Value="88"/>
 			<Setter Property="VerticalAlignment" Value="Center"/>
+			<Setter Property="VerticalContentAlignment" Value="Center"/>
 			<Setter Property="MinHeight" Value="28"/>
-			<Setter Property="Padding" Value="6,3"/>
+			<Setter Property="Height" Value="28"/>
+			<Setter Property="Padding" Value="7,0"/>
 		</Style>
 		<Style Selector="ComboBox">
 			<Setter Property="MinWidth" Value="80"/>
 			<Setter Property="VerticalAlignment" Value="Center"/>
+			<Setter Property="VerticalContentAlignment" Value="Center"/>
 			<Setter Property="MinHeight" Value="28"/>
-			<Setter Property="Padding" Value="6,2"/>
+			<Setter Property="Height" Value="28"/>
+			<Setter Property="Padding" Value="8,0"/>
 		</Style>
-		<Style Selector="NumericUpDown">
-			<Setter Property="MinWidth" Value="90"/>
-			<Setter Property="VerticalAlignment" Value="Center"/>
-			<Setter Property="MinHeight" Value="28"/>
-		</Style>
-		<Style Selector="ComboBox.display">
+				<Style Selector="ComboBox.display">
 			<Setter Property="MinWidth" Value="86"/>
+		</Style>
+		<Style Selector="Button.refresh">
+			<Setter Property="Background" Value="{DynamicResource AppChip}"/>
+			<Setter Property="Foreground" Value="{DynamicResource AppText}"/>
+			<Setter Property="BorderThickness" Value="0"/>
+			<Setter Property="Padding" Value="8,0"/>
+			<Setter Property="MinHeight" Value="28"/>
+			<Setter Property="Height" Value="28"/>
+			<Setter Property="FontSize" Value="12"/>
+			<Setter Property="CornerRadius" Value="5"/>
+			<Setter Property="Margin" Value="4,0,0,0"/>
+		</Style>
+		<Style Selector="Button.refresh:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="{DynamicResource AppChipHover}"/>
+			<Setter Property="Foreground" Value="{DynamicResource AppText}"/>
+		</Style>
+		<Style Selector="Button.conn">
+			<Setter Property="Background" Value="{DynamicResource AppChip}"/>
+			<Setter Property="Foreground" Value="{DynamicResource AppText}"/>
+			<Setter Property="BorderThickness" Value="0"/>
+			<Setter Property="Padding" Value="16,0"/>
+			<Setter Property="MinHeight" Value="28"/>
+			<Setter Property="Height" Value="28"/>
+			<Setter Property="CornerRadius" Value="5"/>
+		</Style>
+		<Style Selector="Button.conn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="{DynamicResource AppChipHover}"/>
+			<Setter Property="Foreground" Value="{DynamicResource AppText}"/>
+		</Style>
+		<Style Selector="Button.conn:disabled /template/ ContentPresenter#PART_ContentPresenter">
+			<Setter Property="Background" Value="{DynamicResource AppChip}"/>
+			<Setter Property="Foreground" Value="{DynamicResource AppDisabledText}"/>
+			<Setter Property="Opacity" Value="0.65"/>
 		</Style>
 	</UserControl.Styles>
 
-	<Border Classes="panel" Padding="8,4,8,8">
-		<Grid RowDefinitions="Auto,Auto">
+	<Border Classes="panel" Padding="10,6,10,8">
+		<Grid RowDefinitions="Auto,Auto,Auto">
+			<!-- 第一行：传输方式与 ClientBase 通用参数 -->
 			<WrapPanel Grid.Row="0" Orientation="Horizontal" Margin="0,2">
 				<TextBlock Classes="lb" Text="{local:Loc '传输'}" Margin="0,0,4,0"/>
-				<ComboBox ItemsSource="{Binding TransportItems}" SelectedItem="{Binding TransportKey}">
+				<ComboBox Width="98" ItemsSource="{Binding TransportItems}" SelectedItem="{Binding TransportKey}">
 					<ComboBox.ItemTemplate>
 						<DataTemplate>
-							<TextBlock Text="{Binding Converter={x:Static local:DisplayConverter.Instance}}"/>
+							<TextBlock Text="{Binding Converter={x:Static local:DisplayConverter.Instance}}" VerticalAlignment="Center"/>
 						</DataTemplate>
 					</ComboBox.ItemTemplate>
 				</ComboBox>
 
+				<!-- TCP / UDP -->
 				<TextBlock Classes="lb" Text="IP" IsVisible="{Binding ShowIp}"/>
 				<TextBox Width="130" Text="{Binding Ip}" IsVisible="{Binding ShowIp}" PlaceholderText="127.0.0.1"/>
 				<TextBlock Classes="lb" Text="{local:Loc '端口'}" IsVisible="{Binding ShowIp}"/>
-				<NumericUpDown Width="100" Value="{Binding Port}" Minimum="0" Maximum="65535" IsVisible="{Binding ShowIp}" ShowButtonSpinner="False"/>
+				<TextBox Width="96" Text="{Binding Port}" IsVisible="{Binding ShowIp}"/>
 				<TextBlock Classes="lb" Text="{local:Loc '本地端口'}" IsVisible="{Binding ShowLocalPort}" ToolTip.Tip="{local:Loc 'UDP 本地监听端口，0 为自动分配'}"/>
-				<NumericUpDown Width="100" Value="{Binding LocalPort}" Minimum="0" Maximum="65535" IsVisible="{Binding ShowLocalPort}" ShowButtonSpinner="False"/>
+				<TextBox Width="96" Text="{Binding LocalPort}" IsVisible="{Binding ShowLocalPort}"/>
 
+				<!-- 串口 -->
 				<TextBlock Classes="lb" Text="{local:Loc '串口'}" IsVisible="{Binding ShowSerial}"/>
-				<ComboBox Width="100" IsEditable="True" ItemsSource="{Binding DeviceNames}" Text="{Binding SerialPort}" IsVisible="{Binding ShowSerial}"/>
+				<ComboBox Width="104" IsEditable="True" ItemsSource="{Binding DeviceNames}" Text="{Binding SerialPort}" IsVisible="{Binding ShowSerial}"/>
+				<Button Classes="refresh" Content="{local:Loc '刷新'}" ToolTip.Tip="{local:Loc '刷新设备列表'}" Click="Refresh_Click" IsVisible="{Binding ShowSerial}"/>
 				<TextBlock Classes="lb" Text="{local:Loc '波特率'}" IsVisible="{Binding ShowSerial}"/>
-				<NumericUpDown Width="100" Value="{Binding BaudRate}" Minimum="1" IsVisible="{Binding ShowSerial}" ShowButtonSpinner="False"/>
+				<TextBox Width="88" Text="{Binding BaudRate}" IsVisible="{Binding ShowSerial}"/>
 				<TextBlock Classes="lb" Text="{local:Loc '校验'}" IsVisible="{Binding ShowSerial}"/>
 				<ComboBox Classes="display" ItemsSource="{Binding ParityItems}" SelectedItem="{Binding Parity}" IsVisible="{Binding ShowSerial}">
 					<ComboBox.ItemTemplate>
 						<DataTemplate>
-							<TextBlock Text="{Binding Converter={x:Static local:DisplayConverter.Instance}}"/>
+							<TextBlock Text="{Binding Converter={x:Static local:DisplayConverter.Instance}}" VerticalAlignment="Center"/>
 						</DataTemplate>
 					</ComboBox.ItemTemplate>
 				</ComboBox>
 				<TextBlock Classes="lb" Text="{local:Loc '数据位'}" IsVisible="{Binding ShowSerial}"/>
-				<NumericUpDown Width="70" Value="{Binding DataBits}" Minimum="5" Maximum="8" IsVisible="{Binding ShowSerial}" ShowButtonSpinner="False"/>
+				<TextBox Width="64" Text="{Binding DataBits}" IsVisible="{Binding ShowSerial}"/>
 				<TextBlock Classes="lb" Text="{local:Loc '停止位'}" IsVisible="{Binding ShowSerial}"/>
 				<ComboBox Classes="display" ItemsSource="{Binding StopBitsItems}" SelectedItem="{Binding StopBits}" IsVisible="{Binding ShowSerial}">
 					<ComboBox.ItemTemplate>
 						<DataTemplate>
-							<TextBlock Text="{Binding Converter={x:Static local:DisplayConverter.Instance}}"/>
+							<TextBlock Text="{Binding Converter={x:Static local:DisplayConverter.Instance}}" VerticalAlignment="Center"/>
 						</DataTemplate>
 					</ComboBox.ItemTemplate>
 				</ComboBox>
 
-				<TextBlock Classes="lb" Text="{local:Loc '设备'}" IsVisible="{Binding ShowDevicePath}"/>
-				<ComboBox Width="250" ItemsSource="{Binding DeviceNames}" SelectedItem="{Binding DevicePath}" IsVisible="{Binding ShowDevicePath}"/>
-				<Button Content="{local:Loc '刷新'}" Margin="4,0" Padding="8,3" Classes="soft" Click="Refresh_Click" IsVisible="{Binding ShowDevicePath}"/>
-
-				<TextBlock Classes="lb" Text="{local:Loc '型号'}" IsVisible="{Binding ShowVersion}"/>
-				<ComboBox Classes="display" ItemsSource="{Binding VersionItems}" SelectedItem="{Binding PlcVersion}" IsVisible="{Binding ShowVersion}">
-					<ComboBox.ItemTemplate>
-						<DataTemplate>
-							<TextBlock Text="{Binding Converter={x:Static local:DisplayConverter.Instance}}"/>
-						</DataTemplate>
-					</ComboBox.ItemTemplate>
-				</ComboBox>
-				<TextBlock Classes="lb" Text="{local:Loc '站号'}" IsVisible="{Binding ShowStation}"/>
-				<NumericUpDown Width="80" Value="{Binding Station}" Minimum="0" Maximum="255" IsVisible="{Binding ShowStation}" ShowButtonSpinner="False"/>
-				<TextBlock Classes="lb" Text="{local:Loc '机架'}" IsVisible="{Binding ShowRackSlot}"/>
-				<NumericUpDown Width="70" Value="{Binding Rack}" Minimum="0" Maximum="255" IsVisible="{Binding ShowRackSlot}" ShowButtonSpinner="False"/>
-				<TextBlock Classes="lb" Text="{local:Loc '槽号'}" IsVisible="{Binding ShowRackSlot}"/>
-				<NumericUpDown Width="70" Value="{Binding Slot}" Minimum="0" Maximum="255" IsVisible="{Binding ShowRackSlot}" ShowButtonSpinner="False"/>
-				<TextBlock Classes="lb" Text="{local:Loc '字节序'}" IsVisible="{Binding ShowEndian}"/>
-				<ComboBox Classes="display" ItemsSource="{Binding EndianItems}" SelectedItem="{Binding Endian}" IsVisible="{Binding ShowEndian}">
-					<ComboBox.ItemTemplate>
-						<DataTemplate>
-							<TextBlock Text="{Binding Converter={x:Static local:DisplayConverter.Instance}}"/>
-						</DataTemplate>
-					</ComboBox.ItemTemplate>
-				</ComboBox>
+				<!-- USB-HID / 蓝牙 BLE -->
+				<TextBlock Classes="lb" Text="{Binding DeviceLabel}" IsVisible="{Binding ShowDevicePath}"/>
+				<ComboBox Width="240" ItemsSource="{Binding DeviceNames}" SelectedItem="{Binding DevicePath}" IsVisible="{Binding ShowDevicePath}"/>
+				<Button Classes="refresh" Content="{local:Loc '刷新'}" ToolTip.Tip="{local:Loc '刷新设备列表'}" Click="Refresh_Click" IsVisible="{Binding ShowDevicePath}"/>
 			</WrapPanel>
 
-			<Border Grid.Row="1" BorderBrush="{DynamicResource AppBorderSoft}" BorderThickness="0,1,0,0" Margin="0,4,0,0" Padding="0,6,0,0">
+			<!-- 第二行：外部注入的协议/设备扩展字段 -->
+			<ContentControl Grid.Row="1" Content="{Binding #Root.ExtraContent}" Margin="0,2,0,0"/>
+
+			<!-- 第三行：连接控制与数据驱动状态 -->
+			<Border Grid.Row="2" BorderBrush="{DynamicResource AppBorderSoft}" BorderThickness="0,1,0,0" Margin="0,5,0,0" Padding="0,7,0,0">
 				<Grid ColumnDefinitions="Auto,*,Auto">
-					<StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-						<TextBlock Classes="lb" Text="{local:Loc '超时ms'}" Margin="0,0,4,0"/>
-						<NumericUpDown Width="90" Value="{Binding TimeOut}" Minimum="100" ShowButtonSpinner="False"/>
-						<CheckBox Margin="10,0,0,0" Content="{local:Loc '断线重连'}" IsChecked="{Binding AutoReconnect}" VerticalAlignment="Center"/>
-						<Button Margin="12,0,0,0" Padding="18,4" Classes="primary" Content="{local:Loc '连接'}" Click="Connect_Click" IsEnabled="{Binding !IsBusy}"/>
-						<Button Margin="6,0,0,0" Padding="18,4" Classes="soft" Content="{local:Loc '断开'}" Click="Disconnect_Click" IsEnabled="{Binding CanDisconnect}"/>
-						<ProgressBar Margin="8,0" Width="60" Height="4" IsIndeterminate="True" IsVisible="{Binding IsBusy}" VerticalAlignment="Center"/>
+					<StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+						<TextBlock Classes="lb" Text="{local:Loc '连接方式'}" Margin="0,0,4,0"/>
+						<ComboBox Width="118" ItemsSource="{Binding ConnectionModeItems}" SelectedItem="{Binding ConnectionModeKey}">
+							<ComboBox.ItemTemplate>
+								<DataTemplate>
+									<TextBlock Text="{Binding Converter={x:Static local:DisplayConverter.Instance}}" VerticalAlignment="Center"/>
+								</DataTemplate>
+							</ComboBox.ItemTemplate>
+						</ComboBox>
+						<TextBlock Classes="lb" Text="{local:Loc '超时(ms)'}"/>
+						<TextBox Width="72" Text="{Binding TimeOut}"/>
+						<Button Margin="12,0,0,0" Classes="conn" Content="{local:Loc '连接'}" Click="Connect_Click" IsEnabled="{Binding CanConnect}"/>
+						<Button Margin="6,0,0,0" Classes="conn" Content="{local:Loc '断开'}" Click="Disconnect_Click" IsEnabled="{Binding CanDisconnect}"/>
 					</StackPanel>
+
 					<StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-						<Ellipse Width="9" Height="9" Margin="0,0,6,0" Fill="{Binding Session.IsOpen, Converter={x:Static local:BoolToBrushConverter.Instance}}"/>
+						<Ellipse Width="9" Height="9" Margin="0,0,6,0" Fill="{Binding Session.State, Converter={x:Static local:ConnectionStateBrushConverter.Instance}}"/>
 						<TextBlock Text="{Binding Session.StatusText}" VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold"/>
 						<TextBlock Margin="8,0,0,0" Foreground="{DynamicResource AppMuted}" FontSize="12" VerticalAlignment="Center" Text="{Binding Session.OpenElapsedMs, StringFormat={}{0:F0} ms}" IsVisible="{Binding Session.IsOpen}"/>
-						<TextBlock Margin="8,0,0,0" Foreground="{DynamicResource AppDanger}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="300" Text="{Binding Session.LastError}" ToolTip.Tip="{Binding Session.LastError}" IsVisible="{Binding Session.LastError, Converter={x:Static local:StringNotEmptyConverter.Instance}}"/>
+						<TextBlock Margin="8,0,0,0" Foreground="{DynamicResource AppDanger}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="260" Text="{Binding Session.LastError}" ToolTip.Tip="{Binding Session.LastError}" IsVisible="{Binding Session.LastError, Converter={x:Static local:StringNotEmptyConverter.Instance}}"/>
 					</StackPanel>
 				</Grid>
 			</Border>

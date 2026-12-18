@@ -1,0 +1,69 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="40"
+			 xmlns:local="using:Ping9719.IoT.Demo"
+			 x:DataType="local:ConnectionViewModel"
+			 x:Class="Ping9719.IoT.Demo.Views.Controls.ConnectionExtraFields">
+	<UserControl.Styles>
+		<Style Selector="TextBlock.lb">
+			<Setter Property="VerticalAlignment" Value="Center"/>
+			<Setter Property="Margin" Value="8,0,4,0"/>
+			<Setter Property="Foreground" Value="{DynamicResource AppMuted}"/>
+			<Setter Property="FontSize" Value="12"/>
+		</Style>
+		<Style Selector="ComboBox">
+			<Setter Property="MinWidth" Value="80"/>
+			<Setter Property="VerticalAlignment" Value="Center"/>
+			<Setter Property="VerticalContentAlignment" Value="Center"/>
+			<Setter Property="MinHeight" Value="28"/>
+			<Setter Property="Height" Value="28"/>
+			<Setter Property="Padding" Value="8,0"/>
+		</Style>
+		<Style Selector="TextBox">
+			<Setter Property="MinWidth" Value="88"/>
+			<Setter Property="VerticalAlignment" Value="Center"/>
+			<Setter Property="VerticalContentAlignment" Value="Center"/>
+			<Setter Property="MinHeight" Value="28"/>
+			<Setter Property="Height" Value="28"/>
+			<Setter Property="Padding" Value="7,0"/>
+		</Style>
+	</UserControl.Styles>
+
+	<WrapPanel Orientation="Horizontal">
+		<StackPanel Orientation="Horizontal" IsVisible="{Binding ShowVersion}" Margin="0,0,6,0">
+			<TextBlock Classes="lb" Text="{local:Loc '型号'}" Margin="0,0,4,0"/>
+			<ComboBox Width="124" ItemsSource="{Binding VersionItems}" SelectedItem="{Binding PlcVersion, Mode=OneWay}" SelectionChanged="Version_SelectionChanged">
+				<ComboBox.ItemTemplate>
+					<DataTemplate>
+						<TextBlock Text="{Binding Converter={x:Static local:DisplayConverter.Instance}}" VerticalAlignment="Center"/>
+					</DataTemplate>
+				</ComboBox.ItemTemplate>
+			</ComboBox>
+		</StackPanel>
+
+		<StackPanel Orientation="Horizontal" IsVisible="{Binding ShowStation}" Margin="0,0,6,0">
+			<TextBlock Classes="lb" Text="{local:Loc '站号'}" Margin="0,0,4,0"/>
+			<TextBox Width="74" Text="{Binding Station}"/>
+		</StackPanel>
+
+		<StackPanel Orientation="Horizontal" IsVisible="{Binding ShowRackSlot}" Margin="0,0,6,0">
+			<TextBlock Classes="lb" Text="{local:Loc '机架'}" Margin="0,0,4,0"/>
+			<TextBox Width="66" Text="{Binding Rack}"/>
+			<TextBlock Classes="lb" Text="{local:Loc '槽号'}"/>
+			<TextBox Width="66" Text="{Binding Slot}"/>
+		</StackPanel>
+
+		<StackPanel Orientation="Horizontal" IsVisible="{Binding ShowEndian}" Margin="0,0,6,0">
+			<TextBlock Classes="lb" Text="{local:Loc '字节序'}" Margin="0,0,4,0"/>
+			<ComboBox Width="136" ItemsSource="{Binding EndianItems}" SelectedItem="{Binding Endian, Mode=OneWay}" SelectionChanged="Endian_SelectionChanged">
+				<ComboBox.ItemTemplate>
+					<DataTemplate>
+						<TextBlock Text="{Binding Converter={x:Static local:DisplayConverter.Instance}}" VerticalAlignment="Center"/>
+					</DataTemplate>
+				</ComboBox.ItemTemplate>
+			</ComboBox>
+		</StackPanel>
+	</WrapPanel>
+</UserControl>

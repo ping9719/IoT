@@ -68,8 +68,13 @@ namespace Ping9719.IoT.Demo
             ["tcp"] = "TCP",
             ["udp"] = "UDP",
             ["serial"] = "串口",
+            ["serial2"] = "串口2",
             ["hid"] = "USB-HID",
             ["ble"] = "蓝牙 BLE",
+            //连接方式
+            ["manual"] = "手动",
+            ["reconnect"] = "自动重连",
+            ["autoopen"] = "自动打开",
             //校验位
             ["None"] = "无校验",
             ["Odd"] = "奇校验",
@@ -89,7 +94,7 @@ namespace Ping9719.IoT.Demo
             ["modbus-tcp"] = "Modbus TCP",
             ["modbus-rtu"] = "Modbus RTU",
             ["modbus-ascii"] = "Modbus ASCII",
-            ["modbus-inovance"] = "汇川 Modbus TCP",
+            ["modbus-inovance"] = "汇川 ModbusTCP",
             ["s7"] = "西门子 S7",
             ["mc"] = "三菱 MC",
             ["fins"] = "欧姆龙 FINS",
@@ -249,6 +254,36 @@ namespace Ping9719.IoT.Demo
             if (text.Contains("失败") || text.Contains("错误") || text.Contains("Failed") || text.Contains("Error"))
                 return red;
             return gray;
+        }
+
+        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+            => throw new NotImplementedException();
+    }
+
+    /// <summary>
+    /// 连接状态枚举 → 状态画刷
+    /// </summary>
+    public class ConnectionStateBrushConverter : IValueConverter
+    {
+        public static readonly ConnectionStateBrushConverter Instance = new ConnectionStateBrushConverter();
+
+        private static readonly IBrush blue = new SolidColorBrush(Color.Parse("#3B7BF0"));
+        private static readonly IBrush green = new SolidColorBrush(Color.Parse("#22A06B"));
+        private static readonly IBrush orange = new SolidColorBrush(Color.Parse("#E08A00"));
+        private static readonly IBrush gray = new SolidColorBrush(Color.Parse("#8A93A4"));
+
+        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+        {
+            return value is ConnectionState state
+                ? state switch
+                {
+                    ConnectionState.Connected => green,
+                    ConnectionState.Connecting => blue,
+                    ConnectionState.Reconnecting => orange,
+                    ConnectionState.WaitingReconnect => orange,
+                    _ => gray,
+                }
+                : gray;
         }
 
         public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)

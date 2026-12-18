@@ -3,10 +3,28 @@ using Ping9719.IoT.Communication;
 using System;
 using System.Diagnostics;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Ping9719.IoT.Demo
 {
+    /// <summary>
+    /// 连接状态（界面状态文本与颜色均由该枚举驱动）
+    /// </summary>
+    public enum ConnectionState
+    {
+        /// <summary>未连接</summary>
+        Disconnected,
+        /// <summary>正在连接</summary>
+        Connecting,
+        /// <summary>已连接</summary>
+        Connected,
+        /// <summary>正在重连</summary>
+        Reconnecting,
+        /// <summary>正在等待重连</summary>
+        WaitingReconnect,
+    }
+
     /// <summary>
     /// 设备会话：统一管理一个连接的生命周期、事件与统计。
     /// 调试页与采集引擎共用。
@@ -51,15 +69,158 @@ namespace Ping9719.IoT.Demo
         [ObservableProperty]
         public partial bool IsOpen { get; set; }
 
-        private string _statusSource = "未连接";
-        /// <summary>连接状态文本（内部保存中文源文，显示时按当前语言翻译）</summary>
-        public string StatusText
+        /// <summary>连接状态（界面绑定用）</summary>
+        [ObservableProperty]
+        public partial ConnectionState State { get; set; } = ConnectionState.Disconnected;
+
+        /// <summary>连接状态文本（由 ConnectionState 驱动，随当前语言翻译）</summary>
+        public string StatusText => State switch
         {
-            get => Loc.T(_statusSource);
-            set { _statusSource = value ?? string.Empty; OnPropertyChanged(); }
+            ConnectionState.Connecting => Loc.T("正在连接"),
+            ConnectionState.Connected => Loc.T("已连接"),
+            ConnectionState.Reconnecting => Loc.T("正在重连"),
+            ConnectionState.WaitingReconnect => Loc.T("正在等待重连"),
+            _ => Loc.T("未连接"),
+        };
+
+        partial void OnStateChanged(ConnectionState value)
+        {
+            OnPropertyChanged(nameof(StatusText));
         }
+
         public DeviceSession() { Loc.LanguageChanged += OnLanguageChanged; }
-        private void OnLanguageChanged() => OnPropertyChanged(nameof(StatusText));
+        private void OnLanguageChanged()
+        {
+            OnPropertyChanged(nameof(StatusText));
+            OnPropertyChanged(nameof(State));
+        }
+
+        private CancellationTokenSource reconnectWatchCts;
+        private CancellationTokenSource healthWatchCts;
+
+        private void StopHealthWatch()
+        {
+            try { healthWatchCts?.Cancel(); } catch { }
+            healthWatchCts?.Dispose();
+            healthWatchCts = null;
+        }
+
+        /// <summary>
+        /// 连接健康探测：底层连接已断开但未触发 Closed 事件时，主动同步状态
+        /// </summary>
+        private void StartHealthWatch()
+        {
+            StopHealthWatch();
+            var cts = new CancellationTokenSource();
+            healthWatchCts = cts;
+            var token = cts.Token;
+            Task.Run(async () =>
+            {
+                try
+                {
+                    while (!token.IsCancellationRequested)
+                    {
+                        await Task.Delay(300, token);
+                        var client = Client;
+                        if (client == null)
+                            break;
+                        if (client.IsOpen)
+                            continue;
+                        if (client.IsUserClose)
+                            break;
+                        if (State != ConnectionState.Connected)
+                            break;
+                        IsOpen = false;
+                        if (client.ConnectionMode == ConnectionMode.AutoReconnection)
+                        {
+                            SetState(ConnectionState.WaitingReconnect);
+                            StartReconnectWatch();
+                        }
+                        else
+                        {
+                            StopReconnectWatch();
+                            SetState(ConnectionState.Disconnected);
+                        }
+                        StatusChanged?.Invoke();
+                        break;
+                    }
+                }
+                catch (OperationCanceledException) { }
+                catch { }
+            }, token);
+        }
+
+        private void SetState(ConnectionState state)
+        {
+            if (Avalonia.Threading.Dispatcher.UIThread.CheckAccess())
+                State = state;
+            else
+                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                {
+                    State = state;
+                    StatusChanged?.Invoke();
+                });
+        }
+
+        private void StopReconnectWatch()
+        {
+            try { reconnectWatchCts?.Cancel(); } catch { }
+            reconnectWatchCts?.Dispose();
+            reconnectWatchCts = null;
+        }
+
+        /// <summary>
+        /// 断线重连看门狗：等待重连 → 正在重连，循环直至连接成功或被主动关闭
+        /// </summary>
+        private void StartReconnectWatch()
+        {
+            StopReconnectWatch();
+            var cts = new CancellationTokenSource();
+            reconnectWatchCts = cts;
+            var token = cts.Token;
+            var client = Client;
+            if (client == null)
+                return;
+
+            Task.Run(async () =>
+            {
+                var maxWaitMs = Math.Max(1, client.MaxReconnectionTime) * 1000;
+                var timeoutMs = Math.Max(500, client.TimeOut <= 0 ? 3000 : client.TimeOut);
+                var attempt = 1;
+                try
+                {
+                    while (!token.IsCancellationRequested && !IsOpen && !client.IsUserClose
+                           && client.ConnectionMode == ConnectionMode.AutoReconnection)
+                    {
+                        SetState(ConnectionState.WaitingReconnect);
+                        await Task.Delay(Math.Min(attempt * 1000, maxWaitMs), token);
+                        if (token.IsCancellationRequested || IsOpen || client.IsUserClose)
+                            break;
+                        SetState(ConnectionState.Reconnecting);
+                        await Task.Delay(timeoutMs, token);
+                        attempt++;
+                    }
+                }
+                catch (OperationCanceledException) { }
+                catch { }
+            }, token);
+        }
+
+        /// <summary>
+        /// 解析连接方式：优先使用界面显式保存的方式，否则兼容旧配置的自动重连开关
+        /// </summary>
+        private static ConnectionMode ResolveConnectionMode(DeviceConfig config)
+        {
+            if (config.TransportKey == "udp")
+                return ConnectionMode.Manual;
+            switch ((config.ConnectionModeKey ?? string.Empty).Trim().ToLowerInvariant())
+            {
+                case "manual": return ConnectionMode.Manual;
+                case "reconnect": return ConnectionMode.AutoReconnection;
+                case "autoopen": return ConnectionMode.AutoOpen;
+            }
+            return config.AutoReconnect ? ConnectionMode.AutoReconnection : ConnectionMode.Manual;
+        }
 
         [ObservableProperty]
         public partial string LastError { get; set; } = string.Empty;
@@ -113,22 +274,33 @@ namespace Ping9719.IoT.Demo
                     throw new InvalidOperationException("无法获取客户端");
 
                 Client.TimeOut = Config.TimeOut <= 0 ? 3000 : Config.TimeOut;
-                Client.ConnectionMode = Config.AutoReconnect ? ConnectionMode.AutoReconnection : ConnectionMode.Manual;
-                if (Config.TransportKey == "udp")
-                    Client.ConnectionMode = ConnectionMode.Manual;//UDP 不使用断线重连
+                Client.ConnectionMode = ResolveConnectionMode(Config);
 
                 Client.Opened = (a) =>
                 {
+                    StopReconnectWatch();
+                    StopHealthWatch();
                     IsOpen = true;
-                    StatusText = "已连接";
+                    SetState(ConnectionState.Connected);
+                    StartHealthWatch();
                     LastError = string.Empty;
                     AddLog("连接成功。");
                     StatusChanged?.Invoke();
                 };
                 Client.Closed = (a, code) =>
                 {
+                    StopHealthWatch();
                     IsOpen = false;
-                    StatusText = Config.AutoReconnect && !a.IsUserClose ? "重连中.." : "已断开";
+                    if (Client.ConnectionMode == ConnectionMode.AutoReconnection && !a.IsUserClose)
+                    {
+                        SetState(ConnectionState.WaitingReconnect);
+                        StartReconnectWatch();
+                    }
+                    else
+                    {
+                        StopReconnectWatch();
+                        SetState(ConnectionState.Disconnected);
+                    }
                     AddLog($"连接关闭。代码：{code}");
                     StatusChanged?.Invoke();
                 };
@@ -146,6 +318,9 @@ namespace Ping9719.IoT.Demo
         {
             try
             {
+                StopReconnectWatch();
+                StopHealthWatch();
+                SetState(ConnectionState.Connecting);
                 Create();
                 var sw = Stopwatch.StartNew();
                 var result = Client.Open();
@@ -153,8 +328,16 @@ namespace Ping9719.IoT.Demo
                 if (!result.IsSucceed)
                 {
                     LastError = result.ErrorText;
-                    StatusText = "连接失败";
                     AddLog("连接失败：" + result.ErrorText);
+                    if (Client.ConnectionMode == ConnectionMode.AutoReconnection)
+                    {
+                        SetState(ConnectionState.WaitingReconnect);
+                        StartReconnectWatch();
+                    }
+                    else
+                    {
+                        SetState(ConnectionState.Disconnected);
+                    }
                 }
                 StatusChanged?.Invoke();
                 return result;
@@ -162,8 +345,9 @@ namespace Ping9719.IoT.Demo
             catch (Exception ex)
             {
                 LastError = ex.Message;
-                StatusText = "连接失败";
                 AddLog("连接异常：" + ex.Message);
+                StopReconnectWatch();
+                SetState(ConnectionState.Disconnected);
                 StatusChanged?.Invoke();
                 return IoTResult.Create().AddError(ex);
             }
@@ -181,11 +365,17 @@ namespace Ping9719.IoT.Demo
         {
             try
             {
+                StopReconnectWatch();
+                StopHealthWatch();
                 if (Client == null)
+                {
+                    IsOpen = false;
+                    SetState(ConnectionState.Disconnected);
                     return IoTResult.Create();
+                }
                 var r = Client.Close();
                 IsOpen = false;
-                StatusText = "未连接";
+                SetState(ConnectionState.Disconnected);
                 StatusChanged?.Invoke();
                 return r;
             }
@@ -202,6 +392,8 @@ namespace Ping9719.IoT.Demo
         {
             lock (lockObj)
             {
+                StopReconnectWatch();
+                StopHealthWatch();
                 try { Client?.Close(); } catch { }
                 if (Client != null)
                 {
@@ -212,7 +404,7 @@ namespace Ping9719.IoT.Demo
                 Instance = null;
                 Client = null;
                 IsOpen = false;
-                StatusText = "未连接";
+                SetState(ConnectionState.Disconnected);
                 StatusChanged?.Invoke();
             }
         }
@@ -226,6 +418,8 @@ namespace Ping9719.IoT.Demo
         public void Dispose()
         {
             Loc.LanguageChanged -= OnLanguageChanged;
+            StopReconnectWatch();
+            StopHealthWatch();
             Reset();
         }
     }

@@ -3,25 +3,32 @@
 		xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 		xmlns:local="using:Ping9719.IoT.Demo"
 		xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-		mc:Ignorable="d" d:DesignWidth="360" d:DesignHeight="350" Height="350" Width="360"
-		FontSize="18" WindowStartupLocation="CenterScreen" CanResize="False"
+		mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="400" Height="400" Width="400"
+		WindowStartupLocation="CenterScreen" CanResize="False"
 		x:Class="Ping9719.IoT.Demo.AboutView"
 		x:DataType="local:AppInfo"
 		Title="{local:Loc '关于'}" Background="{DynamicResource AppPage}" Foreground="{DynamicResource AppText}">
 
-	<Grid RowDefinitions="130,*">
-		<StackPanel x:Name="StackPanelInfo" Orientation="Horizontal">
-			<Image Margin="50,15,10,15" HorizontalAlignment="Left" Width="82" Height="82" Source="/Resources/Logo.png"></Image>
-		</StackPanel>
-		<StackPanel Grid.Row="1">
-			<TextBlock Margin="5" Text="{Binding Name,FallbackValue=Ping9719.IoT.Demo}" FontSize="32" Foreground="{DynamicResource AppPrimary}" HorizontalAlignment="Center"></TextBlock>
-			<TextBlock Margin="5" Text="ping9719" Grid.Row="1" FontSize="14" HorizontalAlignment="Center"></TextBlock>
-			<TextBlock Margin="5" Text="Copyright © 2025 ping9719" Grid.Row="1" FontSize="14" HorizontalAlignment="Center"></TextBlock>
-			<TextBlock Margin="5" FontSize="14" Foreground="{DynamicResource AppWarning}" HorizontalAlignment="Center">
-				<Run>v  </Run>
-				<Run Text="{Binding Ver,FallbackValue=1.0.0,Converter={StaticResource Version2StrConverter},ConverterParameter=3}"></Run>
-			</TextBlock>
-		</StackPanel>
+	<Grid Margin="26,22">
+		<Border Classes="card" CornerRadius="14" Padding="24,22" VerticalAlignment="Center">
+			<StackPanel HorizontalAlignment="Center">
+				<Border Width="78" Height="78" CornerRadius="20" Background="{DynamicResource AppPrimarySoft}" HorizontalAlignment="Center">
+					<Image Width="52" Height="52" Source="/Resources/Logo.png" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+				</Border>
+				<TextBlock Margin="0,14,0,0" Text="{Binding Name,FallbackValue=Ping9719.IoT.Demo}" FontSize="23" FontWeight="SemiBold"
+						   Foreground="{DynamicResource AppPrimary}" HorizontalAlignment="Center"/>
+				<TextBlock Margin="0,4,0,0" Text="{local:Loc '工业协议调试与数据采集工具'}" FontSize="12"
+						   Foreground="{DynamicResource AppMuted}" HorizontalAlignment="Center"/>
+				<Border Margin="0,14,0,0" Padding="10,3" CornerRadius="10" Background="{DynamicResource AppChip}" HorizontalAlignment="Center">
+					<TextBlock FontSize="12" Foreground="{DynamicResource AppTextSecondary}">
+						<Run Text="v "/><Run Text="{Binding Ver,FallbackValue=1.0.0,Converter={StaticResource Version2StrConverter},ConverterParameter=3}"/>
+					</TextBlock>
+				</Border>
+				<Border Margin="0,18,0,0" Height="1" Background="{DynamicResource AppBorderSoft}" HorizontalAlignment="Stretch"/>
+				<TextBlock Margin="0,12,0,0" Text="ping9719" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+				<TextBlock Margin="0,3,0,0" Text="Copyright © 2025 ping9719" FontSize="11"
+						   Foreground="{DynamicResource AppMuted}" HorizontalAlignment="Center"/>
+			</StackPanel>
+		</Border>
 	</Grid>
-
 </Window>

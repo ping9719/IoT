@@ -67,6 +67,14 @@ namespace Ping9719.IoT.Demo
         /// 实时界面刷新间隔（毫秒）
         /// </summary>
         public int UiRefreshMs { get; set; } = 500;
+        /// <summary>
+        /// 是否允许同一工具打开多个标签页（默认不允许多开）
+        /// </summary>
+        public bool AllowMultiOpen { get; set; } = false;
+        /// <summary>
+        /// 是否记住左侧工具树一级分组的展开/折叠状态
+        /// </summary>
+        public bool RememberGroupExpand { get; set; } = true;
     }
 
     /// <summary>
@@ -102,6 +110,10 @@ namespace Ping9719.IoT.Demo
         /// 各调试页上次使用的连接参数（工具Key -> DeviceConfig 的 json）
         /// </summary>
         public Dictionary<string, string> LastDebugParams { get; set; } = new Dictionary<string, string>();
+        /// <summary>
+        /// 左侧工具树处于折叠状态的一级分组（GroupSource 键）
+        /// </summary>
+        public List<string> CollapsedToolGroups { get; set; } = new List<string>();
         /// <summary>
         /// 各页面临时小参数（如筛选条件、列宽等，Key -> 值）
         /// </summary>

@@ -679,6 +679,39 @@ namespace Ping9719.IoT.Demo
             d["变量名：abc；数组类型需与PLC定义长度一致"] = "Variable: abc; array length must match PLC definition";
             d["标签名：abc；数组：abc[0]"] = "Tag: abc; array: abc[0]";
             d["DM100、B0、MR0、LR0"] = "DM100, B0, MR0, LR0";
+            d["正在连接"] = "Connecting";
+            d["正在重连"] = "Reconnecting";
+            d["正在等待重连"] = "Waiting to reconnect";
+            d["连接方式"] = "Mode";
+            d["手动"] = "Manual";
+            d["自动打开"] = "Auto Open";
+            d["刷新设备列表"] = "Refresh device list";
+            d["工业协议调试与数据采集工具"] = "Industrial protocol debug & data acquisition tool";
+            d["登录账号以继续使用"] = "Sign in to continue";
+            d["账号"] = "Account";
+            d["按 Enter 登录，Esc 取消"] = "Press Enter to sign in, Esc to cancel";
+            d["当前用户"] = "Current user";
+            d["请输入账号！"] = "Please enter an account!";
+            d["账号不存在！"] = "Account does not exist!";
+            d["密码错误！"] = "Incorrect password!";
+            d["显示或隐藏左侧工具树（不影响已打开的标签页）"] = "Show or hide the left tool tree (open tabs are kept)";
+            d["关闭全部已打开的标签页，并恢复为仅打开主页的默认布局"] = "Close all open tabs and restore the default layout with only Home";
+            d["界面与交互"] = "Interface & Interaction";
+            d["允许工具多开"] = "Allow Multiple Tool Tabs";
+            d["开启后，同一工具可同时在右侧打开多个标签页；关闭时再次打开会激活已有标签"] = "When enabled, the same tool can be opened in multiple tabs; otherwise opening it again activates the existing tab";
+            d["允许同一工具打开多个标签"] = "Allow multiple tabs of the same tool";
+            d["记住分组展开状态"] = "Remember Group Expand State";
+            d["记住左侧工具树一级分组的展开或折叠状态，下次启动自动恢复"] = "Remember expanded/collapsed state of top-level groups in the left tool tree and restore it next launch";
+            d["记住左侧分组展开/折叠"] = "Remember left group expand/collapse";
+            d["串口2"] = "Serial 2";
+            d["汇川 ModbusTCP"] = "Inovance ModbusTCP";
+            d["最终值 = 原始值 × 系数 + 偏移。原样显示请填 1"] = "Final = raw × scale + offset. Use 1 to display the raw value";
+            d["最终值 = 原始值 × 系数 + 偏移。不做偏移请填 0"] = "Final = raw × scale + offset. Use 0 for no offset";
+            d["请选择具体点位。"] = "Please select a specific point.";
+            d["没有可绘制的数值数据。"] = "No numeric data available to plot.";
+            d["显示趋势图"] = "Show Trend";
+            d["显示趋势图Good的"] = "Show Good Trend";
+            d["选择具体点位后点击「显示趋势图」\n显示最近 500 个数值点的变化趋势"] = "Select a point and click \"Show Trend\"\nto plot the latest 500 numeric samples";
         }
     }
 }
